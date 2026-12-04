@@ -165,7 +165,7 @@ test("interactive guides share the selected site language", () => {
     const source = read(`../partner-dashboard/interactive-guides/Partner${name}Guide.jsx`);
     assert.match(source, /language = "en"/);
     assert.match(source, /useEffect\(\(\) => setLang\(language\), \[language\]\)/);
-    assert.match(source, name === "Complications" ? /onChange=\{changeLanguage\}/ : /onClick=\{changeLanguage\}/);
+    assert.match(source, ["Complications","Postpartum"].includes(name) ? /onChange=\{changeLanguage\}/ : /onClick=\{changeLanguage\}/);
     assert.match(source, /data-no-translate="true"/);
   }
 });
