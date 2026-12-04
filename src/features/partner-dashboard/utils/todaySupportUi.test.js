@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { createServer as createHttpServer } from "node:http";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createServer } from "vite";
 
 const dashboardRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readDashboardFile = (...parts) => readFile(path.join(dashboardRoot, ...parts), "utf8");
@@ -21,6 +25,24 @@ test("Today replaces the overview hero with the approved Situation Helper", asyn
   assert.match(card, /Mark done/);
   assert.match(card, /completion\.planId === plan\.id/);
   assert.match(card, /This guide does not replace emergency or medical care\./);
+});
+
+test("entering Today shows the chooser even with a previously saved urgent plan", async (t) => {
+  const server = await createServer({
+    root: path.resolve(dashboardRoot, "../../.."),
+    configFile: false, envFile: false,
+    server: { middlewareMode: true, hmr: { server: createHttpServer() }, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    appType: "custom",
+  });
+  t.after(() => server.close());
+  const { default: Card } = await server.ssrLoadModule("/src/features/partner-dashboard/components/TodaySupportCard.jsx");
+  for (const currentPlanId of [null, "urgent-warning-signs", "appointment-question-list"]) {
+    const html = renderToStaticMarkup(createElement(Card, { profile: { todaySupport: { currentPlanId } } }));
+    assert.match(html, /What kind of support is needed today\?/);
+    assert.match(html, />Urgent concern</);
+    assert.doesNotMatch(html, /Take the concern seriously|Change context/);
+  }
 });
 
 test("Today is a compact action dashboard without duplicate tab content", async () => {

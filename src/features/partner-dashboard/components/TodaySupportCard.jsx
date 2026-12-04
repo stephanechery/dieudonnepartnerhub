@@ -49,7 +49,7 @@ export default function TodaySupportCard({
   const tx = (value) => translateText(value);
   const storedPlan = getTodaySupportPlan(profile?.todaySupport?.currentPlanId);
   const [previewPlan, setPreviewPlan] = useState(null);
-  const [showPicker, setShowPicker] = useState(!storedPlan);
+  const [showPicker, setShowPicker] = useState(true);
   const [pendingAction, setPendingAction] = useState("");
   const [error, setError] = useState("");
   const plan = previewPlan || storedPlan;
