@@ -305,19 +305,19 @@ const buildInsights = ({ moduleProgress, dropOffs, topicInterest, guideUsage }) 
   const topGuide = guideUsage[0];
 
   return [
-    {
-      title: "Clarify the next step after the first weak module",
+    moduleProgress.some(item => item.completed > 0) && {
+      title: "Review the least-completed module",
       signal: `${weakestModule?.title || "A module"} averages ${weakestModule?.completion || 0}% completion.`,
       action: "Add a short recap, one checkpoint question, and a clearer resume action at that point.",
     },
-    {
+    topDrop && {
       title: "Reduce friction at the largest drop-off",
       signal: topDrop
         ? `${topDrop.lessonTitle} has the highest incomplete-start count.`
         : "No drop-off signal yet.",
       action: "Review the lesson length, quiz timing, and whether the scenario asks too much at once.",
     },
-    {
+    topTopic && {
       title: "Lean into current interest",
       signal: topTopic
         ? `${topTopic.label} is the strongest video topic.`
@@ -326,7 +326,7 @@ const buildInsights = ({ moduleProgress, dropOffs, topicInterest, guideUsage }) 
         ? `Pair it with the ${topGuide.label} guide in the overview.`
         : "Promote the matching guide once guide usage rises.",
     },
-  ];
+  ].filter(Boolean);
 };
 
 const buildContentHealth = ({ moduleProgress, dropOffs, mostUsedVideos, recommendationClicks }) => {

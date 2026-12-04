@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  AlertTriangle,
+  Globe2,
   ArrowLeft,
   BookOpenCheck,
   Building2,
@@ -18,7 +18,6 @@ import {
   Users,
   Video,
 } from "lucide-react";
-import dieudonneDarkLogo from "../../assets/Dieudonne_Dark_Logo.png";
 import AuthPanel from "../partner-dashboard/components/AuthPanel";
 import { PartnerDashboardProvider, usePartnerDashboard } from "../partner-dashboard/state/PartnerDashboardContext";
 import {
@@ -40,23 +39,23 @@ function KpiTile({ icon: Icon, label, value, detail, tone = "cyan", darkMode = t
   }[tone];
 
   return (
-    <article className={`rounded-2xl border p-3 transition hover:-translate-y-0.5 sm:p-4 ${
+    <article className={`min-w-0 rounded-2xl border p-3 sm:p-4 ${
       darkMode
         ? "border-white/10 bg-white/[0.045] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:bg-white/[0.065]"
         : "border-slate-200 bg-white shadow-sm hover:border-cyan-200"
     }`}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className={`text-[11px] font-black uppercase tracking-[0.16em] ${darkMode ? "text-slate-500" : "text-slate-500"}`}>
+          <p className={`text-sm font-semibold ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
             {label}
           </p>
-          <p className={`mt-2 text-2xl font-black tracking-tight ${darkMode ? "text-white" : "text-slate-950"}`}>{value}</p>
+          <p className={`mt-1 text-2xl font-bold tabular-nums ${darkMode ? "text-white" : "text-slate-950"}`}>{value}</p>
         </div>
-        <span className={`rounded-2xl border p-2.5 ${toneClass}`}>
+        <span aria-hidden="true" className={`hidden rounded-xl border p-2 sm:block ${toneClass}`}>
           <Icon className="h-5 w-5" />
         </span>
       </div>
-      <p className={`mt-3 min-h-10 text-xs font-semibold leading-relaxed ${darkMode ? "text-slate-400" : "text-slate-600"}`}>{detail}</p>
+      <p className={`mt-2 text-xs leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-600"}`}>{detail}</p>
     </article>
   );
 }
@@ -90,7 +89,7 @@ function ProgressRow({ label, detail, value, darkMode = true }) {
       <div className={`mt-3 h-2 rounded-full ${darkMode ? "bg-slate-800" : "bg-slate-200"}`}>
         <div
           className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-300"
-          style={{ width: `${Math.max(4, Math.min(100, value))}%` }}
+          style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
         />
       </div>
     </div>
@@ -98,28 +97,30 @@ function ProgressRow({ label, detail, value, darkMode = true }) {
 }
 
 function TrendChart({ rows, darkMode = true }) {
-  const lessonsMax = maxValue(rows, "lessons");
-  const videosMax = maxValue(rows, "videos");
-  const guidesMax = maxValue(rows, "guides");
+  if (!rows.some(row => row.lessons || row.videos || row.guides)) {
+    return <p className={`rounded-xl border border-dashed px-4 py-6 text-sm ${darkMode ? "border-slate-700 text-slate-300" : "border-slate-300 text-slate-600"}`}>No learning activity recorded for this period.</p>;
+  }
+  const peak = Math.max(...["lessons", "videos", "guides"].map(key => maxValue(rows, key)));
 
   return (
     <div className={`grid h-52 grid-cols-7 items-end gap-1.5 rounded-2xl border p-3 sm:h-64 sm:gap-2 sm:p-4 ${darkMode ? "border-white/10 bg-slate-950/70" : "border-slate-200 bg-slate-50"}`}>
       {rows.map((row) => (
         <div key={row.key} className="flex h-full min-w-0 flex-col justify-end gap-2">
+          <span className="sr-only">{row.label}: {row.lessons} lesson events, {row.videos} video events, {row.guides} guide opens.</span>
           <div className="flex flex-1 items-end justify-center gap-1">
             <span
               className="w-1.5 rounded-t-full bg-cyan-300 sm:w-2"
-              style={{ height: row.lessons ? `${Math.max(7, (row.lessons / lessonsMax) * 100)}%` : "0%" }}
+              style={{ height: `${row.lessons / peak * 100}%` }}
               title={`${row.lessons} lesson events`}
             />
             <span
               className="w-1.5 rounded-t-full bg-violet-300 sm:w-2"
-              style={{ height: row.videos ? `${Math.max(7, (row.videos / videosMax) * 100)}%` : "0%" }}
+              style={{ height: `${row.videos / peak * 100}%` }}
               title={`${row.videos} video views`}
             />
             <span
               className="w-1.5 rounded-t-full bg-emerald-300 sm:w-2"
-              style={{ height: row.guides ? `${Math.max(7, (row.guides / guidesMax) * 100)}%` : "0%" }}
+              style={{ height: `${row.guides / peak * 100}%` }}
               title={`${row.guides} guide opens`}
             />
           </div>
@@ -233,9 +234,6 @@ function AdminDashboardInner({ navigate }) {
     };
   }, [authUser, allowed, range, refreshKey]);
 
-  const filteredVideos = data.mostUsedVideos.filter((video) =>
-    `${video.label} ${video.category}`.toLowerCase().includes(query.trim().toLowerCase())
-  );
 
   if (authLoading) {
     return (
@@ -259,6 +257,14 @@ function AdminDashboardInner({ navigate }) {
     return <AccessDenied authUser={authUser} onBack={() => navigate("/partner-dashboard")} />;
   }
 
+  return <AdminReport {...{ data, dataLoading, range, setRange, query, setQuery, darkMode, setDarkMode, navigate, logout }}
+    refresh={() => setRefreshKey(value => value + 1)} />;
+}
+
+// Presentation only: the owner route above controls access and supplies data.
+export function AdminReport({ data, dataLoading, range, setRange, query, setQuery, darkMode, setDarkMode, navigate, logout, refresh }) {
+  const filteredVideos = data.mostUsedVideos.filter(video =>
+    `${video.label} ${video.category}`.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <main className={`min-h-screen overflow-hidden ${darkMode ? "bg-[#050914] text-slate-100" : "bg-slate-50 text-slate-900"}`}>
       <div className={`pointer-events-none fixed inset-0 ${
@@ -270,12 +276,12 @@ function AdminDashboardInner({ navigate }) {
         <header className={`mb-5 rounded-[1.7rem] border p-3 backdrop-blur-xl sm:p-4 ${
           darkMode ? "border-white/10 bg-slate-950/72 shadow-2xl shadow-black/25" : "border-slate-200 bg-white/88 shadow-sm"
         }`}>
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
             <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
               <img
-                src={dieudonneDarkLogo}
+                src="/assets/dieudonne-foundation-logo-transparent-300dpi.png"
                 alt="Dieudonne logo"
-                className={`h-10 w-auto shrink-0 rounded-xl border p-1 sm:h-12 ${darkMode ? "border-white/10 bg-slate-950" : "border-slate-200 bg-slate-950"}`}
+                className="hidden h-auto w-24 shrink-0 sm:block"
               />
               <div className="min-w-0">
                 <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
@@ -285,30 +291,12 @@ function AdminDashboardInner({ navigate }) {
                   Admin Dashboard
                 </h1>
                 <p className={`mt-1 max-w-3xl text-xs font-semibold leading-relaxed sm:text-sm ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-                  Product signals for learning progress, guide usage, video interest, and content decisions.
+                  Review participation and see which learning tools partners use.
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:items-center">
-              <div className={`col-span-2 inline-flex w-full rounded-2xl border p-1 sm:col-span-1 sm:w-auto ${darkMode ? "border-white/10 bg-white/[0.04]" : "border-slate-200 bg-slate-100"}`}>
-                {["7d", "14d", "30d", "all"].map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setRange(item)}
-                    className={`flex-1 rounded-xl px-3 py-2 text-xs font-black uppercase tracking-wide transition sm:flex-none ${
-                      range === item
-                        ? "bg-cyan-300 text-slate-950"
-                        : darkMode
-                          ? "text-slate-400 hover:text-white"
-                          : "text-slate-500 hover:text-slate-900"
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
+            <div className="flex flex-wrap items-center gap-2 [&>button]:w-auto [&>button]:whitespace-nowrap">
               <button
                 type="button"
                 onClick={() => setDarkMode((current) => !current)}
@@ -325,7 +313,8 @@ function AdminDashboardInner({ navigate }) {
               </button>
               <button
                 type="button"
-                onClick={() => setRefreshKey((value) => value + 1)}
+                onClick={refresh}
+                disabled={dataLoading}
                 className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-black transition sm:w-auto sm:px-4 ${
                   darkMode ? "border-white/10 bg-white/[0.04] text-slate-100 hover:bg-white/[0.08]" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                 }`}
@@ -346,7 +335,7 @@ function AdminDashboardInner({ navigate }) {
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-rose-500 px-3 py-2 text-sm font-black text-white transition hover:bg-rose-400 sm:w-auto sm:px-4"
+                className={`min-h-11 rounded-xl px-3 text-sm font-semibold ${darkMode ? "text-slate-300 hover:text-white" : "text-slate-600 hover:text-slate-950"}`}
               >
                 Log out
               </button>
@@ -354,21 +343,39 @@ function AdminDashboardInner({ navigate }) {
           </div>
         </header>
 
-        {data.eventTrackingScope === "browser" && (
-          <div className={`mb-5 rounded-2xl border px-4 py-3 text-sm font-semibold ${
-            darkMode
-              ? "border-amber-300/20 bg-amber-300/10 text-amber-100"
-              : "border-amber-200 bg-amber-50 text-amber-900"
-          }`}>
-            <AlertTriangle className="mr-2 inline h-4 w-4" />
-            Learning progress is synced from Partner Profiles. Guide, video, and lesson-start activity currently reflects this browser only.
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold">Participation overview</h2>
+            <p className={`mt-1 text-sm ${darkMode ? "text-slate-300" : "text-slate-600"}`}>Profiles show learning progress. Guide and video activity comes from this browser.</p>
           </div>
-        )}
+          <fieldset className="min-w-0">
+            <legend className="mb-1 text-xs font-semibold">Activity period</legend>
+              <div className={`inline-flex rounded-2xl border p-1 sm:col-span-1 sm:w-auto ${darkMode ? "border-white/10 bg-white/[0.04]" : "border-slate-200 bg-slate-100"}`}>
+                {["7d", "14d", "30d", "all"].map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={range === item}
+                    onClick={() => setRange(item)}
+                    className={`min-h-11 flex-1 rounded-xl px-3 py-2 text-xs font-black uppercase tracking-wide transition sm:flex-none ${
+                      range === item
+                        ? "bg-cyan-300 text-slate-950"
+                        : darkMode
+                          ? "text-slate-400 hover:text-white"
+                          : "text-slate-500 hover:text-slate-900"
+                    }`}
+                  >
+                    {item === "all" ? "All time" : item.replace("d", " days")}
+                  </button>
+                ))}
+              </div>
+          </fieldset>
+        </div>
 
-        <section className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <section aria-label="Participation metrics" className="mb-5 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
           <KpiTile
             icon={Users}
-            label="Total users"
+            label="Partner profiles"
             value={formatNumber(data.totals.totalUsers)}
             detail={`${formatNumber(data.totals.activeUsers)} active during ${data.rangeLabel}.`}
             tone="cyan"
@@ -378,7 +385,7 @@ function AdminDashboardInner({ navigate }) {
             icon={Building2}
             label="Organizations"
             value={formatNumber(data.totals.organizationCount)}
-            detail="Self-reported partner orgs from registration and profile updates."
+            detail="Reported by partners on their profiles."
             tone="emerald"
             darkMode={darkMode}
           />
@@ -394,7 +401,7 @@ function AdminDashboardInner({ navigate }) {
             icon={ShieldCheck}
             label="Guide opens"
             value={formatNumber(data.totals.guideOpens)}
-            detail={`Tracked during ${data.rangeLabel}. Guide usage helps decide which tools should move into the main path.`}
+            detail={`From this browser during ${data.rangeLabel}.`}
             tone="violet"
             darkMode={darkMode}
           />
@@ -408,7 +415,12 @@ function AdminDashboardInner({ navigate }) {
           />
         </section>
 
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.25fr_0.75fr]">
+        <section aria-label="Site traffic" className={`mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border px-4 py-3 ${darkMode ? "border-slate-700 bg-slate-900/80" : "border-slate-200 bg-white"}`}>
+          <h2 className="flex items-center gap-2 font-bold"><Globe2 aria-hidden="true" className="h-5 w-5" /> Site traffic</h2>
+          <span className={`rounded-full px-2 py-1 text-xs font-semibold ${darkMode ? "bg-slate-800 text-slate-200" : "bg-slate-100 text-slate-700"}`}>Not connected</span>
+          <p className={`text-sm ${darkMode ? "text-slate-300" : "text-slate-600"}`}>Site-wide page views are unavailable. Partner profiles are not a visitor count.</p>
+        </section>
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.25fr_0.75fr]">
           <SectionPanel title="Recent Activity Trends" eyebrow="Activity" darkMode={darkMode}>
             <div className="mb-3 flex flex-wrap items-center gap-3 text-xs font-black uppercase tracking-wide text-slate-500">
               <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-cyan-300" /> Lessons</span>
@@ -420,6 +432,7 @@ function AdminDashboardInner({ navigate }) {
 
           <SectionPanel title="What To Improve Next" eyebrow="Insights" darkMode={darkMode}>
             <div className="space-y-3">
+              {!data.insights.length && <p className="text-sm">No recommendations yet. Check back when learning activity is recorded.</p>}
               {data.insights.map((insight) => (
                 <article key={insight.title} className={`rounded-2xl border p-4 ${darkMode ? "border-white/10 bg-white/[0.04]" : "border-slate-200 bg-slate-50"}`}>
                   <p className={`flex items-center gap-2 text-sm font-black ${darkMode ? "text-white" : "text-slate-900"}`}>
@@ -436,7 +449,9 @@ function AdminDashboardInner({ navigate }) {
           </SectionPanel>
         </div>
 
-        <SectionPanel title="Content Health Scorecard" eyebrow="Decision support" className="mt-5" darkMode={darkMode}>
+        <details className="mt-5">
+          <summary className="w-fit cursor-pointer rounded-lg px-2 py-3 text-sm font-bold">View detailed content scorecard</summary>
+        <SectionPanel title="Content Health Scorecard" eyebrow="Decision support" darkMode={darkMode}>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
             {data.contentHealth.map((item) => (
               <article
@@ -454,14 +469,12 @@ function AdminDashboardInner({ navigate }) {
                 <p className={`mt-1 min-h-10 text-sm font-bold leading-snug ${darkMode ? "text-slate-300" : "text-slate-700"}`}>
                   {item.detail}
                 </p>
-                <p className={`mt-3 rounded-xl border p-3 text-xs font-bold leading-relaxed ${darkMode ? "border-cyan-300/15 bg-cyan-300/10 text-cyan-100" : "border-cyan-200 bg-cyan-50 text-cyan-800"}`}>
-                  {item.action}
-                </p>
               </article>
             ))}
           </div>
         </SectionPanel>
 
+        </details>
         <SectionPanel title="Partner Organizations" eyebrow="Affiliation" className="mt-5" darkMode={darkMode}>
           <RankedList
             rows={data.organizationBreakdown}
@@ -517,6 +530,7 @@ function AdminDashboardInner({ navigate }) {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Filter videos or topics"
+                aria-label="Filter videos or topics"
                 className={`h-11 w-full rounded-2xl border pl-11 pr-4 text-sm font-bold outline-none transition placeholder:text-slate-500 focus:border-cyan-300/40 ${
                   darkMode ? "border-white/10 bg-white/[0.04] text-slate-100" : "border-slate-200 bg-slate-50 text-slate-900"
                 }`}
@@ -531,7 +545,7 @@ function AdminDashboardInner({ navigate }) {
           </div>
 
           <div className={`overflow-x-auto rounded-2xl border ${darkMode ? "border-white/10" : "border-slate-200"}`}>
-            <div className="min-w-[560px]">
+            <div className="min-w-0">
               <div className={`grid grid-cols-[1.5fr_0.8fr_0.4fr] px-4 py-3 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500 ${
                 darkMode ? "bg-white/[0.06]" : "bg-slate-50"
               }`}>
