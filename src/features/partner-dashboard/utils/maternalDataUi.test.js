@@ -57,12 +57,13 @@ test("Maternal Data sections are addressable and retain browser history navigati
 test("evidence uses compact rows with responsive reading panels", async () => {
   const page = await readDashboardFile("pages", "MaternalDataPage.jsx");
 
-  assert.match(page, /self-start border-b last:border-b-0/);
+  assert.match(page, /data-evidence-card/);
   assert.match(page, /grid min-h-24 w-full/);
   assert.match(page, /lg:grid-cols-2 lg:gap-4/);
-  assert.match(page, /geographic=\{activeGroup !== "partner"\}/);
+  assert.doesNotMatch(page, /geographic=/);
   assert.match(page, /maternal-evidence-list grid gap-5/);
-  assert.match(page, /geographic && helpLink/);
+  assert.match(page, /!expanded && <div data-resource-action/);
+  assert.equal((page.match(/className=\{actionSurface\+/g)||[]).length,2);
   assert.match(page, /: \[highlight.id\]/);
   assert.match(page, /allExpanded \? "Collapse all" : "Expand all"/);
   assert.match(page, /href=\{highlight\.source\.href\}/);
