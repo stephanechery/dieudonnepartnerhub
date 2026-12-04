@@ -1,10 +1,8 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import {Disclosure, GuideReader, GuideText, Reading, Reflection, Standalone, palettes} from "./GuideReader";
 import usePartnerGuideTheme from "../hooks/usePartnerGuideTheme";
-const DARK={bg:"#050914",card:"#0f172a",cardAlt:"#111c33",border:"rgba(148,163,184,0.16)",text:"#f8fafc",muted:"#cbd5e1",faint:"rgba(203,213,225,0.62)",accent:"#22d3ee",teal:"#22d3ee",purple:"#d946ef",gold:"#a78bfa",green:"#34d399",red:"#fb7185",orange:"#60a5fa",blue:"#38bdf8",pink:"#f472b6",navBg:"rgba(5,9,20,0.96)",shadow:"0 24px 80px rgba(0,0,0,0.45)",inputBg:"rgba(255,255,255,0.06)",toggleBg:"rgba(255,255,255,0.08)"};
-const LIGHT={bg:"#f8fbff",card:"#ffffff",cardAlt:"#eef6ff",border:"rgba(15,23,42,0.12)",text:"#0f172a",muted:"#334155",faint:"rgba(51,65,85,0.58)",accent:"#0891b2",teal:"#0891b2",purple:"#7c3aed",gold:"#6d5dfc",green:"#059669",red:"#e11d48",orange:"#2563eb",blue:"#0284c7",pink:"#c026d3",navBg:"rgba(248,251,255,0.97)",shadow:"0 20px 55px rgba(15,23,42,0.12)",inputBg:"rgba(15,23,42,0.04)",toggleBg:"rgba(15,23,42,0.06)"};
-const LANGS=[{code:"en",label:"English",flag:"\u{1F1FA}\u{1F1F8}"},{code:"es",label:"Espanol",flag:"\u{1F1EA}\u{1F1F8}"},{code:"ht",label:"Kreyol",flag:"\u{1F1ED}\u{1F1F9}"},{code:"fr",label:"Francais",flag:"\u{1F1EB}\u{1F1F7}"}];
-function LangBtn({code,label,flag,active,C,onClick}){return <button data-no-translate="true" onClick={()=>onClick(code)} style={{background:active?C.accent+"25":C.inputBg,border:"1px solid "+(active?C.accent:C.border),borderRadius:20,padding:"5px 13px",cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"'DM Mono',monospace",fontSize:12,color:active?C.accent:C.muted,transition:"all 0.2s"}}><span>{flag}</span><span>{label}</span></button>;}
-function DiscBox({text,C}){return <div style={{background:C.purple+"12",border:"1px solid "+C.purple+"28",borderRadius:12,padding:16,marginTop:18}}><div style={{fontSize:10,color:C.purple,fontFamily:"'DM Mono',monospace",marginBottom:8,letterSpacing:"0.12em"}}>REFLECT TOGETHER</div><p style={{fontSize:13.5,color:C.muted,lineHeight:1.7,margin:0,fontStyle:"italic"}}>{text}</p></div>;}
+
+function DiscBox({text}){return <Reflection text={text}/>;}
 
 const CONTENT = {
   techniques:{
@@ -109,37 +107,39 @@ const CONTENT = {
   },
 };
 
+const laborPrompts = {
+  en: {"intro":"Physical support during labor is one of the most impactful things you can do. You do not need to be a massage therapist. You need to be present, willing, and responsive to her cues.","practice":"Have you practiced any of these techniques? Which one are you most nervous about? What does she say she wants most from you physically?","say":"What is your instinct when she is in pain - words or action? What has she told you she needs from you in hard moments?"},
+  es: {"intro":"El apoyo físico puede ayudar mucho durante el parto. No necesitas saber dar masajes profesionales. Quédate cerca, pregúntale qué le alivia y sigue sus indicaciones.","practice":"¿Has practicado alguna de estas técnicas? ¿Cuál te pone más nervioso? ¿Qué tipo de apoyo físico te ha dicho que más desea de ti?","say":"Cuando le duele, ¿tu primer impulso es hablar o actuar? ¿Qué te ha dicho que necesita de ti en los momentos difíciles?"},
+  fr: {"intro":"Votre présence physique peut beaucoup aider pendant le travail. Pas besoin de savoir masser comme un professionnel : restez disponible, demandez-lui ce qui la soulage et suivez ses indications.","practice":"Avez-vous essayé certaines de ces techniques ? Laquelle vous inquiète le plus ? Quel soutien physique vous dit-elle attendre de vous avant tout ?","say":"Quand elle a mal, votre premier réflexe est-il de parler ou d’agir ? Que vous a-t-elle dit attendre de vous dans les moments difficiles ?"},
+  ht: {"intro":"Sipò fizik ou ka ede l anpil pandan tranche. Ou pa bezwen yon espesyalis nan masaj. Rete bò kote l, mande l sa ki soulaje l epi suiv sa li montre w.","practice":"Èske ou deja pratike youn nan teknik sa yo? Kiyès ki fè w pi enkyè? Ki kalite sipò fizik li di li pi anvi ou ba li?","say":"Lè li gen doulè, èske premye reflèks ou se pale oswa aji? Ki sa li di w li bezwen nan men w nan moman difisil yo?"},
+};
+
 function TechniqueSection({lang,C}){
   const [open,setOpen]=useState(null);
   const data=CONTENT.techniques[lang]||CONTENT.techniques.en;
   const cm={teal:C.teal,purple:C.purple,blue:C.blue,green:C.green,gold:C.gold};
   return <div>
     <div style={{background:C.teal+"0d",border:"1px solid "+C.teal+"25",borderRadius:12,padding:16,marginBottom:20}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>Physical support during labor is one of the most impactful things you can do. You do not need to be a massage therapist. You need to be present, willing, and responsive to her cues.</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{laborPrompts[lang].intro}</p>
     </div>
     {data.map((t,i)=>{
       const clr=cm[t.color]||C.teal; const isOpen=open===i;
-      return <div key={i} onClick={()=>setOpen(isOpen?null:i)} style={{background:isOpen?clr+"10":C.cardAlt,border:"1px solid "+(isOpen?clr:C.border),borderRadius:14,padding:16,marginBottom:9,cursor:"pointer",transition:"all 0.25s"}}>
-        <div style={{display:"flex",gap:12,alignItems:"center"}}>
-          <span style={{fontSize:22}}>{t.icon}</span>
-          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:700,color:isOpen?clr:C.text,flex:1}}>{t.name}</div>
-          <span style={{fontSize:10,color:C.faint}}>{isOpen?"\u25B2":"\u25BC"}</span>
-        </div>
+      return <div key={i} className="mb-2 rounded-xl border border-slate-300 px-4 dark:border-slate-600"><Disclosure open={isOpen} onClick={()=>setOpen(isOpen?null:i)}>{t.name}</Disclosure>
         {isOpen&&<div style={{marginTop:14,paddingTop:14,borderTop:"1px solid "+clr+"20",display:"flex",gap:12,flexWrap:"wrap"}}>
           <div style={{flex:"1 1 200px"}}>
-            <div style={{fontSize:10,color:clr,fontFamily:"'DM Mono',monospace",marginBottom:6}}>HOW</div>
-            <p style={{fontSize:13,color:C.muted,lineHeight:1.65,marginBottom:10}}>{t.how}</p>
-            <div style={{fontSize:10,color:clr,fontFamily:"'DM Mono',monospace",marginBottom:6}}>WHEN</div>
-            <p style={{fontSize:13,color:C.muted,lineHeight:1.6,margin:0}}>{t.when}</p>
+            <div style={{fontSize:13,color:clr,fontFamily:"inherit",marginBottom:6}}><GuideText>HOW</GuideText></div>
+            <p style={{fontSize:16,color:C.muted,lineHeight:1.65,marginBottom:10}}>{t.how}</p>
+            <div style={{fontSize:13,color:clr,fontFamily:"inherit",marginBottom:6}}><GuideText>WHEN</GuideText></div>
+            <p style={{fontSize:16,color:C.muted,lineHeight:1.6,margin:0}}>{t.when}</p>
           </div>
           <div style={{flex:"0 1 220px",background:clr+"0c",border:"1px solid "+clr+"22",borderRadius:12,padding:14}}>
-            <div style={{fontSize:10,color:clr,fontFamily:"'DM Mono',monospace",marginBottom:6}}>PARTNER TIP</div>
-            <p style={{fontSize:12.5,color:C.muted,lineHeight:1.6,margin:0}}>{t.tip}</p>
+            <div style={{fontSize:13,color:clr,fontFamily:"inherit",marginBottom:6}}><GuideText>PARTNER TIP</GuideText></div>
+            <p style={{fontSize:16,color:C.muted,lineHeight:1.6,margin:0}}>{t.tip}</p>
           </div>
         </div>}
       </div>;
     })}
-    <DiscBox text="Have you practiced any of these techniques? Which one are you most nervous about? What does she say she wants most from you physically?" C={C}/>
+    <DiscBox text={laborPrompts[lang].practice} C={C}/>
   </div>;
 }
 
@@ -149,32 +149,26 @@ function SaySection({lang,C}){
   return <div>
     <div style={{display:"flex",gap:8,marginBottom:18}}>
       {[{v:"say",l:"Say This",c:C.green},{v:"avoid",l:"Avoid This",c:C.red}].map(o=>(
-        <button key={o.v} onClick={()=>setTab(o.v)} style={{background:tab===o.v?o.c+"20":C.inputBg,border:"1px solid "+(tab===o.v?o.c:C.border),borderRadius:20,padding:"6px 18px",fontSize:12,fontFamily:"'DM Mono',monospace",color:tab===o.v?o.c:C.muted,cursor:"pointer"}}>{o.l}</button>
+        <button type="button" aria-pressed={tab===o.v} key={o.v} onClick={()=>setTab(o.v)} style={{background:tab===o.v?o.c+"20":C.inputBg,border:"1px solid "+(tab===o.v?o.c:C.border),borderRadius:20,padding:"6px 18px",fontSize:16,fontFamily:"inherit",color:tab===o.v?o.c:C.muted,cursor:"pointer"}}><GuideText>{o.l}</GuideText></button>
       ))}
     </div>
     {tab==="say"&&d.say.map((item,i)=>(
       <div key={i} style={{background:C.green+"08",border:"1px solid "+C.green+"20",borderRadius:12,padding:14,marginBottom:10}}>
-        <p style={{fontSize:14,color:C.green,fontFamily:"'DM Mono',monospace",margin:"0 0 6px"}}>{item.say}</p>
-        <p style={{fontSize:12.5,color:C.muted,lineHeight:1.6,margin:0}}>{item.why}</p>
+        <p style={{fontSize:16,color:C.green,fontFamily:"inherit",margin:"0 0 6px"}}>{item.say}</p>
+        <p style={{fontSize:16,color:C.muted,lineHeight:1.6,margin:0}}>{item.why}</p>
       </div>
     ))}
     {tab==="avoid"&&d.avoid.map((item,i)=>(
       <div key={i} style={{background:C.red+"08",border:"1px solid "+C.red+"20",borderRadius:12,padding:14,marginBottom:10}}>
-        <p style={{fontSize:14,color:C.red,fontFamily:"'DM Mono',monospace",margin:"0 0 6px"}}>{item.avoid}</p>
-        <p style={{fontSize:12.5,color:C.muted,lineHeight:1.6,margin:0}}>{item.why}</p>
+        <p style={{fontSize:16,color:C.red,fontFamily:"inherit",margin:"0 0 6px"}}>{item.avoid}</p>
+        <p style={{fontSize:16,color:C.muted,lineHeight:1.6,margin:0}}>{item.why}</p>
       </div>
     ))}
-    <DiscBox text="What is your instinct when she is in pain - words or action? What has she told you she needs from you in hard moments?" C={C}/>
+    <DiscBox text={laborPrompts[lang].say} C={C}/>
   </div>;
 }
 
-function GenericSection({title,icon,text,C}){
-  return <div style={{textAlign:"center",padding:"32px 16px"}}>
-    <div style={{fontSize:52,marginBottom:16}}>{icon}</div>
-    <div style={{fontFamily:"'Outfit',sans-serif",fontSize:22,fontWeight:700,color:C.text,marginBottom:16}}>{title}</div>
-    <p style={{fontSize:13.5,color:C.muted,maxWidth:500,margin:"0 auto",lineHeight:1.75}}>{text}</p>
-  </div>;
-}
+function GenericSection({title,text}){return <Reading title={title} text={text}/>;}
 
 const SECTION_DATA={
   en:{
@@ -207,13 +201,102 @@ const SECTION_DATA={
   },
 };
 
+// Adapted from the Communication guide's birth-preference discussion. Prompts are examples.
+const advocacy = {
+  "en": {
+    "label": "Sample conversation prompts",
+    "intro": "Give her time to speak. Ask what she wants from you, and speak for her only if she asks. These are examples, not steps to finish before urgent care.",
+    "prompts": [
+      [
+        "Ask her first",
+        "What matters most to you right now? How would you like me to help?"
+      ],
+      [
+        "If she asks you to ask the care team",
+        "Could you explain the options to her? Is a decision needed now, or is there time for her questions?"
+      ],
+      [
+        "If she changes her mind",
+        "I hear you. I’ll support what you want now. Would you like to tell the team, or would you like me to share what you just said?"
+      ]
+    ]
+  },
+  "es": {
+    "label": "Ejemplos de frases para conversar",
+    "intro": "Dale tiempo para hablar. Pregúntale qué necesita de ti y habla en su nombre solo si ella te lo pide. Son ejemplos, no pasos que deban completarse antes de recibir atención urgente.",
+    "prompts": [
+      [
+        "Pregúntale a ella primero",
+        "¿Qué es lo más importante para ti ahora? ¿Cómo te gustaría que te ayudara?"
+      ],
+      [
+        "Si te pide que le preguntes al equipo de salud",
+        "¿Podrían explicarle las opciones? ¿Hace falta que decida ahora o hay tiempo para que haga preguntas?"
+      ],
+      [
+        "Si cambia de opinión",
+        "Te escucho. Voy a apoyar lo que quieres ahora. ¿Quieres decírselo tú al equipo o prefieres que les cuente lo que acabas de decir?"
+      ]
+    ]
+  },
+  "fr": {
+    "label": "Exemples de phrases pour en parler",
+    "intro": "Laissez-lui le temps de parler. Demandez-lui ce qu’elle attend de vous et ne parlez en son nom que si elle vous le demande. Ce sont des exemples, pas des étapes à suivre avant des soins urgents.",
+    "prompts": [
+      [
+        "Demandez-lui d’abord",
+        "Qu’est-ce qui compte le plus pour toi en ce moment ? Comment aimerais-tu que je t’aide ?"
+      ],
+      [
+        "Si elle vous demande d’interroger l’équipe soignante",
+        "Pourriez-vous lui expliquer les options ? Doit-elle se décider maintenant ou a-t-elle le temps de poser ses questions ?"
+      ],
+      [
+        "Si elle change d’avis",
+        "Je t’écoute. Je soutiens ton choix. Veux-tu le dire toi-même à l’équipe ou préfères-tu que je lui répète ce que tu viens de dire ?"
+      ]
+    ]
+  },
+  "ht": {
+    "label": "Egzanp fraz pou kòmanse pale",
+    "intro": "Ba l tan pou l pale. Mande l ki sa li bezwen nan men w. Pale nan non li sèlman si li mande w sa. Fraz sa yo se egzanp; yo pa etap pou suiv anvan li resevwa swen ijan.",
+    "prompts": [
+      [
+        "Mande l anvan",
+        "Ki sa ki pi enpòtan pou ou kounye a? Ki jan ou ta renmen m ede w?"
+      ],
+      [
+        "Si li mande w poze ekip swen an kesyon",
+        "Èske nou ka esplike l ki chwa li genyen? Èske li bezwen deside kounye a, oswa èske li gen tan pou l poze kesyon?"
+      ],
+      [
+        "Si li chanje lide",
+        "Mwen tande w. M ap soutni chwa w fè kounye a. Èske ou vle di ekip la sa ou menm, oswa èske ou ta renmen m di yo sa ou sot di a?"
+      ]
+    ]
+  }
+};
+
+function AdvocacySection({copy}){
+  return <section className="space-y-4">
+    <p className="max-w-prose">{copy.intro}</p>
+    <h4 className="font-bold">{copy.label}</h4>
+    <ol className="space-y-3">
+      {copy.prompts.map(([when,phrase],i)=><li key={when} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
+        <p className="text-sm font-bold text-cyan-800 dark:text-cyan-200"><span aria-hidden="true">{i+1}. </span>{when}</p>
+        <blockquote className="mt-1 max-w-prose">{phrase}</blockquote>
+      </li>)}
+    </ol>
+  </section>;
+}
+
 const NAV={
   en:["Your Role Defined","Reading the Room","Physical Support","Emotional Support","What to Say","Being Her Advocate","When Plans Change","After Birth"],
   es:["Tu Rol Definido","Leyendo el Ambiente","Apoyo Fisico","Apoyo Emocional","Que Decir","Ser Su Defensor","Cuando los Planes Cambian","Despues del Parto"],
   ht:["Wol Ou Defini","Li Anviwonman an","Sipyo Fizik","Sipyo Emosyonel","Kisa Pou Di","Defann Li","Le Plan Yo Chanje","Apre Akouchman"],
   fr:["Votre Role Defini","Lire l Ambiance","Soutien Physique","Soutien Emotionnel","Quoi Dire","Etre Son Defenseur","Quand les Plans Changent","Apres la Naissance"],
 };
-const ICONS=["\u2693","\u{1F441}","\u{1F932}","\u{1F49B}","\u{1F4AC}","\u{1F6E1}","\u{1F504}","\u{1F305}"];
+
 
 export default function PartnerLaborGuide({ darkMode, onToggleTheme, language = "en", onLanguageChange = () => {}, activeSection = 0, embedded = false, onSectionLabelsChange }){
   const [lang,setLang]=useState(language);
@@ -225,91 +308,24 @@ export default function PartnerLaborGuide({ darkMode, onToggleTheme, language = 
   const [section,setSection]=useState(activeSection);
   useEffect(()=>setSection(activeSection),[activeSection]);
   const [dark,setDark]=usePartnerGuideTheme(darkMode,onToggleTheme);
-  const [ready,setReady]=useState(false);
-  useEffect(()=>{setTimeout(()=>setReady(true),80);},[]);
-  const C=dark?DARK:LIGHT;
+  const C=dark ? palettes.dark : palettes.light;
   const navLabels=NAV[lang];
   useEffect(()=>onSectionLabelsChange?.(navLabels),[navLabels,onSectionLabelsChange]);
   const kpis=[
     {icon:"\u{1F932}",value:"5",label:lang==="en"?"PHYSICAL TECHNIQUES":lang==="es"?"TECNICAS FISICAS":lang==="ht"?"TEKNIK FIZIK":"TECHNIQUES PHYSIQUES",color:C.teal},
     {icon:"\u{1F4AC}",value:"6",label:lang==="en"?"PHRASES THAT HELP":lang==="es"?"FRASES QUE AYUDAN":lang==="ht"?"FRAZ KI EDE":"PHRASES QUI AIDENT",color:C.green},
-    {icon:"\u{1F6E1}",value:"3",label:lang==="en"?"ADVOCACY SCRIPTS":lang==="es"?"GUIONES DE DEFENSA":lang==="ht"?"SKRI DEFANS":"SCRIPTS DE DEFENSE",color:C.purple},
+    {value:advocacy[lang].prompts.length,label:advocacy[lang].label,color:C.purple},
     {icon:"\u{1F5E3}",value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES",color:C.accent},
   ];
   const sd=SECTION_DATA[lang]||SECTION_DATA.en;
   const renderSection=()=>{
     if(section===2) return <TechniqueSection lang={lang} C={C}/>;
     if(section===4) return <SaySection lang={lang} C={C}/>;
-    const d=sd[section]||sd[0];
+    if(section===5) return <AdvocacySection copy={advocacy[lang]}/>;
+    const d=sd[section];
     return <GenericSection title={d.title} icon={d.icon} text={d.text} C={C}/>;
   };
-  return (
-    <div style={{minHeight:embedded?"auto":"100vh",background:embedded?"transparent":C.bg,color:C.text,fontFamily:"'DM Sans',sans-serif",transition:"background 0.3s,color 0.3s"}}>
-      <style>{`*{box-sizing:border-box;}button{outline:none;font-family:inherit;}::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:${C.accent}40;border-radius:2px;}`}</style>
-      <div style={{display:embedded?"none":"block",background:C.navBg,backdropFilter:"blur(20px)",borderBottom:"1px solid "+C.border,padding:"20px 24px 0",position:"sticky",top:0,zIndex:50,boxShadow:C.shadow}}>
-        <div style={{maxWidth:1080,margin:"0 auto"}}>
-          <div style={{opacity:ready?1:0,transform:ready?"none":"translateY(-10px)",transition:"all 0.5s"}}>
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:12,marginBottom:14}}>
-              <div style={{flex:1,minWidth:260}}>
-                <div style={{fontSize:9.5,letterSpacing:"0.28em",fontFamily:"'DM Mono',monospace",textTransform:"uppercase",marginBottom:5,color:C.faint}}>Dieudonne Partner Hub - Partner Education Series</div>
-                <h1 style={{fontFamily:"'Outfit',sans-serif",fontSize:"clamp(20px,3vw,30px)",margin:0,lineHeight:1.05,fontWeight:900}}>
-                  <span style={{background:"linear-gradient(135deg,"+C.accent+","+C.gold+")",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>How to Support Her </span>
-                  <span style={{background:"linear-gradient(135deg,"+C.teal+","+C.blue+")",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>in Labor </span>
-                  <span style={{fontWeight:400,fontSize:"0.6em",WebkitTextFillColor:C.faint}}>Your Active Role in the Birth Room</span>
-                </h1>
-              </div>
-              <div style={{display:"flex",flexDirection:"column",gap:10}}>
-                <div style={{display:"flex",gap:8,alignItems:"center"}}>
-                  <div style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"6px 12px",fontSize:9.5,color:C.faint,fontFamily:"'DM Mono',monospace"}}>FOCUS   8 Sections - Labor Support</div>
-                  <button onClick={()=>setDark(d=>!d)} style={{background:C.toggleBg,border:"1px solid "+C.border,borderRadius:20,padding:"5px 14px",cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"'DM Mono',monospace",fontSize:11.5,color:C.muted,transition:"all 0.25s"}}>
-                    <span>{dark?"\u2600\uFE0F":"\u{1F319}"}</span><span>{dark?"Light":"Dark"}</span>
-                  </button>
-                </div>
-                <div style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"9px 12px"}}>
-                  <div style={{fontSize:9,color:C.faint,fontFamily:"'DM Mono',monospace",marginBottom:7,letterSpacing:"0.15em"}}>SELECT LANGUAGE / CHWAZI LANG</div>
-                  <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{LANGS.map(l=><LangBtn key={l.code} {...l} active={lang===l.code} C={C} onClick={changeLanguage}/>)}</div>
-                </div>
-              </div>
-            </div>
-            <div style={{paddingBottom:14}}>
-              <div style={{position:"relative"}}>
-                <select value={section} onChange={e=>setSection(Number(e.target.value))} style={{width:"100%",appearance:"none",WebkitAppearance:"none",background:C.inputBg,border:"1px solid "+C.accent+"50",borderRadius:10,padding:"9px 40px 9px 14px",color:C.accent,fontSize:12,fontFamily:"'DM Mono',monospace",cursor:"pointer",outline:"none",boxShadow:"0 0 0 1px "+C.accent+"20"}}>
-                  {navLabels.map((label,i)=><option key={i} value={i} style={{background:dark?"#0f1628":"#fff",color:dark?C.text:"#0f1628"}}>{ICONS[i]}  {label}  ({i+1}/{navLabels.length})</option>)}
-                </select>
-                <div style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",pointerEvents:"none",color:C.accent,fontSize:10}}>v</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div style={{maxWidth:embedded?"none":1080,margin:"0 auto",padding:embedded?0:"26px 20px 80px"}}>
-        <div style={{opacity:ready?1:0,transform:ready?"none":"translateY(14px)",transition:"all 0.5s ease 0.08s"}}>
-          <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:22}}>
-            {kpis.map((k,i)=>(
-              <div key={i} style={{background:C.card,border:"1px solid "+C.border,borderRadius:14,padding:"14px 18px",flex:"1 1 160px"}}>
-                <div style={{fontSize:18,marginBottom:5}}>{k.icon}</div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:"clamp(20px,3vw,28px)",color:k.color,lineHeight:1}}>{k.value}</div>
-                <div style={{fontSize:10,color:C.faint,fontFamily:"'DM Mono',monospace",marginTop:5,lineHeight:1.4}}>{k.label}</div>
-              </div>
-            ))}
-          </div>
-          <div style={{marginBottom:20}}>
-            <h2 style={{fontFamily:"'Outfit',sans-serif",fontSize:"clamp(20px,2.8vw,26px)",margin:"0 0 4px",fontWeight:800}}>{ICONS[section]} {navLabels[section]}</h2>
-            <div style={{display:"flex",gap:8,alignItems:"center",marginTop:8}}>
-              <div style={{height:2,flex:1,background:"linear-gradient(90deg,"+C.accent+"70,transparent)",borderRadius:1}}/>
-              <span style={{fontSize:10,color:C.faint,fontFamily:"'DM Mono',monospace"}}>{section+1} / {navLabels.length}</span>
-            </div>
-          </div>
-          <div style={{background:dark?C.accent+"03":C.card,border:"1px solid "+C.border,borderRadius:22,padding:"24px 22px",boxShadow:dark?"none":C.shadow}}>
-            {renderSection()}
-          </div>
-          <div style={{display:embedded?"none":"flex",justifyContent:"space-between",marginTop:22,paddingTop:18,borderTop:"1px solid "+C.border}}>
-            {section>0?<button onClick={()=>setSection(s=>s-1)} style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"8px 18px",color:C.muted,fontSize:11.5,fontFamily:"'DM Mono',monospace",cursor:"pointer"}}>{ICONS[section-1]} {navLabels[section-1]}</button>:<div/>}
-            {section<navLabels.length-1?<button onClick={()=>setSection(s=>s+1)} style={{background:C.accent+"18",border:"1px solid "+C.accent+"45",borderRadius:10,padding:"8px 18px",color:C.accent,fontSize:11.5,fontFamily:"'DM Mono',monospace",cursor:"pointer"}}>{navLabels[section+1]} {ICONS[section+1]} {"->"}</button>:<div/>}
-          </div>
-          <div style={{display:embedded?"none":"block",textAlign:"center",fontSize:10.5,marginTop:24,lineHeight:1.7,color:dark?"rgba(148,163,184,0.22)":"rgba(30,41,59,0.35)",fontFamily:"'DM Mono',monospace"}}>Dieudonne Partner Hub - Created by and Researched by Chery Talent Management Agency</div>
-        </div>
-      </div>
-    </div>
-  );
+  const chapter=<GuideReader key={section} guideId="partner-labor-guide" section={section} lang={lang} labels={navLabels} dark={dark} kpis={kpis}>{renderSection()}</GuideReader>;
+  if (embedded) return chapter;
+  return <Standalone title={"Labor Readiness Guide"} section={section} labels={navLabels} lang={lang} dark={dark} toggle={()=>setDark(!dark)} changeLanguage={changeLanguage} setSection={setSection}>{chapter}</Standalone>;
 }

@@ -1,33 +1,8 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import {Disclosure, GuideReader, GuideText, Reading, Reflection, Standalone, palettes} from "./GuideReader";
 import usePartnerGuideTheme from "../hooks/usePartnerGuideTheme";
 
-const DARK = {
-  bg:"#050914", card:"#0f172a", cardAlt:"#111c33",
-  border:"rgba(148,163,184,0.16)", borderMed:"rgba(148,163,184,0.26)",
-  text:"#f8fafc", muted:"#cbd5e1", faint:"rgba(203,213,225,0.62)",
-  accent:"#22d3ee", teal:"#22d3ee", purple:"#d946ef",
-  gold:"#a78bfa", green:"#34d399", red:"#fb7185",
-  orange:"#60a5fa", blue:"#38bdf8", pink:"#f472b6",
-  navBg:"rgba(5,9,20,0.96)", shadow:"0 24px 80px rgba(0,0,0,0.45)",
-  inputBg:"rgba(255,255,255,0.06)", toggleBg:"rgba(255,255,255,0.08)",
-};
-const LIGHT = {
-  bg:"#f8fbff", card:"#ffffff", cardAlt:"#eef6ff",
-  border:"rgba(15,23,42,0.12)", borderMed:"rgba(15,23,42,0.2)",
-  text:"#0f172a", muted:"#334155", faint:"rgba(51,65,85,0.58)",
-  accent:"#0891b2", teal:"#0891b2", purple:"#7c3aed",
-  gold:"#6d5dfc", green:"#059669", red:"#e11d48",
-  orange:"#2563eb", blue:"#0284c7", pink:"#c026d3",
-  navBg:"rgba(248,251,255,0.97)", shadow:"0 20px 55px rgba(15,23,42,0.12)",
-  inputBg:"rgba(15,23,42,0.04)", toggleBg:"rgba(15,23,42,0.06)",
-};
 
-const LANGS = [
-  { code:"en", label:"English", flag:"🇺🇸" },
-  { code:"es", label:"Español", flag:"🇪🇸" },
-  { code:"ht", label:"Kreyol", flag:"🇭🇹" },
-  { code:"fr", label:"Français", flag:"🇫🇷" },
-];
 
 const UI = {
   en:{ title:"Your Role, Trimester by Trimester", subtitle:"A Partner's Complete Pregnancy Guide",
@@ -600,31 +575,7 @@ const DATA = {
 };
 
 // ─── COMPONENTS ───────────────────────────────────────────────────────────────
-function LangBtn({ code, label, flag, active, C, onClick }) {
-  return (
-    <button data-no-translate="true" onClick={() => onClick(code)} style={{
-      background:active?`${C.accent}25`:C.inputBg,
-      border:`1px solid ${active?C.accent:C.border}`,
-      borderRadius:20, padding:"5px 13px", cursor:"pointer",
-      display:"flex", alignItems:"center", gap:6,
-      fontFamily:"'DM Mono',monospace", fontSize:12,
-      color:active?C.accent:C.muted, transition:"all 0.2s",
-    }}>
-      <span>{flag}</span><span>{label}</span>
-    </button>
-  );
-}
-
-function DiscBox({ text, ui, C }) {
-  return (
-    <div style={{ background:`${C.purple}12`, border:`1px solid ${C.purple}28`,
-      borderRadius:12, padding:16, marginTop:18 }}>
-      <div style={{ fontSize:10, color:C.purple, fontFamily:"'DM Mono',monospace",
-        marginBottom:8, letterSpacing:"0.12em" }}>💬 {ui.discussion.toUpperCase()}</div>
-      <p style={{ fontSize:13.5, color:C.muted, lineHeight:1.7, margin:0, fontStyle:"italic" }}>{text}</p>
-    </div>
-  );
-}
+function DiscBox({text}){return <Reflection text={text}/>;}
 
 function SectionWhy({ lang, C, ui }) {
   const d = DATA.why[lang];
@@ -633,23 +584,23 @@ function SectionWhy({ lang, C, ui }) {
     <div>
       <div style={{ background:`${C.accent}10`, border:`1px solid ${C.accent}28`,
         borderRadius:12, padding:16, marginBottom:20 }}>
-        <p style={{ fontSize:14, color:C.muted, lineHeight:1.75, margin:0 }}>{d.core}</p>
+        <p style={{ fontSize:16, color:C.muted, lineHeight:1.75, margin:0 }}>{d.core}</p>
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(180px,1fr))",
         gap:10, marginBottom:20 }}>
         {d.stats.map((s,i) => (
           <div key={i} style={{ background:C.card, border:`1px solid ${clr[s.color]}30`,
             borderRadius:12, padding:16 }}>
-            <div style={{ fontFamily:"'Outfit',sans-serif", fontSize:26, fontWeight:800,
+            <div style={{ fontFamily:"inherit", fontSize:26, fontWeight:800,
               color:clr[s.color], marginBottom:4 }}>{s.value}</div>
-            <div style={{ fontSize:11, color:C.faint, fontFamily:"'DM Mono',monospace",
+            <div style={{ fontSize:13, color:C.faint, fontFamily:"inherit",
               lineHeight:1.4 }}>{s.label}</div>
           </div>
         ))}
       </div>
       <div style={{ background:`${C.blue}0d`, border:`1px solid ${C.blue}25`,
         borderRadius:14, padding:18, marginBottom:16 }}>
-        <div style={{ fontSize:10, color:C.blue, fontFamily:"'DM Mono',monospace",
+        <div style={{ fontSize:13, color:C.blue, fontFamily:"inherit",
           letterSpacing:"0.15em", marginBottom:10 }}>
           {lang==="en"?"WHAT SHE NEEDS FROM YOU":lang==="es"?"LO QUE ELLA NECESITA DE TI":
            lang==="ht"?"KISA LI BEZWEN NAN OU":lang==="fr"?"CE QU'ELLE A BESOIN DE VOUS":""}
@@ -658,13 +609,13 @@ function SectionWhy({ lang, C, ui }) {
           <div key={i} style={{ display:"flex", gap:8, marginBottom:8 }}>
             <div style={{ width:4, height:4, borderRadius:"50%",
               background:C.blue, flexShrink:0, marginTop:5 }}/>
-            <span style={{ fontSize:13, color:C.muted, lineHeight:1.55 }}>{item}</span>
+            <span style={{ fontSize:16, color:C.muted, lineHeight:1.55 }}>{item}</span>
           </div>
         ))}
       </div>
       <div style={{ background:`${C.accent}0a`, border:`1px solid ${C.accent}22`,
         borderRadius:12, padding:16, marginBottom:14 }}>
-        <p style={{ fontSize:13, color:C.muted, lineHeight:1.65, margin:0, fontStyle:"italic" }}>{d.honest}</p>
+        <p style={{ fontSize:16, color:C.muted, lineHeight:1.65, margin:0, fontStyle:"italic" }}>{d.honest}</p>
       </div>
       <DiscBox text={d.discussion} ui={ui} C={C}/>
     </div>
@@ -679,16 +630,16 @@ function SectionTrimester({ tKey, lang, C, ui }) {
     <div>
       <div style={{ background:`${C.green}0d`, border:`1px solid ${C.green}25`,
         borderRadius:12, padding:16, marginBottom:20 }}>
-        <div style={{ fontSize:10, color:C.green, fontFamily:"'DM Mono',monospace",
+        <div style={{ fontSize:13, color:C.green, fontFamily:"inherit",
           marginBottom:8 }}>
           {lang==="en"?"WHAT SHE'S GOING THROUGH":lang==="es"?"POR LO QUE ESTÁ PASANDO":
            lang==="ht"?"KISA LI AP PASE":lang==="fr"?"CE QU'ELLE TRAVERSE":""}
         </div>
-        <p style={{ fontSize:13.5, color:C.muted, lineHeight:1.7, margin:0 }}>{d.what_shes_going_through}</p>
+        <p style={{ fontSize:16, color:C.muted, lineHeight:1.7, margin:0 }}>{d.what_shes_going_through}</p>
       </div>
       <div style={{ display:"flex", gap:12, flexWrap:"wrap", marginBottom:20 }}>
         <div style={{ flex:"1 1 220px" }}>
-          <div style={{ fontSize:10, color:C.faint, fontFamily:"'DM Mono',monospace",
+          <div style={{ fontSize:13, color:C.faint, fontFamily:"inherit",
             letterSpacing:"0.15em", marginBottom:10 }}>
             {lang==="en"?"COMMON SYMPTOMS":lang==="es"?"SÍNTOMAS COMUNES":
              lang==="ht"?"SENTÒM KOURAN":lang==="fr"?"SYMPTÔMES COURANTS":""}
@@ -697,12 +648,12 @@ function SectionTrimester({ tKey, lang, C, ui }) {
             <div key={i} style={{ display:"flex", gap:8, marginBottom:7 }}>
               <div style={{ width:4, height:4, borderRadius:"50%",
                 background:C.purple, flexShrink:0, marginTop:5 }}/>
-              <span style={{ fontSize:12.5, color:C.muted, lineHeight:1.55 }}>{s}</span>
+              <span style={{ fontSize:16, color:C.muted, lineHeight:1.55 }}>{s}</span>
             </div>
           ))}
         </div>
         <div style={{ flex:"1 1 220px" }}>
-          <div style={{ fontSize:10, color:C.faint, fontFamily:"'DM Mono',monospace",
+          <div style={{ fontSize:13, color:C.faint, fontFamily:"inherit",
             letterSpacing:"0.15em", marginBottom:10 }}>
             {lang==="en"?"YOUR ROLE":lang==="es"?"TU ROL":lang==="ht"?"WÒL OU":lang==="fr"?"VOTRE RÔLE":""}
           </div>
@@ -710,23 +661,22 @@ function SectionTrimester({ tKey, lang, C, ui }) {
             <div key={i} style={{ display:"flex", gap:10, marginBottom:9,
               background:`${C.accent}08`, border:`1px solid ${C.accent}18`,
               borderRadius:10, padding:"9px 12px" }}>
-              <span style={{ fontSize:16, flexShrink:0 }}>{r.icon}</span>
-              <span style={{ fontSize:12.5, color:C.muted, lineHeight:1.55 }}>{r.action}</span>
+              <span style={{ fontSize:16, color:C.muted, lineHeight:1.55 }}>{r.action}</span>
             </div>
           ))}
         </div>
       </div>
       <div style={{ background:`${C.red}0a`, border:`1px solid ${C.red}22`,
         borderRadius:14, padding:16, marginBottom:14 }}>
-        <div style={{ fontSize:10, color:C.red, fontFamily:"'DM Mono',monospace",
+        <div style={{ fontSize:13, color:C.red, fontFamily:"inherit",
           letterSpacing:"0.15em", marginBottom:10 }}>
-          🚫 {ui.avoid.toUpperCase()}
+          {ui.avoid.toUpperCase()}
         </div>
         {d.avoid.map((a,i) => (
           <div key={i} style={{ display:"flex", gap:8, marginBottom:6 }}>
             <div style={{ width:4, height:4, borderRadius:"50%",
               background:C.red, flexShrink:0, marginTop:5 }}/>
-            <span style={{ fontSize:12.5, color:C.muted, lineHeight:1.5 }}>{a}</span>
+            <span style={{ fontSize:16, color:C.muted, lineHeight:1.5 }}>{a}</span>
           </div>
         ))}
       </div>
@@ -744,35 +694,35 @@ function SectionLaborPrep({ lang, C, ui }) {
     <div>
       <div style={{ background:`${C.accent}0d`, border:`1px solid ${C.accent}28`,
         borderRadius:12, padding:16, marginBottom:20 }}>
-        <p style={{ fontSize:13.5, color:C.muted, lineHeight:1.7, margin:0 }}>{d.intro}</p>
+        <p style={{ fontSize:16, color:C.muted, lineHeight:1.7, margin:0 }}>{d.intro}</p>
       </div>
       <div style={{ marginBottom:20 }}>
-        <div style={{ fontSize:10, color:C.faint, fontFamily:"'DM Mono',monospace",
-          letterSpacing:"0.15em", marginBottom:12 }}>PREPARATION CHECKLIST</div>
+        <div style={{ fontSize:13, color:C.faint, fontFamily:"inherit",
+          letterSpacing:"0.15em", marginBottom:12 }}><GuideText>PREPARATION CHECKLIST</GuideText></div>
         {d.checklist.map((item,i) => {
           const clr = pColors[item.priority];
           const isDone = !!checked[i];
           return (
-            <div key={i} onClick={() => setChecked(p=>({...p,[i]:!isDone}))}
+            <button type="button" aria-pressed={isDone} key={i} onClick={()=>setChecked(p=>({...p,[i]:!isDone}))}
               style={{ display:"flex", gap:12, alignItems:"flex-start",
                 background:isDone?`${C.green}0a`:C.cardAlt,
                 border:`1px solid ${isDone?C.green:clr}20`,
                 borderRadius:10, padding:"11px 14px", marginBottom:8, cursor:"pointer" }}>
-              <div style={{ width:20, height:20, borderRadius:4, flexShrink:0,
+              <span style={{ width:20, height:20, borderRadius:4, flexShrink:0,
                 border:`2px solid ${isDone?C.green:clr}`,
                 background:isDone?`${C.green}30`:"transparent",
                 display:"flex", alignItems:"center", justifyContent:"center" }}>
-                {isDone && <span style={{ fontSize:11, color:C.green }}>✓</span>}
-              </div>
-              <span style={{ fontSize:12.5, color:isDone?`${C.muted}70`:C.muted,
+                {isDone && <span style={{ fontSize:13, color:C.green }}>✓</span>}
+              </span>
+              <span style={{ fontSize:16, color:isDone?`${C.muted}`:C.muted,
                 lineHeight:1.55, textDecoration:isDone?"line-through":"none" }}>{item.task}</span>
-              <span style={{ fontSize:9.5, color:clr, fontFamily:"'DM Mono',monospace",
+              <span style={{ fontSize:13, color:clr, fontFamily:"inherit",
                 flexShrink:0, marginLeft:"auto" }}>{item.priority}</span>
-            </div>
+            </button>
           );
         })}
       </div>
-      <div style={{ fontSize:10, color:C.faint, fontFamily:"'DM Mono',monospace",
+      <div style={{ fontSize:13, color:C.faint, fontFamily:"inherit",
         letterSpacing:"0.15em", marginBottom:12 }}>
         {lang==="en"?"WHAT TO SAY IN THE MOMENT":lang==="es"?"QUÉ DECIR EN EL MOMENTO":
          lang==="ht"?"KISA POU DI NAN MOMAN AN":lang==="fr"?"QUOI DIRE DANS LE MOMENT":""}
@@ -780,13 +730,13 @@ function SectionLaborPrep({ lang, C, ui }) {
       {d.language.map((item,i) => (
         <div key={i} style={{ background:C.card, border:`1px solid ${C.border}`,
           borderRadius:12, padding:14, marginBottom:10 }}>
-          <div style={{ fontSize:11, color:C.faint, fontFamily:"'DM Mono',monospace",
+          <div style={{ fontSize:13, color:C.faint, fontFamily:"inherit",
             marginBottom:6 }}>WHEN: {item.situation}</div>
           <div style={{ background:`${C.green}0d`, border:`1px solid ${C.green}22`,
             borderRadius:8, padding:"10px 12px" }}>
-            <div style={{ fontSize:9.5, color:C.green, fontFamily:"'DM Mono',monospace",
-              marginBottom:5 }}>SAY</div>
-            <p style={{ fontSize:13, color:C.muted, lineHeight:1.65, margin:0,
+            <div style={{ fontSize:13, color:C.green, fontFamily:"inherit",
+              marginBottom:5 }}><GuideText>SAY</GuideText></div>
+            <p style={{ fontSize:16, color:C.muted, lineHeight:1.65, margin:0,
               fontStyle:"italic" }}>{item.say}</p>
           </div>
         </div>
@@ -804,23 +754,14 @@ function SectionHospital({ lang, C, ui }) {
     <div>
       <div style={{ background:`${C.teal}0d`, border:`1px solid ${C.teal}25`,
         borderRadius:12, padding:16, marginBottom:20 }}>
-        <p style={{ fontSize:13.5, color:C.muted, lineHeight:1.65, margin:0 }}>{d.intro}</p>
+        <p style={{ fontSize:16, color:C.muted, lineHeight:1.65, margin:0 }}>{d.intro}</p>
       </div>
       {d.phases.map((phase,i) => {
         const clr = clrMap[phase.color];
         const isOpen = open===i;
         return (
-          <div key={i} onClick={() => setOpen(isOpen?null:i)}
-            style={{ background:isOpen?`${clr}10`:C.cardAlt,
-              border:`1px solid ${isOpen?clr:C.border}`,
-              borderRadius:14, padding:16, marginBottom:9, cursor:"pointer" }}>
-            <div style={{ display:"flex", gap:12, alignItems:"center" }}>
-              <span style={{ fontSize:22 }}>{phase.icon}</span>
-              <div style={{ fontFamily:"'Outfit',sans-serif", fontSize:15, fontWeight:700,
-                color:isOpen?clr:C.text, flex:1 }}>{phase.phase}</div>
-              <span style={{ fontSize:10, color:C.faint }}>{isOpen?"▲":"▼"}</span>
-            </div>
-            {isOpen && <p style={{ fontSize:13, color:C.muted, lineHeight:1.65,
+          <div key={i} className="mb-2 rounded-xl border border-slate-300 px-4 dark:border-slate-600"><Disclosure open={isOpen} onClick={()=>setOpen(isOpen?null:i)}>{phase.phase}</Disclosure>
+        {isOpen && <p style={{ fontSize:16, color:C.muted, lineHeight:1.65,
               margin:"12px 0 0", paddingTop:12,
               borderTop:`1px solid ${clr}20` }}>{phase.role}</p>}
           </div>
@@ -836,35 +777,25 @@ function SectionMistakes({ lang, C, ui }) {
   const [open, setOpen] = useState(null);
   return (
     <div>
-      <p style={{ fontSize:13.5, color:C.muted, lineHeight:1.75, marginBottom:20 }}>{d.intro}</p>
+      <p style={{ fontSize:16, color:C.muted, lineHeight:1.75, marginBottom:20 }}>{d.intro}</p>
       {d.items.map((item,i) => {
         const isOpen = open===i;
         return (
-          <div key={i} onClick={() => setOpen(isOpen?null:i)}
-            style={{ background:isOpen?`${C.orange}0d`:C.cardAlt,
-              border:`1px solid ${isOpen?C.orange:C.border}`,
-              borderRadius:14, padding:16, marginBottom:9, cursor:"pointer" }}>
-            <div style={{ display:"flex", gap:10, alignItems:"center" }}>
-              <div style={{ width:5, height:5, borderRadius:"50%",
-                background:C.orange, flexShrink:0 }}/>
-              <div style={{ fontFamily:"'Outfit',sans-serif", fontSize:14, fontWeight:700,
-                color:isOpen?C.orange:C.text, flex:1 }}>{item.mistake}</div>
-              <span style={{ fontSize:10, color:C.faint }}>{isOpen?"▲":"▼"}</span>
-            </div>
-            {isOpen && (
+          <div key={i} className="mb-2 rounded-xl border border-slate-300 px-4 dark:border-slate-600"><Disclosure open={isOpen} onClick={()=>setOpen(isOpen?null:i)}>{item.mistake}</Disclosure>
+        {isOpen && (
               <div style={{ marginTop:14, paddingTop:14, borderTop:`1px solid ${C.orange}20`,
                 display:"flex", gap:12, flexWrap:"wrap" }}>
                 <div style={{ flex:"1 1 190px", background:`${C.red}08`,
                   border:`1px solid ${C.red}20`, borderRadius:10, padding:12 }}>
-                  <div style={{ fontSize:9.5, color:C.red, fontFamily:"'DM Mono',monospace",
-                    marginBottom:5 }}>IMPACT</div>
-                  <p style={{ fontSize:12.5, color:C.muted, lineHeight:1.6, margin:0 }}>{item.impact}</p>
+                  <div style={{ fontSize:13, color:C.red, fontFamily:"inherit",
+                    marginBottom:5 }}><GuideText>IMPACT</GuideText></div>
+                  <p style={{ fontSize:16, color:C.muted, lineHeight:1.6, margin:0 }}>{item.impact}</p>
                 </div>
                 <div style={{ flex:"1 1 190px", background:`${C.green}08`,
                   border:`1px solid ${C.green}20`, borderRadius:10, padding:12 }}>
-                  <div style={{ fontSize:9.5, color:C.green, fontFamily:"'DM Mono',monospace",
-                    marginBottom:5 }}>INSTEAD</div>
-                  <p style={{ fontSize:13, color:C.muted, lineHeight:1.65, margin:0,
+                  <div style={{ fontSize:13, color:C.green, fontFamily:"inherit",
+                    marginBottom:5 }}><GuideText>INSTEAD</GuideText></div>
+                  <p style={{ fontSize:16, color:C.muted, lineHeight:1.65, margin:0,
                     fontStyle:"italic" }}>{item.fix}</p>
                 </div>
               </div>
@@ -881,10 +812,10 @@ function SectionWellness({ lang, C, ui }) {
   const d = DATA.wellness[lang];
   return (
     <div>
-      <p style={{ fontSize:13.5, color:C.muted, lineHeight:1.75, marginBottom:20 }}>{d.intro}</p>
+      <p style={{ fontSize:16, color:C.muted, lineHeight:1.75, marginBottom:20 }}>{d.intro}</p>
       <div style={{ background:`${C.blue}0d`, border:`1px solid ${C.blue}25`,
         borderRadius:14, padding:18, marginBottom:20 }}>
-        <div style={{ fontSize:10, color:C.blue, fontFamily:"'DM Mono',monospace",
+        <div style={{ fontSize:13, color:C.blue, fontFamily:"inherit",
           marginBottom:10 }}>
           {lang==="en"?"YOUR EXPERIENCE IS REAL":lang==="es"?"TU EXPERIENCIA ES REAL":
            lang==="ht"?"EKSPERYANS OU REYÈL":lang==="fr"?"VOTRE EXPÉRIENCE EST RÉELLE":""}
@@ -893,7 +824,7 @@ function SectionWellness({ lang, C, ui }) {
           <div key={i} style={{ display:"flex", gap:8, marginBottom:7 }}>
             <div style={{ width:4, height:4, borderRadius:"50%",
               background:C.blue, flexShrink:0, marginTop:5 }}/>
-            <span style={{ fontSize:13, color:C.muted, lineHeight:1.55 }}>{item}</span>
+            <span style={{ fontSize:16, color:C.muted, lineHeight:1.55 }}>{item}</span>
           </div>
         ))}
       </div>
@@ -902,17 +833,17 @@ function SectionWellness({ lang, C, ui }) {
           <div key={i} style={{ background:C.card, border:`1px solid ${C.accent}20`,
             borderRadius:12, padding:"12px 16px", display:"flex", gap:14 }}>
             <div style={{ background:`${C.accent}18`, border:`1px solid ${C.accent}30`,
-              borderRadius:8, padding:"5px 10px", fontSize:11, color:C.accent,
-              fontFamily:"'DM Mono',monospace", flexShrink:0, alignSelf:"flex-start" }}>
+              borderRadius:8, padding:"5px 10px", fontSize:13, color:C.accent,
+              fontFamily:"inherit", flexShrink:0, alignSelf:"flex-start" }}>
               {item.need}
             </div>
-            <p style={{ fontSize:13, color:C.muted, lineHeight:1.6, margin:0 }}>{item.action}</p>
+            <p style={{ fontSize:16, color:C.muted, lineHeight:1.6, margin:0 }}>{item.action}</p>
           </div>
         ))}
       </div>
       <div style={{ background:`${C.accent}0a`, border:`1px solid ${C.accent}22`,
         borderRadius:12, padding:16, marginBottom:14 }}>
-        <p style={{ fontSize:13.5, color:C.muted, lineHeight:1.7, margin:0, fontStyle:"italic" }}>{d.honest}</p>
+        <p style={{ fontSize:16, color:C.muted, lineHeight:1.7, margin:0, fontStyle:"italic" }}>{d.honest}</p>
       </div>
       <DiscBox text={d.discussion} ui={ui} C={C}/>
     </div>
@@ -929,10 +860,7 @@ export default function PartnerTrimesterGuide({ darkMode, onToggleTheme, languag
   const [section, setSection] = useState(activeSection);
   useEffect(() => setSection(activeSection), [activeSection]);
   const [dark, setDark] = usePartnerGuideTheme(darkMode, onToggleTheme);
-  const [ready, setReady] = useState(false);
-  useEffect(() => { setTimeout(() => setReady(true), 80); }, []);
-
-  const C = dark ? DARK : LIGHT;
+  const C = dark ? palettes.dark : palettes.light;
   const ui = UI[lang];
   const navLabels = NAV[lang];
   useEffect(() => onSectionLabelsChange?.(navLabels), [navLabels, onSectionLabelsChange]);
@@ -958,135 +886,7 @@ export default function PartnerTrimesterGuide({ darkMode, onToggleTheme, languag
     }
   };
 
-  return (
-    <div style={{ minHeight:embedded?"auto":"100vh", background:embedded?"transparent":C.bg, color:C.text,
-      fontFamily:"'DM Sans',sans-serif", transition:"background 0.3s, color 0.3s" }}>
-      <style>{`
-        * { box-sizing:border-box; } button { outline:none; font-family:inherit; }
-        ::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-thumb { background:${C.accent}40; border-radius:2px; }
-      `}</style>
-      <div style={{ display:embedded?"none":"block", background:C.navBg, backdropFilter:"blur(20px)",
-        borderBottom:`1px solid ${C.border}`, padding:"20px 24px 0",
-        position:"sticky", top:0, zIndex:50, boxShadow:C.shadow }}>
-        <div style={{ maxWidth:1080, margin:"0 auto" }}>
-          <div style={{ opacity:ready?1:0, transform:ready?"none":"translateY(-10px)", transition:"all 0.5s" }}>
-            <div style={{ display:"flex", justifyContent:"space-between",
-              alignItems:"flex-start", flexWrap:"wrap", gap:12, marginBottom:14 }}>
-              <div style={{ flex:1, minWidth:260 }}>
-                <div style={{ fontSize:9.5, letterSpacing:"0.28em", fontFamily:"'DM Mono',monospace",
-                  textTransform:"uppercase", marginBottom:5, color:C.faint }}>
-                  Dieudonne Partner Hub · Partner Education Series
-                </div>
-                <h1 style={{ fontFamily:"'Outfit',sans-serif",
-                  fontSize:"clamp(20px,3vw,30px)", margin:0, lineHeight:1.05, fontWeight:900 }}>
-                  <span style={{ background:`linear-gradient(135deg,${C.accent},${C.gold})`,
-                    WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>Your Role, </span>
-                  <span style={{ background:`linear-gradient(135deg,${C.teal},${C.blue})`,
-                    WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>Trimester by Trimester </span>
-                  <span style={{ fontWeight:400, fontSize:"0.6em",
-                    WebkitTextFillColor:C.faint }}>{ui.subtitle}</span>
-                </h1>
-              </div>
-              <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
-                <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-                  <div style={{ background:C.inputBg, border:`1px solid ${C.border}`,
-                    borderRadius:10, padding:"6px 12px", fontSize:9.5, color:C.faint, fontFamily:"'DM Mono',monospace" }}>
-                    FOCUS &nbsp; {ui.tagline}
-                  </div>
-                  <button onClick={() => setDark(d=>!d)} style={{
-                    background:C.toggleBg, border:`1px solid ${C.border}`,
-                    borderRadius:20, padding:"5px 14px", cursor:"pointer",
-                    display:"flex", alignItems:"center", gap:6,
-                    fontFamily:"'DM Mono',monospace", fontSize:11.5,
-                    color:C.muted, transition:"all 0.25s" }}>
-                    <span>{dark?"☀️":"🌙"}</span><span>{dark?ui.light_mode:ui.dark_mode}</span>
-                  </button>
-                </div>
-                <div style={{ background:C.inputBg, border:`1px solid ${C.border}`,
-                  borderRadius:10, padding:"9px 12px" }}>
-                  <div style={{ fontSize:9, color:C.faint, fontFamily:"'DM Mono',monospace",
-                    marginBottom:7, letterSpacing:"0.15em" }}>SELECT LANGUAGE / CHWAZI LANG</div>
-                  <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
-                    {LANGS.map(l => <LangBtn key={l.code} {...l} active={lang===l.code} C={C} onClick={changeLanguage}/>)}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div style={{ paddingBottom:14 }}>
-              <div style={{ position:"relative" }}>
-                <select value={section} onChange={e=>setSection(Number(e.target.value))}
-                  style={{ width:"100%", appearance:"none", WebkitAppearance:"none",
-                    background:C.inputBg, border:`1px solid ${C.accent}50`,
-                    borderRadius:10, padding:"9px 40px 9px 14px",
-                    color:C.accent, fontSize:12, fontFamily:"'DM Mono',monospace",
-                    cursor:"pointer", outline:"none", boxShadow:`0 0 0 1px ${C.accent}20` }}>
-                  {navLabels.map((label,i) => (
-                    <option key={i} value={i} style={{ background:dark?"#0f1628":"#fff", color:dark?C.text:"#0f1628" }}>
-                      {NAV_ICONS[i]}  {label}  ({i+1}/{navLabels.length})
-                    </option>
-                  ))}
-                </select>
-                <div style={{ position:"absolute", right:12, top:"50%", transform:"translateY(-50%)",
-                  pointerEvents:"none", color:C.accent, fontSize:10, fontFamily:"'DM Mono',monospace" }}>▼</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div style={{ maxWidth:embedded?"none":1080, margin:"0 auto", padding:embedded?0:"26px 20px 80px" }}>
-        <div style={{ opacity:ready?1:0, transform:ready?"none":"translateY(14px)", transition:"all 0.5s ease 0.08s" }}>
-          <div style={{ display:"flex", gap:10, flexWrap:"wrap", marginBottom:22 }}>
-            {kpis.map((k,i) => (
-              <div key={i} style={{ background:C.card, border:`1px solid ${C.border}`,
-                borderRadius:14, padding:"14px 18px", flex:"1 1 160px" }}>
-                <div style={{ fontSize:18, marginBottom:5 }}>{k.icon}</div>
-                <div style={{ fontFamily:"'Outfit',sans-serif", fontWeight:900,
-                  fontSize:"clamp(20px,3vw,28px)", color:k.color, lineHeight:1 }}>{k.value}</div>
-                <div style={{ fontSize:10, color:C.faint, fontFamily:"'DM Mono',monospace",
-                  marginTop:5, letterSpacing:"0.04em", lineHeight:1.4 }}>{k.label}</div>
-              </div>
-            ))}
-          </div>
-          <div style={{ marginBottom:20 }}>
-            <h2 style={{ fontFamily:"'Outfit',sans-serif",
-              fontSize:"clamp(20px,2.8vw,26px)", margin:"0 0 4px", fontWeight:800 }}>
-              {NAV_ICONS[section]} {navLabels[section]}
-            </h2>
-            <div style={{ display:"flex", gap:8, alignItems:"center", marginTop:8 }}>
-              <div style={{ height:2, flex:1, background:`linear-gradient(90deg,${C.accent}70,transparent)`, borderRadius:1 }}/>
-              <span style={{ fontSize:10, color:C.faint, fontFamily:"'DM Mono',monospace" }}>{section+1} / {navLabels.length}</span>
-            </div>
-          </div>
-          <div style={{ background:dark?`${C.accent}03`:C.card, border:`1px solid ${C.border}`,
-            borderRadius:22, padding:"24px 22px", boxShadow:dark?"none":C.shadow }}>
-            {renderSection()}
-          </div>
-          <div style={{ display:embedded?"none":"flex", justifyContent:"space-between",
-            marginTop:22, paddingTop:18, borderTop:`1px solid ${C.border}` }}>
-            {section>0 ? (
-              <button onClick={()=>setSection(s=>s-1)} style={{
-                background:C.inputBg, border:`1px solid ${C.border}`,
-                borderRadius:10, padding:"8px 18px", color:C.muted,
-                fontSize:11.5, fontFamily:"'DM Mono',monospace", cursor:"pointer" }}>
-                {NAV_ICONS[section-1]} {navLabels[section-1]}
-              </button>
-            ) : <div/>}
-            {section<navLabels.length-1 ? (
-              <button onClick={()=>setSection(s=>s+1)} style={{
-                background:`${C.accent}18`, border:`1px solid ${C.accent}45`,
-                borderRadius:10, padding:"8px 18px", color:C.accent,
-                fontSize:11.5, fontFamily:"'DM Mono',monospace", cursor:"pointer" }}>
-                {navLabels[section+1]} {NAV_ICONS[section+1]} {"->"}
-              </button>
-            ) : <div/>}
-          </div>
-          <div style={{ display:embedded?"none":"block", textAlign:"center", fontSize:10.5, marginTop:24, lineHeight:1.7,
-            color:dark?"rgba(148,163,184,0.22)":"rgba(30,41,59,0.35)",
-            fontFamily:"'DM Mono',monospace" }}>
-            {ui.disclaimer}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  const chapter=<GuideReader key={section} guideId="partner-trimester-guide" section={section} lang={lang} labels={navLabels} dark={dark} kpis={kpis}>{renderSection()}</GuideReader>;
+  if (embedded) return chapter;
+  return <Standalone title={ui.title} section={section} labels={navLabels} lang={lang} dark={dark} toggle={()=>setDark(!dark)} changeLanguage={changeLanguage} setSection={setSection}>{chapter}</Standalone>;
 }

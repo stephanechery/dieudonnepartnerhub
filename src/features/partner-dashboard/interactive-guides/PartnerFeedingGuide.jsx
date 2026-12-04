@@ -1,15 +1,14 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import {Disclosure, GuideReader, GuideText, Reading, Reflection, Standalone, palettes} from "./GuideReader";
 import usePartnerGuideTheme from "../hooks/usePartnerGuideTheme";
-const DARK={bg:"#050914",card:"#0f172a",cardAlt:"#111c33",border:"rgba(148,163,184,0.16)",text:"#f8fafc",muted:"#cbd5e1",faint:"rgba(203,213,225,0.62)",accent:"#22d3ee",teal:"#22d3ee",purple:"#d946ef",gold:"#a78bfa",green:"#34d399",red:"#fb7185",orange:"#60a5fa",blue:"#38bdf8",pink:"#f472b6",navBg:"rgba(5,9,20,0.96)",shadow:"0 24px 80px rgba(0,0,0,0.45)",inputBg:"rgba(255,255,255,0.06)",toggleBg:"rgba(255,255,255,0.08)"};
-const LIGHT={bg:"#f8fbff",card:"#ffffff",cardAlt:"#eef6ff",border:"rgba(15,23,42,0.12)",text:"#0f172a",muted:"#334155",faint:"rgba(51,65,85,0.58)",accent:"#0891b2",teal:"#0891b2",purple:"#7c3aed",gold:"#6d5dfc",green:"#059669",red:"#e11d48",orange:"#2563eb",blue:"#0284c7",pink:"#c026d3",navBg:"rgba(248,251,255,0.97)",shadow:"0 20px 55px rgba(15,23,42,0.12)",inputBg:"rgba(15,23,42,0.04)",toggleBg:"rgba(15,23,42,0.06)"};
-const LANGS=[{code:"en",label:"English",flag:"🇺🇸"},{code:"es",label:"Español",flag:"🇪🇸"},{code:"ht",label:"Kreyol",flag:"🇭🇹"},{code:"fr",label:"Français",flag:"🇫🇷"}];
+
 const NAV={
   en:["Why Feeding Matters to You","How Breastfeeding Works","What Makes It Hard","Your Role at Every Feeding","Latch, Supply & Pumping","When Formula is the Right Choice","Supporting Her Decision","Bottle Feeding Together"],
   es:["Por Qué La Alimentación Te Importa","Cómo Funciona la Lactancia","Qué La Hace Difícil","Tu Rol en Cada Toma","Agarre, Producción y Extracción","Cuando la Fórmula es la Elección Correcta","Apoyar Su Decisión","Alimentar con Biberón Juntos"],
   ht:["Poukisa Manje Enpòtan Pou Ou","Kòman Alètman Travay","Sa Ki Rann Li Difisil","Wòl Ou nan Chak Manje","Pran, Pwodiksyon ak Ponp","Lè Fòmil Se Bon Chwa","Sipòte Desizyon Li","Bay Bibwon Ansanm"],
   fr:["Pourquoi l'Alimentation Vous Importe","Comment Fonctionne l'Allaitement","Ce qui le Rend Difficile","Votre Rôle à Chaque Tétée","Mise au sein, Production et Tire-lait","Quand le Biberon est le Bon Choix","Soutenir Sa Décision","Donner le Biberon Ensemble"],
 };
-const ICONS=["🤱","🔬","⚡","👐","📊","🍼","💛","🤝"];
+
 
 const HOW_WORKS={
   en:{title:"How Breastfeeding Actually Works",
@@ -140,8 +139,7 @@ const FORMULA={
   },
 };
 
-function LangBtn({code,label,flag,active,C,onClick}){return <button data-no-translate="true" onClick={()=>onClick(code)} style={{background:active?C.accent+"25":C.inputBg,border:"1px solid "+(active?C.accent:C.border),borderRadius:20,padding:"5px 13px",cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"'DM Mono',monospace",fontSize:12,color:active?C.accent:C.muted,transition:"all 0.2s"}}><span>{flag}</span><span>{label}</span></button>;}
-function DiscBox({text,C}){return <div style={{background:C.purple+"12",border:"1px solid "+C.purple+"28",borderRadius:12,padding:16,marginTop:18}}><div style={{fontSize:10,color:C.purple,fontFamily:"'DM Mono',monospace",marginBottom:8,letterSpacing:"0.12em"}}>💬 REFLECT TOGETHER</div><p style={{fontSize:13.5,color:C.muted,lineHeight:1.7,margin:0,fontStyle:"italic"}}>{text}</p></div>;}
+function DiscBox({text}){return <Reflection text={text}/>;}
 
 function SecHowWorks({lang,C}){
   const d=HOW_WORKS[lang];
@@ -149,25 +147,21 @@ function SecHowWorks({lang,C}){
   const cm={gold:C.gold,teal:C.teal,blue:C.blue};
   return <div>
     <div style={{background:C.pink+"0d",border:"1px solid "+C.pink+"25",borderRadius:12,padding:16,marginBottom:16}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
     </div>
     <div style={{background:C.cardAlt,border:"1px solid "+C.border,borderRadius:12,padding:16,marginBottom:16}}>
-      <div style={{fontSize:10,color:C.accent,fontFamily:"'DM Mono',monospace",marginBottom:8}}>SUPPLY & DEMAND  -  THE KEY PRINCIPLE</div>
-      <p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:0}}>{d.supply}</p>
+      <div style={{fontSize:13,color:C.accent,fontFamily:"inherit",marginBottom:8}}><GuideText>SUPPLY & DEMAND  -  THE KEY PRINCIPLE</GuideText></div>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.supply}</p>
     </div>
     {d.stages.map((s,i)=>{
       const clr=cm[s.color]; const isOpen=open===i;
-      return <div key={i} onClick={()=>setOpen(isOpen?null:i)} style={{background:isOpen?clr+"10":C.cardAlt,border:"1px solid "+(isOpen?clr:C.border),borderRadius:12,padding:16,marginBottom:9,cursor:"pointer"}}>
-        <div style={{display:"flex",gap:12,alignItems:"center"}}>
-          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:14,fontWeight:700,color:isOpen?clr:C.text,flex:1}}>{s.name}</div>
-          <span style={{fontSize:10,color:C.faint}}>{isOpen?"▲":"▼"}</span>
-        </div>
-        {isOpen&&<p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:"12px 0 0",paddingTop:12,borderTop:"1px solid "+clr+"20"}}>{s.desc}</p>}
+      return <div key={i} className="mb-2 rounded-xl border border-slate-300 px-4 dark:border-slate-600"><Disclosure open={isOpen} onClick={()=>setOpen(isOpen?null:i)}>{s.name}</Disclosure>
+        {isOpen&&<p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:"12px 0 0",paddingTop:12,borderTop:"1px solid "+clr+"20"}}>{s.desc}</p>}
       </div>;
     })}
     <div style={{background:C.green+"0a",border:"1px solid "+C.green+"22",borderRadius:12,padding:14,marginBottom:14}}>
-      <div style={{fontSize:10,color:C.green,fontFamily:"'DM Mono',monospace",marginBottom:6}}>YOUR ROLE</div>
-      <p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:0}}>{d.your_role}</p>
+      <div style={{fontSize:13,color:C.green,fontFamily:"inherit",marginBottom:6}}><GuideText>YOUR ROLE</GuideText></div>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.your_role}</p>
     </div>
     <DiscBox text={d.discussion} C={C}/>
   </div>;
@@ -179,24 +173,20 @@ function SecHard({lang,C}){
   const cm={red:C.red,orange:C.orange,purple:C.purple,blue:C.blue,teal:C.teal};
   return <div>
     <div style={{background:C.orange+"0d",border:"1px solid "+C.orange+"25",borderRadius:12,padding:16,marginBottom:16}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
     </div>
     {d.challenges.map((ch,i)=>{
       const clr=cm[ch.color]; const isOpen=open===i;
-      return <div key={i} onClick={()=>setOpen(isOpen?null:i)} style={{background:isOpen?clr+"0e":C.cardAlt,border:"1px solid "+(isOpen?clr:C.border),borderRadius:14,padding:16,marginBottom:9,cursor:"pointer"}}>
-        <div style={{display:"flex",gap:12,alignItems:"center"}}>
-          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:14,fontWeight:700,color:isOpen?clr:C.text,flex:1}}>{ch.challenge}</div>
-          <span style={{fontSize:10,color:C.faint}}>{isOpen?"▲":"▼"}</span>
-        </div>
+      return <div key={i} className="mb-2 rounded-xl border border-slate-300 px-4 dark:border-slate-600"><Disclosure open={isOpen} onClick={()=>setOpen(isOpen?null:i)}>{ch.challenge}</Disclosure>
         {isOpen&&<div style={{marginTop:12,paddingTop:12,borderTop:"1px solid "+clr+"20"}}>
-          <div style={{fontSize:10,color:clr,fontFamily:"'DM Mono',monospace",marginBottom:6}}>YOUR ROLE</div>
-          <p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:0}}>{ch.partner}</p>
+          <div style={{fontSize:13,color:clr,fontFamily:"inherit",marginBottom:6}}><GuideText>YOUR ROLE</GuideText></div>
+          <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{ch.partner}</p>
         </div>}
       </div>;
     })}
     <div style={{background:C.red+"0a",border:"1px solid "+C.red+"22",borderRadius:12,padding:14,marginBottom:14}}>
-      <div style={{fontSize:10,color:C.red,fontFamily:"'DM Mono',monospace",marginBottom:6}}>CRITICAL RULE</div>
-      <p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:0}}>{d.critical_rule}</p>
+      <div style={{fontSize:13,color:C.red,fontFamily:"inherit",marginBottom:6}}><GuideText>CRITICAL RULE</GuideText></div>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.critical_rule}</p>
     </div>
     <DiscBox text={d.discussion} C={C}/>
   </div>;
@@ -206,29 +196,29 @@ function SecFormula({lang,C}){
   const d=FORMULA[lang];
   return <div>
     <div style={{background:C.blue+"0d",border:"1px solid "+C.blue+"25",borderRadius:12,padding:16,marginBottom:16}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
     </div>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:12,marginBottom:14}}>
       <div style={{background:C.cardAlt,border:"1px solid "+C.border,borderRadius:14,padding:16}}>
-        <div style={{fontSize:10,color:C.teal,fontFamily:"'DM Mono',monospace",marginBottom:10}}>REASONS FAMILIES CHOOSE FORMULA</div>
+        <div style={{fontSize:13,color:C.teal,fontFamily:"inherit",marginBottom:10}}><GuideText>REASONS FAMILIES CHOOSE FORMULA</GuideText></div>
         {d.reasons.map((r,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
           <div style={{width:4,height:4,borderRadius:"50%",background:C.teal,flexShrink:0,marginTop:5}}/>
-          <span style={{fontSize:12,color:C.muted,lineHeight:1.5}}>{r}</span>
+          <span style={{fontSize:16,color:C.muted,lineHeight:1.5}}>{r}</span>
         </div>)}
       </div>
       <div style={{background:C.cardAlt,border:"1px solid "+C.border,borderRadius:14,padding:16}}>
-        <div style={{fontSize:10,color:C.green,fontFamily:"'DM Mono',monospace",marginBottom:10}}>HOW TO RESPECT HER CHOICE</div>
+        <div style={{fontSize:13,color:C.green,fontFamily:"inherit",marginBottom:10}}><GuideText>HOW TO RESPECT HER CHOICE</GuideText></div>
         {d.respect.map((r,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
           <div style={{width:4,height:4,borderRadius:"50%",background:C.green,flexShrink:0,marginTop:5}}/>
-          <span style={{fontSize:12,color:C.muted,lineHeight:1.5}}>{r}</span>
+          <span style={{fontSize:16,color:C.muted,lineHeight:1.5}}>{r}</span>
         </div>)}
       </div>
     </div>
     <div style={{background:C.accent+"0d",border:"1px solid "+C.accent+"28",borderRadius:14,padding:16,marginBottom:14}}>
-      <div style={{fontSize:10,color:C.accent,fontFamily:"'DM Mono',monospace",marginBottom:10}}>YOUR SPECIFIC ROLE</div>
+      <div style={{fontSize:13,color:C.accent,fontFamily:"inherit",marginBottom:10}}><GuideText>YOUR SPECIFIC ROLE</GuideText></div>
       {d.your_role.map((r,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
         <div style={{width:4,height:4,borderRadius:"50%",background:C.accent,flexShrink:0,marginTop:5}}/>
-        <span style={{fontSize:12.5,color:C.muted,lineHeight:1.5}}>{r}</span>
+        <span style={{fontSize:16,color:C.muted,lineHeight:1.5}}>{r}</span>
       </div>)}
     </div>
     <DiscBox text={d.discussion} C={C}/>
@@ -276,9 +266,7 @@ export default function PartnerFeedingGuide({ darkMode, onToggleTheme, language 
   const [section,setSection]=useState(activeSection);
   useEffect(()=>setSection(activeSection),[activeSection]);
   const [dark,setDark]=usePartnerGuideTheme(darkMode,onToggleTheme);
-  const [ready,setReady]=useState(false);
-  useEffect(()=>{setTimeout(()=>setReady(true),80);},[]);
-  const C=dark?DARK:LIGHT;
+  const C=dark ? palettes.dark : palettes.light;
   const navLabels=NAV[lang];
   useEffect(()=>onSectionLabelsChange?.(navLabels),[navLabels,onSectionLabelsChange]);
   const g=GENERIC_G9[lang]||GENERIC_G9.en;
@@ -288,7 +276,7 @@ export default function PartnerFeedingGuide({ darkMode, onToggleTheme, language 
     {icon:"🍼",value:"Both",label:lang==="en"?"BREAST & FORMULA ARE VALID":lang==="es"?"PECHO Y FÓRMULA SON VÁLIDOS":lang==="ht"?"TETE AK FÒMIL VALID":"SEIN ET BIBERON SONT VALIDES",color:C.green},
     {icon:"🗣️",value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES",color:C.teal},
   ];
-  const genDiv=(icon,title,text)=><div style={{textAlign:"center",padding:"32px 16px"}}><div style={{fontSize:52,marginBottom:16}}>{icon}</div>{title&&<div style={{fontFamily:"'Outfit',sans-serif",fontSize:22,fontWeight:700,color:C.text,marginBottom:16}}>{title}</div>}<p style={{fontSize:13.5,color:C.muted,maxWidth:540,margin:"0 auto",lineHeight:1.75}}>{text}</p></div>;
+  const genDiv=(_icon,title,text)=><Reading title={title} text={text}/>;
   const renderSection=()=>{
     switch(section){
       case 0: return genDiv(g[0].icon,null,g[0].text);
@@ -302,71 +290,7 @@ export default function PartnerFeedingGuide({ darkMode, onToggleTheme, language 
       default: return null;
     }
   };
-  return (
-    <div style={{minHeight:embedded?"auto":"100vh",background:embedded?"transparent":C.bg,color:C.text,fontFamily:"'DM Sans',sans-serif",transition:"background 0.3s,color 0.3s"}}>
-      <style>{`*{box-sizing:border-box;}button{outline:none;font-family:inherit;}::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:${C.accent}40;border-radius:2px;}`}</style>
-      <div style={{display:embedded?"none":"block",background:C.navBg,backdropFilter:"blur(20px)",borderBottom:"1px solid "+C.border,padding:"20px 24px 0",position:"sticky",top:0,zIndex:50,boxShadow:C.shadow}}>
-        <div style={{maxWidth:1080,margin:"0 auto"}}>
-          <div style={{opacity:ready?1:0,transform:ready?"none":"translateY(-10px)",transition:"all 0.5s"}}>
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:12,marginBottom:14}}>
-              <div style={{flex:1,minWidth:260}}>
-                <div style={{fontSize:9.5,letterSpacing:"0.28em",fontFamily:"'DM Mono',monospace",textTransform:"uppercase",marginBottom:5,color:C.faint}}>Dieudonne Partner Hub · Partner Education Series</div>
-                <h1 style={{fontFamily:"'Outfit',sans-serif",fontSize:"clamp(20px,3vw,30px)",margin:0,lineHeight:1.05,fontWeight:900}}>
-                  <span style={{background:"linear-gradient(135deg,"+C.accent+","+C.gold+")",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Feeding </span>
-                  <span style={{background:"linear-gradient(135deg,"+C.pink+","+C.purple+")",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Your Baby </span>
-                  <span style={{fontWeight:400,fontSize:"0.6em",WebkitTextFillColor:C.faint}}>A Partner's Role in Feeding</span>
-                </h1>
-              </div>
-              <div style={{display:"flex",flexDirection:"column",gap:10}}>
-                <div style={{display:"flex",gap:8,alignItems:"center"}}>
-                  <div style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"6px 12px",fontSize:9.5,color:C.faint,fontFamily:"'DM Mono',monospace"}}>FOCUS   8 Sections · Infant Feeding Support</div>
-                  <button onClick={()=>setDark(d=>!d)} style={{background:C.toggleBg,border:"1px solid "+C.border,borderRadius:20,padding:"5px 14px",cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"'DM Mono',monospace",fontSize:11.5,color:C.muted}}>
-                    <span>{dark?"☀️":"🌙"}</span><span>{dark?"Light":"Dark"}</span>
-                  </button>
-                </div>
-                <div style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"9px 12px"}}>
-                  <div style={{fontSize:9,color:C.faint,fontFamily:"'DM Mono',monospace",marginBottom:7,letterSpacing:"0.15em"}}>SELECT LANGUAGE / CHWAZI LANG</div>
-                  <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{LANGS.map(l=><LangBtn key={l.code} {...l} active={lang===l.code} C={C} onClick={changeLanguage}/>)}</div>
-                </div>
-              </div>
-            </div>
-            <div style={{paddingBottom:14}}>
-              <div style={{position:"relative"}}>
-                <select value={section} onChange={e=>setSection(Number(e.target.value))} style={{width:"100%",appearance:"none",WebkitAppearance:"none",background:C.inputBg,border:"1px solid "+C.accent+"50",borderRadius:10,padding:"9px 40px 9px 14px",color:C.accent,fontSize:12,fontFamily:"'DM Mono',monospace",cursor:"pointer",outline:"none",boxShadow:"0 0 0 1px "+C.accent+"20"}}>
-                  {navLabels.map((label,i)=><option key={i} value={i} style={{background:dark?"#0f1628":"#fff",color:dark?C.text:"#0f1628"}}>{ICONS[i]}  {label}  ({i+1}/{navLabels.length})</option>)}
-                </select>
-                <div style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",pointerEvents:"none",color:C.accent,fontSize:10,fontFamily:"'DM Mono',monospace"}}>▼</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div style={{maxWidth:embedded?"none":1080,margin:"0 auto",padding:embedded?0:"26px 20px 80px"}}>
-        <div style={{opacity:ready?1:0,transform:ready?"none":"translateY(14px)",transition:"all 0.5s ease 0.08s"}}>
-          <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:22}}>
-            {kpis.map((k,i)=><div key={i} style={{background:C.card,border:"1px solid "+C.border,borderRadius:14,padding:"14px 18px",flex:"1 1 160px"}}>
-              <div style={{fontSize:18,marginBottom:5}}>{k.icon}</div>
-              <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:"clamp(18px,3vw,26px)",color:k.color,lineHeight:1}}>{k.value}</div>
-              <div style={{fontSize:10,color:C.faint,fontFamily:"'DM Mono',monospace",marginTop:5,lineHeight:1.4}}>{k.label}</div>
-            </div>)}
-          </div>
-          <div style={{marginBottom:20}}>
-            <h2 style={{fontFamily:"'Outfit',sans-serif",fontSize:"clamp(20px,2.8vw,26px)",margin:"0 0 4px",fontWeight:800}}>{ICONS[section]} {navLabels[section]}</h2>
-            <div style={{display:"flex",gap:8,alignItems:"center",marginTop:8}}>
-              <div style={{height:2,flex:1,background:"linear-gradient(90deg,"+C.accent+"70,transparent)",borderRadius:1}}/>
-              <span style={{fontSize:10,color:C.faint,fontFamily:"'DM Mono',monospace"}}>{section+1} / {navLabels.length}</span>
-            </div>
-          </div>
-          <div style={{background:dark?C.accent+"03":C.card,border:"1px solid "+C.border,borderRadius:22,padding:"24px 22px",boxShadow:dark?"none":C.shadow}}>
-            {renderSection()}
-          </div>
-          <div style={{display:embedded?"none":"flex",justifyContent:"space-between",marginTop:22,paddingTop:18,borderTop:"1px solid "+C.border}}>
-            {section>0?<button onClick={()=>setSection(s=>s-1)} style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"8px 18px",color:C.muted,fontSize:11.5,fontFamily:"'DM Mono',monospace",cursor:"pointer"}}>{ICONS[section-1]} {navLabels[section-1]}</button>:<div/>}
-            {section<navLabels.length-1?<button onClick={()=>setSection(s=>s+1)} style={{background:C.accent+"18",border:"1px solid "+C.accent+"45",borderRadius:10,padding:"8px 18px",color:C.accent,fontSize:11.5,fontFamily:"'DM Mono',monospace",cursor:"pointer"}}>{navLabels[section+1]} {ICONS[section+1]} &rarr;</button>:<div/>}
-          </div>
-          <div style={{display:embedded?"none":"block",textAlign:"center",fontSize:10.5,marginTop:24,lineHeight:1.7,color:dark?"rgba(148,163,184,0.22)":"rgba(30,41,59,0.35)",fontFamily:"'DM Mono',monospace"}}>Dieudonne Partner Hub · Created by and Researched by Chery Talent Management Agency</div>
-        </div>
-      </div>
-    </div>
-  );
+  const chapter=<GuideReader key={section} guideId="partner-feeding-guide" section={section} lang={lang} labels={navLabels} dark={dark} kpis={kpis}>{renderSection()}</GuideReader>;
+  if (embedded) return chapter;
+  return <Standalone title={"Feeding Support Guide"} section={section} labels={navLabels} lang={lang} dark={dark} toggle={()=>setDark(!dark)} changeLanguage={changeLanguage} setSection={setSection}>{chapter}</Standalone>;
 }

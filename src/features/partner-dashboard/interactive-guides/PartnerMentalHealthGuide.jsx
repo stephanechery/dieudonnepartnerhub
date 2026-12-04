@@ -1,16 +1,21 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import {Disclosure, GuideReader, GuideText, Reading, Reflection, Standalone, palettes} from "./GuideReader";
 import usePartnerGuideTheme from "../hooks/usePartnerGuideTheme";
-const DARK={bg:"#050914",card:"#0f172a",cardAlt:"#111c33",border:"rgba(148,163,184,0.16)",text:"#f8fafc",muted:"#cbd5e1",faint:"rgba(203,213,225,0.62)",accent:"#22d3ee",teal:"#22d3ee",purple:"#d946ef",gold:"#a78bfa",green:"#34d399",red:"#fb7185",orange:"#60a5fa",blue:"#38bdf8",pink:"#f472b6",navBg:"rgba(5,9,20,0.96)",shadow:"0 24px 80px rgba(0,0,0,0.45)",inputBg:"rgba(255,255,255,0.06)",toggleBg:"rgba(255,255,255,0.08)"};
-const LIGHT={bg:"#f8fbff",card:"#ffffff",cardAlt:"#eef6ff",border:"rgba(15,23,42,0.12)",text:"#0f172a",muted:"#334155",faint:"rgba(51,65,85,0.58)",accent:"#0891b2",teal:"#0891b2",purple:"#7c3aed",gold:"#6d5dfc",green:"#059669",red:"#e11d48",orange:"#2563eb",blue:"#0284c7",pink:"#c026d3",navBg:"rgba(248,251,255,0.97)",shadow:"0 20px 55px rgba(15,23,42,0.12)",inputBg:"rgba(15,23,42,0.04)",toggleBg:"rgba(15,23,42,0.06)"};
-const LANGS=[{code:"en",label:"English",flag:"🇺🇸"},{code:"es",label:"Español",flag:"🇪🇸"},{code:"ht",label:"Kreyol",flag:"🇭🇹"},{code:"fr",label:"Français",flag:"🇫🇷"}];
+
 const NAV={
   en:["You Matter Too","Paternal Depression","Identity Shift","Relationship Changes","Practical Coping","When to Get Help","Supporting Each Other","Moving Forward Together"],
   es:["Tú También Importas","Depresión Paterna","Cambio de Identidad","Cambios en la Relación","Afrontamiento Práctico","Cuándo Buscar Ayuda","Apoyarse Mutuamente","Avanzar Juntos"],
   ht:["Ou Enpòtan Tou","Depresyon Patènèl","Chanjman Idantite","Chanjman Relasyon","Fè Fas Pratik","Ki Lè Pou Chèche Èd","Sipòte Youn lòt","Avanse Ansanm"],
   fr:["Vous Comptez Aussi","Dépression Paternelle","Changement d'Identité","Changements Relationnels","Adaptation Pratique","Quand Chercher de l'Aide","Se Soutenir Mutuellement","Avancer Ensemble"],
 };
-const ICONS=["💛","🧠","🔄","💑","🛠️","🚨","🤝","🌅"];
 
+
+const crisisHelp = {
+  en: "If you think about hurting yourself or someone in your family, or feel others would be better off without you, seek help now. In the U.S., call 911 if anyone is in immediate danger. For crisis support, call or text 988. You can also go to an emergency department. Tell your primary care clinician today; do not wait for a callback in an emergency. Getting help is a way to care for yourself and your family.",
+  es: "Si piensas en hacerte daño o hacerle daño a alguien de tu familia, o sientes que los demás estarían mejor sin ti, busca ayuda ahora. En EE. UU., llama al 911 si alguien corre peligro inmediato. Para recibir apoyo en una crisis, llama o envía un mensaje de texto al 988. También puedes ir a urgencias. Avísale hoy a tu profesional de atención primaria; en una emergencia, no esperes a que te devuelva la llamada. Pedir ayuda es una forma de cuidarte y de cuidar a tu familia.",
+  ht: "Si w ap panse fè tèt ou mal oswa fè yon moun nan fanmi w mal, oswa si w santi lòt moun ta pi byen san ou, chèche èd kounye a. Ozetazini, rele 911 si nenpòt moun an danje kounye a. Pou sipò pandan yon kriz, rele 988 oswa voye yon mesaj tèks nan 988. Ou ka ale nan sèvis ijans tou. Fè pwofesyonèl ki ba w swen prensipal la konnen sa jodi a; si gen yon ijans, pa tann yo rele w tounen. Lè w chèche èd, ou pran swen tèt ou ak fanmi w.",
+  fr: "Si vous pensez à vous faire du mal ou à faire du mal à un membre de votre famille, ou si vous avez le sentiment que les autres seraient mieux sans vous, cherchez de l’aide maintenant. Aux États-Unis, appelez le 911 si quelqu’un est en danger immédiat. En cas de crise, appelez le 988 ou envoyez un SMS au 988. Vous pouvez aussi vous rendre aux urgences. Prévenez votre médecin traitant aujourd’hui ; en cas d’urgence, n’attendez pas qu’on vous rappelle. Demander de l’aide, c’est prendre soin de vous et de votre famille.",
+};
 const PPD_PARTNER = {
   en:{
     title:"Paternal Postpartum Depression: It Is Real and It Is Common",
@@ -27,7 +32,7 @@ const PPD_PARTNER = {
       "Loss of interest in things you used to enjoy",
       "Feeling like everyone would be better off without you",
     ],
-    important:"If you are experiencing thoughts of harming yourself or feeling like everyone would be better off without you, please reach out to your primary care provider today or call or text 988 (Suicide and Crisis Lifeline in the US).",
+    important:crisisHelp.en,
     why:"The causes are hormonal (testosterone levels drop in new fathers), psychological (identity shift, loss of the previous life), and social (isolation, lack of support, cultural expectations to be stoic). This is not weakness. It is a medical condition with biological roots.",
     discussion:"Have you noticed any of these signs in yourself? When was the last time someone asked how you were doing  -  not as a parent, but as a person?",
   },
@@ -46,18 +51,18 @@ const PPD_PARTNER = {
       "Pérdida de interés en cosas que solías disfrutar",
       "Sentir que todos estarían mejor sin ti",
     ],
-    important:"Si estás teniendo pensamientos de hacerte daño, comunícate con tu médico de atención primaria hoy o llama al 988 (Lifeline de Crisis en EE.UU.).",
+    important:crisisHelp.es,
     why:"Las causas son hormonales, psicológicas y sociales. Los niveles de testosterona caen en los nuevos padres. Esto no es debilidad. Es una condición médica con raíces biológicas.",
     discussion:"¿Has notado alguno de estos signos en ti mismo? ¿Cuándo fue la última vez que alguien te preguntó cómo estabas  -  no como padre, sino como persona?",
   },
   ht:{
     title:"Depresyon Apre Akouchman Patènèl: Li Reyèl epi Li Kouran",
     intro:"Jiska 1 nan 10 papa ak patnè eksperyanse depresyon apre akouchman. Nimewo sa a pwobabalman pi wo paske li siyifikativman pa rapòte. Sante mantal ou pa yon lukse. Se enfrastrikti.",
-    what:"Depresyon apre akouchman patènèl (DAAP) tipikman parèt nan premye ane apre nesans. Li souvan sanble diferan pase depresyon manman - plis iritabilite, retrè, anbisyon, ak konpòtman enpridans pase tristès klasik.",
+    what:"Depresyon apre akouchman patènèl (DAAP) tipikman parèt nan premye ane apre nesans. Li souvan sanble diferan pase depresyon manman - plis iritabilite, retrè, mank emosyon, ak konpòtman enpridans pase tristès klasik.",
     signs:[
       "Iritabilite oswa kòlè pèsistan ki parèt dispreyorsyonèl",
       "Retire tèt ou nan bebe a, patnè a, oswa lavi sosyal",
-      "Anbisyon - santi trè ti pase santi tris",
+      "Ou prèske pa santi okenn emosyon, olye ou santi ou tris",
       "Ogmantasyon itilizasyon alkòl oswa lòt konpòtman ki moufi",
       "Difikilte dòmi menm lè ou gen opòtinite",
       "Panse entrizif sou yon bagay mal ki rive bebe a",
@@ -65,7 +70,7 @@ const PPD_PARTNER = {
       "Pèt enterè nan bagay ou te konn pran plezi",
       "Santi tout moun ta pi bon san ou",
     ],
-    important:"Si ou ap fè eksperyans panse pou blese tèt ou oswa santi tout moun ta pi bon san ou, tanpri kontakte pwofesyonèl swen prensipal ou jodi a oswa rele oswa voye 988 (Liy Kriz Etazini).",
+    important:crisisHelp.ht,
     why:"Kòz yo hormonal, sikolojik, ak sosyal. Nivo testostewòn tonbe nan nouvo papa. Sa a pa feblès. Se yon kondisyon medikal ak rasin byolojik.",
     discussion:"Eske ou te remake youn nan siy sa yo nan tèt ou? Ki lè dènye fwa yon moun te mande kòman ou te ye - pa kòm yon paran, men kòm yon moun?",
   },
@@ -84,7 +89,7 @@ const PPD_PARTNER = {
       "Perte d'intérêt pour les choses que vous aimiez",
       "Sentir que tout le monde serait mieux sans vous",
     ],
-    important:"Si vous avez des pensées de vous faire du mal, veuillez contacter votre médecin traitant aujourd'hui ou appeler le 3114 (numéro national de prévention du suicide en France).",
+    important:crisisHelp.fr,
     why:"Les causes sont hormonales, psychologiques et sociales. Les niveaux de testostérone chutent chez les nouveaux pères. Ce n'est pas de la faiblesse. C'est une condition médicale aux racines biologiques.",
     discussion:"Avez-vous remarqué l'un de ces signes en vous-même? Quand quelqu'un vous a-t-il demandé pour la dernière fois comment vous alliez  -  pas en tant que parent, mais en tant que personne?",
   },
@@ -200,30 +205,30 @@ const COPING = {
   },
 };
 
-function LangBtn({code,label,flag,active,C,onClick}){return <button data-no-translate="true" onClick={()=>onClick(code)} style={{background:active?C.accent+"25":C.inputBg,border:"1px solid "+(active?C.accent:C.border),borderRadius:20,padding:"5px 13px",cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"'DM Mono',monospace",fontSize:12,color:active?C.accent:C.muted,transition:"all 0.2s"}}><span>{flag}</span><span>{label}</span></button>;}
-function DiscBox({text,C}){return <div style={{background:C.purple+"12",border:"1px solid "+C.purple+"28",borderRadius:12,padding:16,marginTop:18}}><div style={{fontSize:10,color:C.purple,fontFamily:"'DM Mono',monospace",marginBottom:8,letterSpacing:"0.12em"}}>💬 REFLECT TOGETHER</div><p style={{fontSize:13.5,color:C.muted,lineHeight:1.7,margin:0,fontStyle:"italic"}}>{text}</p></div>;}
+function DiscBox({text}){return <Reflection text={text}/>;}
 
 function SecPPD({lang,C}){
   const d=PPD_PARTNER[lang];
   return <div>
     <div style={{background:C.blue+"0d",border:"1px solid "+C.blue+"25",borderRadius:12,padding:16,marginBottom:20}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
     </div>
     <div style={{background:C.cardAlt,border:"1px solid "+C.border,borderRadius:12,padding:16,marginBottom:16}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.7,margin:0}}>{d.what}</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.7,margin:0}}>{d.what}</p>
     </div>
     <div style={{background:C.orange+"0a",border:"1px solid "+C.orange+"22",borderRadius:14,padding:18,marginBottom:16}}>
-      <div style={{fontSize:10,color:C.orange,fontFamily:"'DM Mono',monospace",marginBottom:10}}>SIGNS TO WATCH FOR IN YOURSELF</div>
+      <div style={{fontSize:13,color:C.orange,fontFamily:"inherit",marginBottom:10}}><GuideText>SIGNS TO WATCH FOR IN YOURSELF</GuideText></div>
       {d.signs.map((s,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
         <div style={{width:4,height:4,borderRadius:"50%",background:C.orange,flexShrink:0,marginTop:5}}/>
-        <span style={{fontSize:12.5,color:C.muted,lineHeight:1.5}}>{s}</span>
+        <span style={{fontSize:16,color:C.muted,lineHeight:1.5}}>{s}</span>
       </div>)}
     </div>
     <div style={{background:C.red+"0a",border:"1px solid "+C.red+"22",borderRadius:10,padding:14,marginBottom:16}}>
-      <p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:0}}>{d.important}</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.important}</p>
+      <a className="mt-2 inline-flex min-h-11 items-center underline" href="https://www.samhsa.gov/mental-health/988">SAMHSA · 988</a>
     </div>
     <div style={{background:C.teal+"0a",border:"1px solid "+C.teal+"22",borderRadius:12,padding:14,marginBottom:14}}>
-      <p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:0}}>{d.why}</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.why}</p>
     </div>
     <DiscBox text={d.discussion} C={C}/>
   </div>;
@@ -234,20 +239,16 @@ function SecIdentity({lang,C}){
   const [open,setOpen]=useState(null);
   return <div>
     <div style={{background:C.purple+"0d",border:"1px solid "+C.purple+"25",borderRadius:12,padding:16,marginBottom:20}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
     </div>
     {d.shifts.map((s,i)=>{
       const isOpen=open===i;
-      return <div key={i} onClick={()=>setOpen(isOpen?null:i)} style={{background:isOpen?C.purple+"0e":C.cardAlt,border:"1px solid "+(isOpen?C.purple:C.border),borderRadius:14,padding:16,marginBottom:9,cursor:"pointer"}}>
-        <div style={{display:"flex",gap:12,alignItems:"center"}}>
-          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:14,fontWeight:700,color:isOpen?C.purple:C.text,flex:1}}>{s.shift}</div>
-          <span style={{fontSize:10,color:C.faint}}>{isOpen?"▲":"▼"}</span>
-        </div>
-        {isOpen&&<p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:"12px 0 0",paddingTop:12,borderTop:"1px solid "+C.purple+"20"}}>{s.desc}</p>}
+      return <div key={i} className="mb-2 rounded-xl border border-slate-300 px-4 dark:border-slate-600"><Disclosure open={isOpen} onClick={()=>setOpen(isOpen?null:i)}>{s.shift}</Disclosure>
+        {isOpen&&<p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:"12px 0 0",paddingTop:12,borderTop:"1px solid "+C.purple+"20"}}>{s.desc}</p>}
       </div>;
     })}
     <div style={{background:C.accent+"0a",border:"1px solid "+C.accent+"22",borderRadius:12,padding:16,marginBottom:14}}>
-      <p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:0,fontStyle:"italic"}}>{d.honest}</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0,fontStyle:"italic"}}>{d.honest}</p>
     </div>
     <DiscBox text={d.discussion} C={C}/>
   </div>;
@@ -259,24 +260,19 @@ function SecCoping({lang,C}){
   const cm={blue:C.blue,green:C.green,teal:C.teal,purple:C.purple,orange:C.orange};
   return <div>
     <div style={{background:C.green+"0d",border:"1px solid "+C.green+"25",borderRadius:12,padding:16,marginBottom:20}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
+      <p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
     </div>
     {d.strategies.map((s,i)=>{
       const clr=cm[s.color]; const isOpen=open===i;
-      return <div key={i} onClick={()=>setOpen(isOpen?null:i)} style={{background:isOpen?clr+"10":C.cardAlt,border:"1px solid "+(isOpen?clr:C.border),borderRadius:14,padding:16,marginBottom:9,cursor:"pointer"}}>
-        <div style={{display:"flex",gap:12,alignItems:"center"}}>
-          <span style={{fontSize:20}}>{s.icon}</span>
-          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:14,fontWeight:700,color:isOpen?clr:C.text,flex:1}}>{s.name}</div>
-          <span style={{fontSize:10,color:C.faint}}>{isOpen?"▲":"▼"}</span>
-        </div>
-        {isOpen&&<p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:"12px 0 0",paddingTop:12,borderTop:"1px solid "+clr+"20"}}>{s.detail}</p>}
+      return <div key={i} className="mb-2 rounded-xl border border-slate-300 px-4 dark:border-slate-600"><Disclosure open={isOpen} onClick={()=>setOpen(isOpen?null:i)}>{s.name}</Disclosure>
+        {isOpen&&<p style={{fontSize:16,color:C.muted,lineHeight:1.65,margin:"12px 0 0",paddingTop:12,borderTop:"1px solid "+clr+"20"}}>{s.detail}</p>}
       </div>;
     })}
     <div style={{background:C.red+"0a",border:"1px solid "+C.red+"22",borderRadius:14,padding:16,marginBottom:14}}>
-      <div style={{fontSize:10,color:C.red,fontFamily:"'DM Mono',monospace",marginBottom:10}}>🚫 WHAT DOES NOT HELP LONG TERM</div>
+      <div style={{fontSize:13,color:C.red,fontFamily:"inherit",marginBottom:10}}><GuideText>WHAT DOES NOT HELP LONG TERM</GuideText></div>
       {d.not_helpful.map((item,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:6}}>
         <div style={{width:4,height:4,borderRadius:"50%",background:C.red,flexShrink:0,marginTop:5}}/>
-        <span style={{fontSize:12.5,color:C.muted,lineHeight:1.5}}>{item}</span>
+        <span style={{fontSize:16,color:C.muted,lineHeight:1.5}}>{item}</span>
       </div>)}
     </div>
     <DiscBox text={d.discussion} C={C}/>
@@ -287,28 +283,28 @@ const GENERIC_DATA={
   en:{
     0:{icon:"💛",text:"This guide is not about making you a better partner. It is about making sure you survive this season too. Partners are expected to support, provide, protect, and be present  -  while receiving very little specific support themselves. The mental health of the partner matters for the family's wellbeing, the baby's development, and the relationship's survival. You are not secondary. You are essential. And essential things require care."},
     3:{icon:"💑",title:"Relationship Changes",text:"Your relationship before baby and your relationship after baby are two different relationships. The transition can feel like loss even when it is also growth. Less spontaneous time together, changed intimacy, new friction over division of labor  -  all of this is normal and all of it is workable with communication. The couples who name what is hard are better positioned to navigate it. The couples who pretend nothing has changed are the ones who drift."},
-    5:{icon:"🚨",title:"When to Get Help",text:"Get help when: you cannot feel anything positive for several weeks running, you are using alcohol or substances daily to cope, you have thoughts of harming yourself or the family, you cannot function at work or at home, she is scared of you, you are scared of yourself, or you have not slept more than 3 hours in multiple days. In the US: call your primary care doctor, call 988 (Crisis Lifeline), or go to your nearest emergency room. Getting help is the most courageous and the most responsible thing you can do for your family."},
+    5:{icon:"🚨",title:"When to Get Help",text:"Reach out to your care team if nothing has felt positive for several weeks, you rely on alcohol or other substances daily to cope, or you cannot manage at work or at home. Other reasons to reach out: your partner is afraid of you, you are afraid of yourself, or you have slept no more than three hours over several days. You do not need to wait for any of these signs to get worse."},
     6:{icon:"🤝",title:"Supporting Each Other",text:"Two depleted people cannot pour from empty cups into each other. Supporting each other during this season requires honesty about your own state, tolerance for imperfection, gratitude for small things, and a commitment to not making the other person's exhaustion a competition. The most powerful thing you can do is ask: How are you actually doing? And then listen to the answer without immediately pivoting to yourself or trying to fix it."},
     7:{icon:"🌅",title:"Moving Forward Together",text:"This season is temporary. The overwhelm, the exhaustion, the identity confusion, the relationship friction  -  these are features of a transition, not permanent states. The families who navigate new parenthood best are not the ones who feel it less. They are the ones who face it together, ask for help, say what is hard, and choose each other deliberately even when it is not easy. You are doing something extraordinary. Give yourself the grace you give everyone else."},
   },
   es:{
     0:{icon:"💛",text:"Esta guía no se trata de hacerte un mejor pareja. Se trata de asegurarse de que tú también sobrevivas esta temporada. La salud mental del pareja importa para el bienestar de la familia. No eres secundario. Eres esencial. Y las cosas esenciales requieren cuidado."},
     3:{icon:"💑",title:"Cambios en la Relación",text:"Tu relación antes del bebé y tu relación después del bebé son dos relaciones diferentes. La transición puede sentirse como una pérdida incluso cuando también es crecimiento. Las parejas que nombran lo que es difícil están mejor posicionadas para navegarlo."},
-    5:{icon:"🚨",title:"Cuándo Buscar Ayuda",text:"Busca ayuda cuando: no puedes sentir nada positivo durante varias semanas, estás usando alcohol o sustancias diariamente para afrontar, tienes pensamientos de hacerte daño, no puedes funcionar en el trabajo o en casa. En EE.UU.: llama al 988 (Línea de Crisis) o ve a la sala de emergencias más cercana."},
+    5:{icon:"🚨",title:"Cuándo Buscar Ayuda",text:"Habla con tu equipo de salud si llevas varias semanas sin sentir nada positivo, si recurres a diario al alcohol u otras sustancias para sobrellevar el día o si no logras desenvolverte en el trabajo o en casa. Pide ayuda también si tu pareja te tiene miedo, si tienes miedo de ti mismo o si apenas has dormido tres horas en varios días. No hace falta esperar a que estas señales empeoren."},
     6:{icon:"🤝",title:"Apoyarse Mutuamente",text:"Dos personas agotadas no pueden verterse mutuamente de tazas vacías. Apoyarse mutuamente durante esta temporada requiere honestidad sobre tu propio estado y compromiso de no hacer de el agotamiento del otro una competencia."},
     7:{icon:"🌅",title:"Avanzar Juntos",text:"Esta temporada es temporal. Las familias que navegan mejor la nueva paternidad no son las que la sienten menos. Son las que la enfrentan juntas, piden ayuda, dicen lo que es difícil y se eligen deliberadamente incluso cuando no es fácil."},
   },
   ht:{
     0:{icon:"💛",text:"Gid sa a pa konsène pou fè ou yon pi bon patnè. Se pou asire ou siviv sezon sa a tou. Sante mantal patnè a enpòtan pou byennèt fanmiy nan. Ou pa segondè. Ou esansyèl. Epi bagay esansyèl mande swen."},
     3:{icon:"💑",title:"Chanjman Relasyon",text:"Relasyon ou anvan bebe ak relasyon ou apre bebe se de relasyon diferan. Tranzisyon an ka sanble pèt menm lè li tou kwasans. Koup ki nonmen sa ki difisil yo pi bon pozisyon pou navige li."},
-    5:{icon:"🚨",title:"Ki Lè Pou Chèche Èd",text:"Chèche èd lè: ou pa ka santi anyen pozitif pou plizyè semèn, ou itilize alkòl oswa sibstans chak jou pou fè fas, ou gen panse pou blese tèt ou. Nan Etazini: rele 988 (Liy Kriz) oswa ale nan salman ijans ki pi pre ou."},
+    5:{icon:"🚨",title:"Ki Lè Pou Chèche Èd",text:"Pale ak ekip swen w si sa fè plizyè semèn ou pa santi anyen ki fè w byen, si chak jou ou sèvi ak alkòl oswa lòt sibstans pou fè fas ak sa w ap viv, oswa si ou pa ka fè sa ou bezwen fè nan travay oswa lakay. Chèche èd tou si patnè w pè w, si w pè tèt ou oswa si ou pa dòmi plis pase twa èdtan pandan plizyè jou. Ou pa bezwen tann siy sa yo vin pi grav."},
     6:{icon:"🤝",title:"Sipòte Youn lòt",text:"De moun epwize pa ka vèse nan youn lòt nan tas vid. Sipòte youn lòt pandan sezon sa a mande onèstete sou eta pwòp tèt ou ak angajman pou pa fè fatig lòt moun yon konpetisyon."},
     7:{icon:"🌅",title:"Avanse Ansanm",text:"Sezon sa a tanporè. Fanmiy ki pi byen navige patènaj nouvo yo pa sa ki santi li mwens. Se sa ki fè fas avèk li ansanm, mande èd, di kisa ki difisil, epi chwazi youn lòt delibereman menm lè se pa fasil."},
   },
   fr:{
     0:{icon:"💛",text:"Ce guide ne concerne pas vous rendre un meilleur partenaire. Il s'agit de vous assurer que vous survivez également à cette saison. La santé mentale du partenaire est importante pour le bien-être de la famille. Vous n'êtes pas secondaire. Vous êtes essentiel. Et les choses essentielles nécessitent des soins."},
     3:{icon:"💑",title:"Changements Relationnels",text:"Votre relation avant bébé et votre relation après bébé sont deux relations différentes. Les couples qui nomment ce qui est difficile sont mieux positionnés pour le naviguer."},
-    5:{icon:"🚨",title:"Quand Chercher de l'Aide",text:"Cherchez de l'aide quand: vous ne pouvez rien ressentir de positif pendant plusieurs semaines, vous utilisez de l'alcool ou des substances quotidiennement. En France: appelez le 3114 (numéro national de prévention du suicide) ou allez aux urgences les plus proches."},
+    5:{icon:"🚨",title:"Quand Chercher de l'Aide",text:"Parlez à votre équipe soignante si vous ne ressentez rien de positif depuis plusieurs semaines, si vous avez recours chaque jour à l’alcool ou à d’autres substances pour tenir, ou si vous n’arrivez plus à faire face au travail ou à la maison. Demandez aussi de l’aide si votre partenaire a peur de vous, si vous avez peur de vous-même ou si vous n’avez pas dormi plus de trois heures en plusieurs jours. N’attendez pas que ces signes s’aggravent."},
     6:{icon:"🤝",title:"Se Soutenir Mutuellement",text:"Deux personnes épuisées ne peuvent pas se verser mutuellement de tasses vides. Se soutenir mutuellement pendant cette saison nécessite une honnêteté sur votre propre état et un engagement à ne pas faire de l'épuisement de l'autre une compétition."},
     7:{icon:"🌅",title:"Avancer Ensemble",text:"Cette saison est temporaire. Les familles qui naviguent le mieux la nouvelle parentalité ne sont pas celles qui la ressentent moins. Ce sont celles qui l'affrontent ensemble, demandent de l'aide, disent ce qui est difficile, et se choisissent délibérément même quand ce n'est pas facile."},
   },
@@ -324,9 +320,7 @@ export default function PartnerMentalHealthGuide({ darkMode, onToggleTheme, lang
   const [section,setSection]=useState(activeSection);
   useEffect(()=>setSection(activeSection),[activeSection]);
   const [dark,setDark]=usePartnerGuideTheme(darkMode,onToggleTheme);
-  const [ready,setReady]=useState(false);
-  useEffect(()=>{setTimeout(()=>setReady(true),80);},[]);
-  const C=dark?DARK:LIGHT;
+  const C=dark ? palettes.dark : palettes.light;
   const navLabels=NAV[lang];
   useEffect(()=>onSectionLabelsChange?.(navLabels),[navLabels,onSectionLabelsChange]);
   const g=GENERIC_DATA[lang]||GENERIC_DATA.en;
@@ -337,83 +331,20 @@ export default function PartnerMentalHealthGuide({ darkMode, onToggleTheme, lang
     {icon:"🗣️",value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES",color:C.teal},
   ];
   const renderSection=()=>{
-    const genDiv=(icon,title,text)=><div style={{textAlign:"center",padding:"32px 16px"}}><div style={{fontSize:52,marginBottom:16}}>{icon}</div>{title&&<div style={{fontFamily:"'Outfit',sans-serif",fontSize:22,fontWeight:700,color:C.text,marginBottom:16}}>{title}</div>}<p style={{fontSize:13.5,color:C.muted,maxWidth:500,margin:"0 auto",lineHeight:1.75}}>{text}</p></div>;
+    const genDiv=(_icon,title,text)=><Reading title={title} text={text}/>;
     switch(section){
       case 0: return genDiv(g[0].icon,null,g[0].text);
       case 1: return <SecPPD lang={lang} C={C}/>;
       case 2: return <SecIdentity lang={lang} C={C}/>;
       case 3: return genDiv(g[3].icon,g[3].title,g[3].text);
       case 4: return <SecCoping lang={lang} C={C}/>;
-      case 5: return genDiv(g[5].icon,g[5].title,g[5].text);
+      case 5: return <div className="space-y-4">{genDiv(g[5].icon,g[5].title,g[5].text)}<p>{crisisHelp[lang]}</p><a className="inline-flex min-h-11 items-center underline" href="https://www.nimh.nih.gov/health/find-help">NIMH · 988 / 911</a></div>;
       case 6: return genDiv(g[6].icon,g[6].title,g[6].text);
       case 7: return genDiv(g[7].icon,g[7].title,g[7].text);
       default: return null;
     }
   };
-  return (
-    <div style={{minHeight:embedded?"auto":"100vh",background:embedded?"transparent":C.bg,color:C.text,fontFamily:"'DM Sans',sans-serif",transition:"background 0.3s,color 0.3s"}}>
-      <style>{`*{box-sizing:border-box;}button{outline:none;font-family:inherit;}::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:${C.accent}40;border-radius:2px;}`}</style>
-      <div style={{display:embedded?"none":"block",background:C.navBg,backdropFilter:"blur(20px)",borderBottom:"1px solid "+C.border,padding:"20px 24px 0",position:"sticky",top:0,zIndex:50,boxShadow:C.shadow}}>
-        <div style={{maxWidth:1080,margin:"0 auto"}}>
-          <div style={{opacity:ready?1:0,transform:ready?"none":"translateY(-10px)",transition:"all 0.5s"}}>
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:12,marginBottom:14}}>
-              <div style={{flex:1,minWidth:260}}>
-                <div style={{fontSize:9.5,letterSpacing:"0.28em",fontFamily:"'DM Mono',monospace",textTransform:"uppercase",marginBottom:5,color:C.faint}}>Dieudonne Partner Hub · Partner Education Series</div>
-                <h1 style={{fontFamily:"'Outfit',sans-serif",fontSize:"clamp(20px,3vw,30px)",margin:0,lineHeight:1.05,fontWeight:900}}>
-                  <span style={{background:"linear-gradient(135deg,"+C.accent+","+C.gold+")",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Your Mental Health </span>
-                  <span style={{background:"linear-gradient(135deg,"+C.blue+","+C.purple+")",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Matters Too </span>
-                </h1>
-              </div>
-              <div style={{display:"flex",flexDirection:"column",gap:10}}>
-                <div style={{display:"flex",gap:8,alignItems:"center"}}>
-                  <div style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"6px 12px",fontSize:9.5,color:C.faint,fontFamily:"'DM Mono',monospace"}}>FOCUS   8 Sections · Partner Mental Health</div>
-                  <button onClick={()=>setDark(d=>!d)} style={{background:C.toggleBg,border:"1px solid "+C.border,borderRadius:20,padding:"5px 14px",cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"'DM Mono',monospace",fontSize:11.5,color:C.muted}}>
-                    <span>{dark?"☀️":"🌙"}</span><span>{dark?"Light":"Dark"}</span>
-                  </button>
-                </div>
-                <div style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"9px 12px"}}>
-                  <div style={{fontSize:9,color:C.faint,fontFamily:"'DM Mono',monospace",marginBottom:7,letterSpacing:"0.15em"}}>SELECT LANGUAGE / CHWAZI LANG</div>
-                  <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{LANGS.map(l=><LangBtn key={l.code} {...l} active={lang===l.code} C={C} onClick={changeLanguage}/>)}</div>
-                </div>
-              </div>
-            </div>
-            <div style={{paddingBottom:14}}>
-              <div style={{position:"relative"}}>
-                <select value={section} onChange={e=>setSection(Number(e.target.value))} style={{width:"100%",appearance:"none",WebkitAppearance:"none",background:C.inputBg,border:"1px solid "+C.accent+"50",borderRadius:10,padding:"9px 40px 9px 14px",color:C.accent,fontSize:12,fontFamily:"'DM Mono',monospace",cursor:"pointer",outline:"none",boxShadow:"0 0 0 1px "+C.accent+"20"}}>
-                  {navLabels.map((label,i)=><option key={i} value={i} style={{background:dark?"#0f1628":"#fff",color:dark?C.text:"#0f1628"}}>{ICONS[i]}  {label}  ({i+1}/{navLabels.length})</option>)}
-                </select>
-                <div style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",pointerEvents:"none",color:C.accent,fontSize:10,fontFamily:"'DM Mono',monospace"}}>▼</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div style={{maxWidth:embedded?"none":1080,margin:"0 auto",padding:embedded?0:"26px 20px 80px"}}>
-        <div style={{opacity:ready?1:0,transform:ready?"none":"translateY(14px)",transition:"all 0.5s ease 0.08s"}}>
-          <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:22}}>
-            {kpis.map((k,i)=><div key={i} style={{background:C.card,border:"1px solid "+C.border,borderRadius:14,padding:"14px 18px",flex:"1 1 160px"}}>
-              <div style={{fontSize:18,marginBottom:5}}>{k.icon}</div>
-              <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:"clamp(18px,3vw,26px)",color:k.color,lineHeight:1}}>{k.value}</div>
-              <div style={{fontSize:10,color:C.faint,fontFamily:"'DM Mono',monospace",marginTop:5,lineHeight:1.4}}>{k.label}</div>
-            </div>)}
-          </div>
-          <div style={{marginBottom:20}}>
-            <h2 style={{fontFamily:"'Outfit',sans-serif",fontSize:"clamp(20px,2.8vw,26px)",margin:"0 0 4px",fontWeight:800}}>{ICONS[section]} {navLabels[section]}</h2>
-            <div style={{display:"flex",gap:8,alignItems:"center",marginTop:8}}>
-              <div style={{height:2,flex:1,background:"linear-gradient(90deg,"+C.accent+"70,transparent)",borderRadius:1}}/>
-              <span style={{fontSize:10,color:C.faint,fontFamily:"'DM Mono',monospace"}}>{section+1} / {navLabels.length}</span>
-            </div>
-          </div>
-          <div style={{background:dark?C.accent+"03":C.card,border:"1px solid "+C.border,borderRadius:22,padding:"24px 22px",boxShadow:dark?"none":C.shadow}}>
-            {renderSection()}
-          </div>
-          <div style={{display:embedded?"none":"flex",justifyContent:"space-between",marginTop:22,paddingTop:18,borderTop:"1px solid "+C.border}}>
-            {section>0?<button onClick={()=>setSection(s=>s-1)} style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"8px 18px",color:C.muted,fontSize:11.5,fontFamily:"'DM Mono',monospace",cursor:"pointer"}}>{ICONS[section-1]} {navLabels[section-1]}</button>:<div/>}
-            {section<navLabels.length-1?<button onClick={()=>setSection(s=>s+1)} style={{background:C.accent+"18",border:"1px solid "+C.accent+"45",borderRadius:10,padding:"8px 18px",color:C.accent,fontSize:11.5,fontFamily:"'DM Mono',monospace",cursor:"pointer"}}>{navLabels[section+1]} {ICONS[section+1]} {"->"}</button>:<div/>}
-          </div>
-          <div style={{display:embedded?"none":"block",textAlign:"center",fontSize:10.5,marginTop:24,lineHeight:1.7,color:dark?"rgba(148,163,184,0.22)":"rgba(30,41,59,0.35)",fontFamily:"'DM Mono',monospace"}}>Dieudonne Partner Hub · Created by and Researched by Chery Talent Management Agency</div>
-        </div>
-      </div>
-    </div>
-  );
+  const chapter=<GuideReader key={section} guideId="partner-mentalhealth-guide" section={section} lang={lang} labels={navLabels} dark={dark} kpis={kpis}>{renderSection()}</GuideReader>;
+  if (embedded) return chapter;
+  return <Standalone title={"Mental Health Support Guide"} section={section} labels={navLabels} lang={lang} dark={dark} toggle={()=>setDark(!dark)} changeLanguage={changeLanguage} setSection={setSection}>{chapter}</Standalone>;
 }

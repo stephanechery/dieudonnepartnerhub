@@ -20,7 +20,15 @@ const languageOptions = [
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2";
 
+const positionLabels = {
+  en: ["Reading position","Sections marked complete","Undo completion for this section","Not marked complete","Mark this section complete"],
+  es: ["Posición de lectura","Secciones marcadas como completadas","Desmarcar esta sección","Sin marcar como completada","Marcar esta sección como completada"],
+  fr: ["Position de lecture","Sections marquées comme terminées","Annuler la validation de cette section","Non marquée comme terminée","Marquer cette section comme terminée"],
+  ht: ["Kote w ye nan lekti a","Seksyon ou make kòm fini","Retire mak fini sou seksyon sa a","Poko make kòm fini","Make seksyon sa a kòm fini"],
+};
+
 function GuideMap({
+  unmarkedLabel,
   activeSection,
   completedSections,
   darkMode,
@@ -67,7 +75,7 @@ function GuideMap({
             </span>
             <span className="min-w-0 flex-1 leading-snug">{label}</span>
             <span className="sr-only">
-              {isComplete ? tx("Completed") : isCurrent ? tx("Current section") : tx("Not started")}
+              {isComplete ? tx("Completed") : isCurrent ? tx("Current section") : unmarkedLabel}
             </span>
           </button>
         );
@@ -93,6 +101,11 @@ export default function GuideShell({
   children,
 }) {
   const tx = translateText;
+  const [positionLabel, markedLabel, undoLabel, unmarkedLabel, markLabel] = positionLabels[language] || positionLabels.en;
+  const position = activeSection + 1;
+  const total = sectionIds.length;
+  const positionText = `${tx("Section")} ${position} ${tx("of")} ${total}`;
+  const markedText = `${markedLabel}: ${completedSections.size}/${total}`;
   const mobileMapRef = useRef(null);
   const isCurrentComplete = completedSections.has(sectionIds[activeSection]);
 
@@ -142,26 +155,24 @@ export default function GuideShell({
               </select>
               <ChevronDown className={`pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 ${darkMode ? "text-slate-400" : "text-slate-500"}`} aria-hidden="true" />
             </label>
-            <div className={`text-sm font-bold ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
-              {tx("Section")} {activeSection + 1} {tx("of")} {sectionIds.length}
-              <span aria-hidden="true"> · </span>
-              <span className={darkMode ? "text-cyan-300" : "text-cyan-700"}>
-                {tx("Guide progress")} {completionPercent}%
-              </span>
-            </div>
           </div>
         </div>
+        <div data-no-translate="true" className={`mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm ${darkMode ? "text-slate-200" : "text-slate-700"}`}>
+          <span className="font-bold">{positionLabel}: {positionText}</span>
+          <span data-guide-completion aria-live="polite">{markedText} ({completionPercent}%)</span>
+        </div>
         <div
-          className={`mt-4 h-2 overflow-hidden rounded-full ${darkMode ? "bg-slate-700" : "bg-slate-200"}`}
+          className={`mt-2 h-2 overflow-hidden rounded-full ${darkMode ? "bg-slate-700" : "bg-slate-200"}`}
           role="progressbar"
-          aria-label={tx("Guide progress")}
+          aria-label={positionLabel}
+          aria-valuetext={positionText}
           aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow={completionPercent}
+          aria-valuemax={total}
+          aria-valuenow={position}
         >
           <div
             className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 transition-[width] motion-reduce:transition-none"
-            style={{ width: `${completionPercent}%` }}
+            style={{ width: `${100 * position / total}%` }}
           />
         </div>
       </header>
@@ -179,6 +190,7 @@ export default function GuideShell({
         </summary>
         <div className={`border-t p-3 ${darkMode ? "border-slate-700" : "border-slate-200"}`}>
           <GuideMap
+            unmarkedLabel={unmarkedLabel}
             activeSection={activeSection}
             completedSections={completedSections}
             darkMode={darkMode}
@@ -194,9 +206,10 @@ export default function GuideShell({
         <aside className={`sticky top-4 hidden rounded-[1.5rem] border p-3 lg:block ${darkMode ? "border-slate-700 bg-slate-800/95" : "border-slate-200 bg-white"}`}>
           <div className="mb-3 flex items-center justify-between gap-3 px-2 pt-1">
             <h3 className={`font-black ${darkMode ? "text-slate-100" : "text-slate-900"}`}>{tx("Guide Map")}</h3>
-            <span className={`text-xs font-bold ${darkMode ? "text-slate-400" : "text-slate-500"}`}>{completionPercent}%</span>
+            <span className={`text-xs font-bold ${darkMode ? "text-slate-400" : "text-slate-500"}`}>{position}/{total}</span>
           </div>
           <GuideMap
+            unmarkedLabel={unmarkedLabel}
             activeSection={activeSection}
             completedSections={completedSections}
             darkMode={darkMode}
@@ -247,7 +260,7 @@ export default function GuideShell({
             }`}
           >
             {isCurrentComplete ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-            <span>{isCurrentComplete ? tx("Completed") : tx("Mark complete")}</span>
+            <span>{isCurrentComplete ? undoLabel : markLabel}</span>
           </button>
           <button
             type="button"
