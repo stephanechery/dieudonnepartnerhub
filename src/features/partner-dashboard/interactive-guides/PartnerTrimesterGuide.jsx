@@ -962,7 +962,6 @@ export default function PartnerTrimesterGuide({ darkMode, onToggleTheme, languag
     <div style={{ minHeight:embedded?"auto":"100vh", background:embedded?"transparent":C.bg, color:C.text,
       fontFamily:"'DM Sans',sans-serif", transition:"background 0.3s, color 0.3s" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@400;500;600&display=swap');
         * { box-sizing:border-box; } button { outline:none; font-family:inherit; }
         ::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-thumb { background:${C.accent}40; border-radius:2px; }
       `}</style>
