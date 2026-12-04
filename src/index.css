@@ -4,6 +4,43 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Today chooser: topic accents stay inside the icon badge except for urgent concerns. */
+.today-support-intro { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,30%); align-items: center; gap: 1rem; border-bottom: 1px solid rgba(100,116,139,.22); padding-bottom: .85rem; }
+.today-support-intro h2 { text-wrap: balance; }
+.today-support-art { width: 100%; max-width: 320px; height: auto; justify-self: end; display: block; }
+button[data-support-topic] { position: relative; min-height: 0; }
+.today-support-arrow { position: absolute; top: 1rem; right: .85rem; width: 15px; height: 15px; opacity: .57; }
+button[data-support-topic]:is(:hover,:focus-visible) .today-support-arrow { opacity: 1; }
+[data-topic-theme="light"] { --topic-focus: #0e7490; --urgent-edge: #bd6059; --topic-hover: #f1f5f9; }
+[data-topic-theme="dark"] { --topic-focus: #67e8f9; --urgent-edge: #dc9188; --topic-hover: #243244; }
+[data-support-topic="prenatal"]    { --ink: #196456; --wash: #e3f2eb; --night-ink: #99d7bd; --night-wash: #233d38; }
+[data-support-topic="appointment"] { --ink: #305d91; --wash: #e7effa; --night-ink: #a7c9ef; --night-wash: #2b394f; }
+[data-support-topic="labor-prep"]  { --ink: #825416; --wash: #f8edd7; --night-ink: #e6c183; --night-wash: #41392f; }
+[data-support-topic="postpartum"]  { --ink: #654895; --wash: #f0eafa; --night-ink: #cbb5ef; --night-wash: #393149; }
+[data-support-topic="feeding"]     { --ink: #146476; --wash: #e0f1f4; --night-ink: #94d4dc; --night-wash: #253f47; }
+[data-support-topic="mood"]        { --ink: #814e76; --wash: #f5eaf2; --night-ink: #dab5d3; --night-wash: #403443; }
+[data-support-topic="home-setup"]  { --ink: #56652c; --wash: #edf1df; --night-ink: #c1d19a; --night-wash: #353e30; }
+[data-support-topic="urgent"]      { --ink: #983d36; --wash: #fae8e3; --night-ink: #ffbeb0; --night-wash: #513738; }
+button[data-support-topic] { touch-action: manipulation; scroll-margin-block: 5rem; }
+button[data-support-topic] > span:first-child { background: var(--wash); color: var(--ink); }
+[data-topic-theme="dark"] button[data-support-topic] > span:first-child { background: var(--night-wash); color: var(--night-ink); }
+[data-topic-theme] button[data-support-topic="urgent"] { border: 2px solid var(--urgent-edge); }
+@media (hover: hover) {
+  [data-topic-theme] button[data-support-topic]:hover { background: var(--topic-hover); }
+  [data-topic-theme] button[data-support-topic]:not([data-support-topic="urgent"]):hover { border-color: #8292a5; }
+}
+[data-topic-theme] button[data-support-topic]:focus-visible { outline: 3px solid var(--topic-focus); outline-offset: 2px; box-shadow: none; }
+@media (forced-colors: active) {
+  [data-topic-theme] button[data-support-topic]:focus-visible { outline-color: Highlight; }
+}
+@media(max-width:639px) {
+  .today-support-intro { position: relative; display: block; padding-bottom: .75rem; }
+  .today-support-intro > div > p:first-child { min-height: 42px; }
+  .today-support-art { position: absolute; width: 104px; right: 0; top: -5px; }
+  .today-support-intro h2 { margin-top: .25rem; }
+  .today-support-arrow { top: .75rem; right: .6rem; width: 12px; height: 12px; }
+}
+
 :root {
   color-scheme: light;
 }

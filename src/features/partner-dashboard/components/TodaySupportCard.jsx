@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import {
   Activity,
   ArrowRight,
+  ChevronRight,
   Baby,
   CalendarDays,
   CheckCircle2,
@@ -99,8 +100,8 @@ export default function TodaySupportCard({
     : "border-slate-200 bg-white/90";
 
   return (
-    <section className={`overflow-hidden rounded-[1.75rem] border p-4 shadow-sm sm:p-5 ${cardTone}`}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <section data-topic-theme={darkMode ? "dark" : "light"} className={`overflow-hidden rounded-[1.75rem] border p-4 shadow-sm sm:p-5 ${cardTone}`}>
+      <div className={showPicker || !plan ? "today-support-intro" : "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"}>
         <div className="min-w-0">
           <p className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
             <Sparkles className="h-4 w-4" aria-hidden="true" /> {tx("Today")}
@@ -117,6 +118,9 @@ export default function TodaySupportCard({
           </p>
         </div>
 
+        {(showPicker || !plan) && (
+          <img className="today-support-art" src="/assets/today-support-family.webp" width="770" height="375" alt="" />
+        )}
         {plan && !showPicker && (
           <button
             type="button"
@@ -142,6 +146,7 @@ export default function TodaySupportCard({
               return (
                 <button
                   key={context.id}
+                  data-support-topic={context.id}
                   type="button"
                   disabled={Boolean(pendingAction)}
                   onClick={() => chooseContext(context.id)}
@@ -158,8 +163,9 @@ export default function TodaySupportCard({
                   }`}>
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
+                  <ChevronRight className="today-support-arrow" aria-hidden="true" />
                   <span className="mt-2.5 block text-sm font-black leading-tight sm:mt-3">{tx(context.label)}</span>
-                  <span className={`sr-only text-[11px] leading-relaxed min-[360px]:not-sr-only min-[360px]:mt-1 min-[360px]:line-clamp-2 sm:text-xs ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
+                  <span className={`mt-1 block text-xs leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
                     {isPending ? tx("Building your plan...") : tx(context.helper)}
                   </span>
                 </button>

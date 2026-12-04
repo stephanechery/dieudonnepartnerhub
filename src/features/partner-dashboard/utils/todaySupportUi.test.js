@@ -41,6 +41,10 @@ test("entering Today shows the chooser even with a previously saved urgent plan"
     const html = renderToStaticMarkup(createElement(Card, { profile: { todaySupport: { currentPlanId } } }));
     assert.match(html, /What kind of support is needed today\?/);
     assert.match(html, />Urgent concern</);
+    assert.match(html, /<img[^>]+src="\/assets\/today-support-family\.webp"[^>]*alt=""/);
+    assert.deepEqual([...html.matchAll(/data-support-topic="([^"]+)"/g)].map(match => match[1]), [
+      "prenatal", "appointment", "labor-prep", "postpartum", "feeding", "mood", "home-setup", "urgent",
+    ]);
     assert.doesNotMatch(html, /Take the concern seriously|Change context/);
   }
 });
