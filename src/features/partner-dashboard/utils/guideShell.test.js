@@ -100,7 +100,7 @@ test("all ten guide components use the shared controlled section shell", async (
     assert.match(source, /activeSection = 0/);
     assert.match(source, /setSection\(activeSection\)/);
     assert.match(source, /onSectionLabelsChange\?\.\(navLabels\)/);
-    assert.match(source, /display:embedded\?"none":"block"/);
+    assert.match(source, guideName === "PartnerComplicationsGuide" ? /if \(embedded\) return/ : /display:embedded\?"none":"block"/);
   }
 });
 

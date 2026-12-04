@@ -1,16 +1,15 @@
-import { useState, useEffect } from "react";
-import { BookOpen, MessageCircle, ShieldAlert, HeartHandshake } from "lucide-react";
+import React, { useState, useEffect, useId } from "react";
+import { BookOpen, MessageCircle, ShieldAlert, HeartHandshake, ClipboardList, Moon, Sun, Check, House, Users, ArrowLeft, ArrowRight } from "lucide-react";
 import usePartnerGuideTheme from "../hooks/usePartnerGuideTheme";
-const DARK={bg:"#050914",card:"#0f172a",cardAlt:"#111c33",border:"rgba(148,163,184,0.16)",text:"#f8fafc",muted:"#cbd5e1",faint:"rgba(203,213,225,0.62)",accent:"#22d3ee",teal:"#22d3ee",purple:"#d946ef",gold:"#a78bfa",green:"#34d399",red:"#fb7185",orange:"#60a5fa",blue:"#38bdf8",pink:"#f472b6",navBg:"rgba(5,9,20,0.96)",shadow:"0 24px 80px rgba(0,0,0,0.45)",inputBg:"rgba(255,255,255,0.06)",toggleBg:"rgba(255,255,255,0.08)"};
-const LIGHT={bg:"#f8fbff",card:"#ffffff",cardAlt:"#eef6ff",border:"rgba(15,23,42,0.12)",text:"#0f172a",muted:"#334155",faint:"rgba(51,65,85,0.58)",accent:"#0891b2",teal:"#0891b2",purple:"#7c3aed",gold:"#6d5dfc",green:"#059669",red:"#e11d48",orange:"#2563eb",blue:"#0284c7",pink:"#c026d3",navBg:"rgba(248,251,255,0.97)",shadow:"0 20px 55px rgba(15,23,42,0.12)",inputBg:"rgba(15,23,42,0.04)",toggleBg:"rgba(15,23,42,0.06)"};
-const LANGS=[{code:"en",label:"English",flag:"🇺🇸"},{code:"es",label:"Español",flag:"🇪🇸"},{code:"ht",label:"Kreyol",flag:"🇭🇹"},{code:"fr",label:"Français",flag:"🇫🇷"}];
+
+const LANGS = [["en","English"],["es","Español"],["ht","Kreyòl"],["fr","Français"]];
 const NAV={
   en:["When It Gets Hard","Gestational Diabetes","Preeclampsia","Preterm Labor & NICU","Bedrest Support","Pregnancy Loss","High-Risk Mindset","Finding Support"],
   es:["Cuando Se Pone Difícil","Diabetes Gestacional","Preeclampsia","Parto Prematuro y UCIN","Apoyo en Reposo","Pérdida del Embarazo","Mentalidad de Alto Riesgo","Encontrar Apoyo"],
   ht:["Lè Sa Vin Difisil","Dyabèt Gwosès","Preyeklampsi","Travay Prematire ak UCIN","Sipò Repo","Pèt Gwosès","Mantal Gwo Risk","Jwenn Sipò"],
   fr:["Quand C'est Difficile","Diabète Gestationnel","Prééclampsie","Travail Prématuré et USIN","Soutien au Repos","Perte de Grossesse","État d'Esprit Haut Risque","Trouver du Soutien"],
 };
-const ICONS=["⚡","🍬","⚠️","👶","🛋️","💔","🧠","🤝"];
+
 
 const COMPLICATIONS={
   gd:{
@@ -262,191 +261,114 @@ const BEDREST={
   },
 };
 
-function LangBtn({code,label,flag,active,C,onClick}){return <button data-no-translate="true" onClick={()=>onClick(code)} style={{background:active?C.accent+"25":C.inputBg,border:"1px solid "+(active?C.accent:C.border),borderRadius:20,padding:"5px 13px",cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"'DM Mono',monospace",fontSize:12,color:active?C.accent:C.muted,transition:"all 0.2s"}}><span>{flag}</span><span>{label}</span></button>;}
-function DiscBox({text,C}){return <div style={{background:C.purple+"12",border:"1px solid "+C.purple+"28",borderRadius:12,padding:16,marginTop:18}}><div style={{fontSize:10,color:C.purple,fontFamily:"'DM Mono',monospace",marginBottom:8,letterSpacing:"0.12em"}}>💬 REFLECT TOGETHER</div><p style={{fontSize:13.5,color:C.muted,lineHeight:1.7,margin:0,fontStyle:"italic"}}>{text}</p></div>;}
+// Non-clinical interface labels. Clinical paragraphs and examples above are the existing guide copy.
+const UI = {
+  en: ["What she is experiencing","Your role","After birth","Reflect together","Warning signs - memorize these","Practical care","Emotional care","What to Say","What to Avoid","Her Grief","Your Grief","Background figures","Select language","Section","Light mode","Dark mode","Complications and Warning Signs Guide"],
+  es: ["Lo que ella está viviendo","Tu papel","Después del parto","Reflexionen juntos","Señales de advertencia - memoriza estas","Cuidados prácticos","Apoyo emocional","Qué Decir","Qué Evitar","Su Duelo","Tu Duelo","Cifras de contexto","Seleccionar idioma","Sección","Modo claro","Modo oscuro","Guía de complicaciones y señales de advertencia"],
+  fr: ["Ce qu’elle vit","Votre rôle","Après la naissance","Réfléchissez ensemble","Signes d'alerte - mémorisez-les","Soutien pratique","Soutien émotionnel","Quoi Dire","Ce qu'il Faut Éviter","Son Deuil","Votre Deuil","Chiffres de contexte","Choisir la langue","Section","Mode clair","Mode sombre","Guide des complications et des signes d’alerte"],
+  ht: ["Sa l ap viv","Wòl ou","Apre akouchman","Reflechi ansanm","Siy avètisman - memorize sa yo","Swen pratik","Sipò emosyonèl","Kisa Pou Di","Kisa Pou Evite","Chagren Li","Chagren Ou","Chif pou bay kontèks","Chwazi lang","Seksyon","Mòd klè","Mòd fonse","Gid sou konplikasyon ak siy avètisman"],
+};
+const surface = "mb-20 min-w-0 space-y-5 rounded-3xl border border-slate-200 bg-white p-4 leading-relaxed text-slate-900 sm:p-6 lg:mb-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
+const control = "min-h-11 scroll-mb-64 rounded-lg border px-3 py-2 text-left text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 dark:focus-visible:outline-cyan-300";
+const quiet = "border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900";
 
-function SecGD({lang,C}){
-  const d=COMPLICATIONS.gd[lang];
-  return <div>
-    <div style={{background:C.teal+"0d",border:"1px solid "+C.teal+"25",borderRadius:12,padding:16,marginBottom:16}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>{d.what}</p>
-    </div>
-    <div style={{marginBottom:16}}>
-      <div style={{fontSize:10,color:C.faint,fontFamily:"'DM Mono',monospace",letterSpacing:"0.15em",marginBottom:10}}>WHAT SHE IS EXPERIENCING</div>
-      {d.her_experience.map((e,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
-        <div style={{width:4,height:4,borderRadius:"50%",background:C.orange,flexShrink:0,marginTop:5}}/>
-        <span style={{fontSize:12.5,color:C.muted,lineHeight:1.5}}>{e}</span>
-      </div>)}
-    </div>
-    {d.your_role.map((r,i)=><div key={i} style={{background:C.card,border:"1px solid "+C.green+"20",borderRadius:12,padding:"12px 16px",marginBottom:9}}>
-      <div style={{fontFamily:"'Outfit',sans-serif",fontSize:14,fontWeight:700,color:C.green,marginBottom:4}}>{r.action}</div>
-      <p style={{fontSize:12.5,color:C.muted,lineHeight:1.55,margin:0}}>{r.detail}</p>
-    </div>)}
-    <div style={{background:C.blue+"0a",border:"1px solid "+C.blue+"22",borderRadius:12,padding:14,marginBottom:14}}>
-      <div style={{fontSize:10,color:C.blue,fontFamily:"'DM Mono',monospace",marginBottom:6}}>AFTER BIRTH</div>
-      <p style={{fontSize:13,color:C.muted,lineHeight:1.65,margin:0}}>{d.after}</p>
-    </div>
-    <DiscBox text={d.discussion} C={C}/>
-  </div>;
+function Block({icon: Icon, title, children, warning = false}) {
+  return <section className={warning ? "space-y-3 rounded-xl border-l-4 border-amber-500 bg-amber-50 p-4 dark:bg-amber-950/30" : "space-y-2"}>
+    <h4 className="flex items-center gap-2 text-base font-bold"><Icon aria-hidden="true" className="h-5 w-5 shrink-0"/>{title}</h4>
+    {children}
+  </section>;
 }
-
-function SecPreeclampsia({lang,C}){
-  const d=COMPLICATIONS.preeclampsia[lang];
-  return <div>
-    <div style={{background:C.orange+"0d",border:"1px solid "+C.orange+"25",borderRadius:12,padding:16,marginBottom:16}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>{d.what}</p>
-    </div>
-    <div style={{background:"rgba(239,68,68,0.1)",border:"1px solid rgba(239,68,68,0.3)",borderRadius:14,padding:18,marginBottom:16}}>
-      <div style={{fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:700,color:C.red,marginBottom:12}}>
-        {lang==="en"?"WARNING SIGNS  -  MEMORIZE THESE":lang==="es"?"SEÑALES DE ADVERTENCIA  -  MEMORIZA ESTAS":lang==="ht"?"SIY AVÈTISMAN  -  MEMORIZE SA YO":"SIGNES D'ALERTE  -  MÉMORISEZ-LES"}
-      </div>
-      {d.warning_signs.map((s,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:8}}>
-        <div style={{width:5,height:5,borderRadius:"50%",background:C.red,flexShrink:0,marginTop:4}}/>
-        <span style={{fontSize:13,color:C.muted,lineHeight:1.55}}>{s}</span>
-      </div>)}
-    </div>
-    <div style={{background:C.red+"0a",border:"1px solid "+C.red+"22",borderRadius:12,padding:14,marginBottom:16}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0,fontWeight:600}}>{d.critical}</p>
-    </div>
-    <div style={{marginBottom:16}}>
-      <div style={{fontSize:10,color:C.accent,fontFamily:"'DM Mono',monospace",letterSpacing:"0.15em",marginBottom:10}}>YOUR ROLE</div>
-      {d.your_role.map((r,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
-        <div style={{width:4,height:4,borderRadius:"50%",background:C.accent,flexShrink:0,marginTop:5}}/>
-        <span style={{fontSize:12.5,color:C.muted,lineHeight:1.5}}>{r}</span>
-      </div>)}
-    </div>
-    <DiscBox text={d.discussion} C={C}/>
-  </div>;
+function Points({items}) {
+  return <ul className="max-w-prose list-disc space-y-2 pl-6 marker:text-slate-500">{items.map(item=><li key={item}>{item}</li>)}</ul>;
 }
-
-function SecLoss({lang,C}){
-  const d=COMPLICATIONS.loss[lang];
-  const [tab,setTab]=useState("say");
-  return <div>
-    <div style={{background:C.blue+"0d",border:"1px solid "+C.blue+"25",borderRadius:12,padding:16,marginBottom:16}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>{d.what}</p>
-    </div>
-    <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:18}}>
-      {[{v:"say",l:lang==="en"?"What to Say":lang==="es"?"Qué Decir":lang==="ht"?"Kisa Pou Di":"Quoi Dire",c:C.green},
-        {v:"avoid",l:lang==="en"?"What to Avoid":lang==="es"?"Qué Evitar":lang==="ht"?"Kisa Pou Evite":"Ce qu'il Faut Éviter",c:C.red},
-        {v:"her",l:lang==="en"?"Her Grief":lang==="es"?"Su Duelo":lang==="ht"?"Chagren Li":"Son Deuil",c:C.pink},
-        {v:"yours",l:lang==="en"?"Your Grief":lang==="es"?"Tu Duelo":lang==="ht"?"Chagren Ou":"Votre Deuil",c:C.blue}].map(o=>(
-        <button key={o.v} onClick={()=>setTab(o.v)} style={{background:tab===o.v?o.c+"20":C.inputBg,border:"1px solid "+(tab===o.v?o.c:C.border),borderRadius:20,padding:"6px 16px",fontSize:11,fontFamily:"'DM Mono',monospace",color:tab===o.v?o.c:C.muted,cursor:"pointer"}}>{o.l}</button>
-      ))}
-    </div>
-    {tab==="say"&&d.what_to_say.map((item,i)=><div key={i} style={{marginBottom:10}}>
-      <div style={{background:C.green+"08",border:"1px solid "+C.green+"20",borderRadius:"10px 10px 0 0",padding:"9px 14px"}}>
-        <p style={{fontSize:13.5,color:C.green,fontFamily:"'DM Mono',monospace",margin:0}}>{item.say}</p>
-      </div>
-      <div style={{background:C.cardAlt,border:"1px solid "+C.border,borderTopWidth:0,borderRadius:"0 0 10px 10px",padding:"9px 14px"}}>
-        <p style={{fontSize:12.5,color:C.muted,lineHeight:1.6,margin:0}}>{item.why}</p>
-      </div>
-    </div>)}
-    {tab==="avoid"&&<div style={{background:C.red+"08",border:"1px solid "+C.red+"22",borderRadius:14,padding:16}}>
-      {d.avoid.map((a,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
-        <div style={{width:4,height:4,borderRadius:"50%",background:C.red,flexShrink:0,marginTop:5}}/>
-        <span style={{fontSize:13,color:C.muted,lineHeight:1.5}}>{a}</span>
-      </div>)}
-    </div>}
-    {tab==="her"&&<div style={{background:C.pink+"08",border:"1px solid "+C.pink+"22",borderRadius:14,padding:16}}>
-      {d.her_grief.map((g,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
-        <div style={{width:4,height:4,borderRadius:"50%",background:C.pink,flexShrink:0,marginTop:5}}/>
-        <span style={{fontSize:13,color:C.muted,lineHeight:1.55}}>{g}</span>
-      </div>)}
-    </div>}
-    {tab==="yours"&&<div style={{background:C.blue+"08",border:"1px solid "+C.blue+"22",borderRadius:14,padding:16}}>
-      {d.your_grief.map((g,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
-        <div style={{width:4,height:4,borderRadius:"50%",background:C.blue,flexShrink:0,marginTop:5}}/>
-        <span style={{fontSize:13,color:C.muted,lineHeight:1.55}}>{g}</span>
-      </div>)}
-    </div>}
-    <DiscBox text={d.discussion} C={C}/>
-  </div>;
+// Break only at approved sentence boundaries; do not paraphrase translated content.
+function Reading({text, section, lang}) {
+  const cues = {
+    en: ["This guide addresses", "The goal is not", "For complications:", "For pregnancy loss:", "You are not expected"],
+    es: ["Esta guía aborda", "El objetivo no", "Para complicaciones:", "Para la pérdida", "Encontrar apoyo"],
+    fr: ["Ce guide aborde", "L'objectif n'est", "Pour les complications:", "Pour la perte", "Trouver du soutien"],
+    ht: ["Gid sa a adrese", "Objektif la pa", "Pou konplikasyon:", "Pou pèt gwosès:", "Jwenn sipò"],
+  }[lang];
+  const cuts = (section===7 ? cues.slice(2) : [cues[section===6?1:0]])
+    .map(cue=>text.indexOf(cue)).filter(i=>i>0);
+  return <div className="max-w-prose space-y-4">{[0,...cuts].map((start,i)=>
+    <p key={start} className={i===cuts.length && i>0 ? "border-l-2 border-cyan-600 pl-4 font-semibold dark:border-cyan-400" : undefined}>{text.slice(start,cuts[i]).trim()}</p>
+  )}</div>;
 }
-
-function SecBedrest({lang,C}){
-  const d=BEDREST[lang];
-  return <div>
-    <div style={{background:C.purple+"0d",border:"1px solid "+C.purple+"25",borderRadius:12,padding:16,marginBottom:20}}>
-      <p style={{fontSize:13.5,color:C.muted,lineHeight:1.65,margin:0}}>{d.intro}</p>
-    </div>
-    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))",gap:12,marginBottom:14}}>
-      <div style={{background:C.accent+"0a",border:"1px solid "+C.accent+"22",borderRadius:14,padding:16}}>
-        <div style={{fontSize:10,color:C.accent,fontFamily:"'DM Mono',monospace",marginBottom:10}}>PRACTICAL CARE</div>
-        {d.practical.map((p,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
-          <div style={{width:4,height:4,borderRadius:"50%",background:C.accent,flexShrink:0,marginTop:5}}/>
-          <span style={{fontSize:12,color:C.muted,lineHeight:1.5}}>{p}</span>
-        </div>)}
-      </div>
-      <div style={{background:C.blue+"0a",border:"1px solid "+C.blue+"22",borderRadius:14,padding:16}}>
-        <div style={{fontSize:10,color:C.blue,fontFamily:"'DM Mono',monospace",marginBottom:10}}>EMOTIONAL CARE</div>
-        {d.emotional.map((e,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:7}}>
-          <div style={{width:4,height:4,borderRadius:"50%",background:C.blue,flexShrink:0,marginTop:5}}/>
-          <span style={{fontSize:12,color:C.muted,lineHeight:1.5}}>{e}</span>
-        </div>)}
-      </div>
-    </div>
-    <DiscBox text={d.discussion} C={C}/>
-  </div>;
+function Reflection({ui, text}) {
+  return <div className="border-t border-slate-200 pt-4 dark:border-slate-700"><Block icon={MessageCircle} title={ui[3]}><p className="max-w-prose">{text}</p></Block></div>;
+}
+function Loss({d, ui}) {
+  const [choice, select] = useState(0);
+  const panel = useId();
+  return <>
+    <p className="max-w-prose">{d.what}</p>
+    <div className="flex flex-wrap gap-2">{ui.slice(7,11).map((label,i)=><button key={i} type="button" aria-controls={panel} aria-pressed={choice===i} onClick={()=>select(i)} className={control+" "+(choice===i?"border-cyan-700 bg-cyan-50 text-cyan-950 dark:border-cyan-400 dark:bg-cyan-950 dark:text-cyan-50":quiet)}>{choice===i&&<Check aria-hidden="true" className="mr-1 inline h-4 w-4"/>}{label}</button>)}</div>
+    <section id={panel} aria-label={ui[7+choice]} className="border-l-2 border-slate-300 pl-4 dark:border-slate-600">
+      {choice===0 ? <dl className="max-w-prose space-y-4">{d.what_to_say.map(item=><div key={item.say}><dt className="font-bold">{item.say}</dt><dd>{item.why}</dd></div>)}</dl> : <Points items={[d.avoid,d.her_grief,d.your_grief][choice-1]}/>}
+    </section>
+    <Block icon={HeartHandshake} title={ui[5]}><Points items={d.practical}/></Block>
+    <Reflection ui={ui} text={d.discussion}/>
+  </>;
 }
 
 const GENERIC_G8={
   en:{
-    0:{icon:"⚡",text:"Most partner education assumes a smooth, uncomplicated pregnancy. But gestational diabetes, preeclampsia, preterm labor, bedrest, and pregnancy loss are far more common than most people know. This guide addresses the complications nobody wants to talk about  -  because knowing how to show up when things go wrong is one of the most important things a partner can do."},
+    0:{text:"Most partner education assumes a smooth, uncomplicated pregnancy. But gestational diabetes, preeclampsia, preterm labor, bedrest, and pregnancy loss are far more common than most people know. This guide addresses the complications nobody wants to talk about  -  because knowing how to show up when things go wrong is one of the most important things a partner can do."},
     3:{title:"Preterm Labor and NICU Preparation",parts:["Preterm birth (before 37 weeks) affects approximately 1 in 10 pregnancies in the United States. A NICU stay is one of the most emotionally intense experiences new parents face.","Partners should know the signs of preterm labor  -  regular contractions before 37 weeks, pelvic pressure, low back pain, discharge changes, fluid leaking  -  and take them seriously.","If a NICU stay occurs: learn the staff names, ask questions at rounds, advocate for skin-to-skin as early as medically possible, take notes, and do not underestimate how much her mental health needs protecting in this period."]},
-    6:{icon:"🧠",title:"High-Risk Mindset",text:"A high-risk pregnancy requires a partner who can stay calm when information is scary, advocate consistently, absorb information on behalf of both of you, and maintain hope without denying the reality. This is one of the most demanding emotional roles in parenthood. Give yourself permission to struggle. Get support for yourself. You cannot be her rock if you are drowning. The goal is not to be fearless. The goal is to be present and functional despite the fear."},
-    7:{icon:"🤝",title:"Finding Support",text:"High-risk pregnancy and pregnancy loss both come with inadequate support systems. For complications: ask your provider specifically for a social worker referral, a maternal-fetal medicine specialist if not already involved, and support resources for partners. For pregnancy loss: The National Share Office (nationalshare.org), Still Standing Magazine, and local hospital grief programs serve both parents. You are not expected to navigate this without support. Finding it is not weakness. It is wisdom."},
+    6:{title:"High-Risk Mindset",text:"A high-risk pregnancy requires a partner who can stay calm when information is scary, advocate consistently, absorb information on behalf of both of you, and maintain hope without denying the reality. This is one of the most demanding emotional roles in parenthood. Give yourself permission to struggle. Get support for yourself. You cannot be her rock if you are drowning. The goal is not to be fearless. The goal is to be present and functional despite the fear."},
+    7:{title:"Finding Support",text:"High-risk pregnancy and pregnancy loss both come with inadequate support systems. For complications: ask your provider specifically for a social worker referral, a maternal-fetal medicine specialist if not already involved, and support resources for partners. For pregnancy loss: The National Share Office (nationalshare.org), Still Standing Magazine, and local hospital grief programs serve both parents. You are not expected to navigate this without support. Finding it is not weakness. It is wisdom."},
   },
   es:{
-    0:{icon:"⚡",text:"La mayoría de la educación para parejas asume un embarazo sin complicaciones. Pero la diabetes gestacional, la preeclampsia, el parto prematuro, el reposo y la pérdida del embarazo son mucho más comunes de lo que la mayoría de la gente sabe. Esta guía aborda las complicaciones de las que nadie quiere hablar."},
+    0:{text:"La mayoría de la educación para parejas asume un embarazo sin complicaciones. Pero la diabetes gestacional, la preeclampsia, el parto prematuro, el reposo y la pérdida del embarazo son mucho más comunes de lo que la mayoría de la gente sabe. Esta guía aborda las complicaciones de las que nadie quiere hablar."},
     3:{title:"Parto Prematuro y Preparación para la UCIN",parts:["El parto prematuro afecta aproximadamente a 1 de cada 10 embarazos.","Los signos de trabajo de parto prematuro incluyen contracciones regulares antes de las 37 semanas, presión pélvica, dolor de espalda baja y cambios en las secreciones.","Si ocurre una estadía en la UCIN: aprende los nombres del personal, haz preguntas en las rondas, aboga por el método canguro lo antes posible médicamente."]},
-    6:{icon:"🧠",title:"Mentalidad de Alto Riesgo",text:"Un embarazo de alto riesgo requiere una pareja que pueda mantenerse tranquila cuando la información es aterradora, abogar consistentemente y mantener la esperanza sin negar la realidad. El objetivo no es ser valiente. El objetivo es estar presente y funcional a pesar del miedo."},
-    7:{icon:"🤝",title:"Encontrar Apoyo",text:"El embarazo de alto riesgo y la pérdida del embarazo vienen con sistemas de apoyo inadecuados. Para complicaciones: pide a tu proveedor una derivación a trabajo social. Para la pérdida del embarazo: The National Share Office (nationalshare.org) sirve a ambos padres. Encontrar apoyo no es debilidad. Es sabiduría."},
+    6:{title:"Mentalidad de Alto Riesgo",text:"Un embarazo de alto riesgo requiere una pareja que pueda mantenerse tranquila cuando la información es aterradora, abogar consistentemente y mantener la esperanza sin negar la realidad. El objetivo no es ser valiente. El objetivo es estar presente y funcional a pesar del miedo."},
+    7:{title:"Encontrar Apoyo",text:"El embarazo de alto riesgo y la pérdida del embarazo vienen con sistemas de apoyo inadecuados. Para complicaciones: pide a tu proveedor una derivación a trabajo social. Para la pérdida del embarazo: The National Share Office (nationalshare.org) sirve a ambos padres. Encontrar apoyo no es debilidad. Es sabiduría."},
   },
   ht:{
-    0:{icon:"⚡",text:"Pifò edikasyon patnè sipoze yon gwosès san konplikasyon. Men dyabèt gwosès, preyeklampsi, travay prematire, repo, ak pèt gwosès pi kouran pase pifò moun konnen. Gid sa a adrese konplikasyon pèsòn pa vle pale sou yo."},
+    0:{text:"Pifò edikasyon patnè sipoze yon gwosès san konplikasyon. Men dyabèt gwosès, preyeklampsi, travay prematire, repo, ak pèt gwosès pi kouran pase pifò moun konnen. Gid sa a adrese konplikasyon pèsòn pa vle pale sou yo."},
     3:{title:"Travay Prematire ak Preparasyon UCIN",parts:["Akouchman prematire afekte anviwon 1 nan 10 gwosès.","Siy travay prematire enkli kontraksiyon regilye anvan 37 semèn, presyon pelvik, doulè do ba, ak chanjman secresyon.","Si yon séjou UCIN rive: aprann non anplwaye yo, poze kesyon nan wòn, defann metòd kangourou pi bonè posib medikal."]},
-    6:{icon:"🧠",title:"Mantal Gwo Risk",text:"Yon gwosès gwo risk mande yon patnè ki ka rete trankil lè enfòmasyon pè, defann konsistaman, epi kenbe espwa san nye reyalite. Objektif la pa pou san pè. Objektif la se prezan ak fonksyonèl malgre pè a."},
-    7:{icon:"🤝",title:"Jwenn Sipò",text:"Gwosès gwo risk ak pèt gwosès vini ak sistèm sipò ki pa ase. Pou konplikasyon: mande pwofesyonèl ou yon referans travay sosyal. Pou pèt gwosès: The National Share Office (nationalshare.org) sèvi tou de paran. Jwenn sipò pa feblès. Se sajès."},
+    6:{title:"Mantal Gwo Risk",text:"Yon gwosès gwo risk mande yon patnè ki ka rete trankil lè enfòmasyon pè, defann konsistaman, epi kenbe espwa san nye reyalite. Objektif la pa pou san pè. Objektif la se prezan ak fonksyonèl malgre pè a."},
+    7:{title:"Jwenn Sipò",text:"Gwosès gwo risk ak pèt gwosès vini ak sistèm sipò ki pa ase. Pou konplikasyon: mande pwofesyonèl ou yon referans travay sosyal. Pou pèt gwosès: The National Share Office (nationalshare.org) sèvi tou de paran. Jwenn sipò pa feblès. Se sajès."},
   },
   fr:{
-    0:{icon:"⚡",text:"La plupart de l'éducation des partenaires suppose une grossesse sans complications. Mais le diabète gestationnel, la prééclampsie, le travail prématuré, le repos au lit et la perte de grossesse sont beaucoup plus courants que la plupart des gens ne le savent. Ce guide aborde les complications dont personne ne veut parler."},
+    0:{text:"La plupart de l'éducation des partenaires suppose une grossesse sans complications. Mais le diabète gestationnel, la prééclampsie, le travail prématuré, le repos au lit et la perte de grossesse sont beaucoup plus courants que la plupart des gens ne le savent. Ce guide aborde les complications dont personne ne veut parler."},
     3:{title:"Travail Prématuré et Préparation à l'USIN",parts:["La naissance prématurée affecte environ 1 grossesse sur 10.","Les signes de travail prématuré comprennent des contractions régulières avant 37 semaines, une pression pelvienne, des douleurs lombaires et des changements de pertes.","Si un séjour en USIN survient: apprenez les noms du personnel, posez des questions lors des visites, défendez le peau-à-peau dès que médicalement possible."]},
-    6:{icon:"🧠",title:"État d'Esprit Haut Risque",text:"Une grossesse à haut risque nécessite un partenaire capable de rester calme quand l'information fait peur, de défendre constamment et de maintenir l'espoir sans nier la réalité. L'objectif n'est pas d'être sans peur. L'objectif est d'être présent et fonctionnel malgré la peur."},
-    7:{icon:"🤝",title:"Trouver du Soutien",text:"La grossesse à haut risque et la perte de grossesse viennent avec des systèmes de soutien inadéquats. Pour les complications: demandez à votre prestataire une référence en travail social. Pour la perte de grossesse: The National Share Office (nationalshare.org) sert les deux parents. Trouver du soutien n'est pas une faiblesse. C'est de la sagesse."},
+    6:{title:"État d'Esprit Haut Risque",text:"Une grossesse à haut risque nécessite un partenaire capable de rester calme quand l'information fait peur, de défendre constamment et de maintenir l'espoir sans nier la réalité. L'objectif n'est pas d'être sans peur. L'objectif est d'être présent et fonctionnel malgré la peur."},
+    7:{title:"Trouver du Soutien",text:"La grossesse à haut risque et la perte de grossesse viennent avec des systèmes de soutien inadéquats. Pour les complications: demandez à votre prestataire une référence en travail social. Pour la perte de grossesse: The National Share Office (nationalshare.org) sert les deux parents. Trouver du soutien n'est pas une faiblesse. C'est de la sagesse."},
   },
 };
 
 export default function PartnerComplicationsGuide({ darkMode, onToggleTheme, language = "en", onLanguageChange = () => {}, activeSection = 0, embedded = false, onSectionLabelsChange }){
   const [lang,setLang]=useState(language);
   useEffect(() => setLang(language), [language]);
-  const changeLanguage = (nextLanguage) => {
+  const changeLanguage = (event) => {
+    const nextLanguage = event.currentTarget.value;
     setLang(nextLanguage);
     onLanguageChange(nextLanguage);
   };
   const [section,setSection]=useState(activeSection);
   useEffect(()=>setSection(activeSection),[activeSection]);
   const [dark,setDark]=usePartnerGuideTheme(darkMode,onToggleTheme);
-  const [ready,setReady]=useState(false);
-  useEffect(()=>{setTimeout(()=>setReady(true),80);},[]);
-  const C=dark?DARK:LIGHT;
   const navLabels=NAV[lang];
   useEffect(()=>onSectionLabelsChange?.(navLabels),[navLabels,onSectionLabelsChange]);
-  const g=GENERIC_G8[lang]||GENERIC_G8.en;
+  const ui=UI[lang];
+  const g=GENERIC_G8[lang];
   const kpis=[
-    {icon:"🍬",value:"6-9%",label:lang==="en"?"PREGNANCIES GET GD":lang==="es"?"EMBARAZOS CON DG":lang==="ht"?"GWOSÈS GEN DG":"GROSSESSES ONT DG",color:C.teal},
-    {icon:"⚠️",value:"5-8%",label:lang==="en"?"PREECLAMPSIA RATE":lang==="es"?"TASA DE PREECLAMPSIA":lang==="ht"?"TO PREYEKLAMPSI":"TAUX DE PRÉÉCLAMPSIE",color:C.orange},
-    {icon:"💔",value:"1 in 4",label:lang==="en"?"PREGNANCIES END IN LOSS":lang==="es"?"EMBARAZOS TERMINAN EN PÉRDIDA":lang==="ht"?"GWOSÈS FIN NAN PÈT":"GROSSESSES FINISSENT EN PERTE",color:C.red},
-    {icon:"🗣️",value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES",color:C.accent},
+    {value:"6-9%",label:lang==="en"?"PREGNANCIES GET GD":lang==="es"?"EMBARAZOS CON DG":lang==="ht"?"GWOSÈS GEN DG":"GROSSESSES ONT DG"},
+    {value:"5-8%",label:lang==="en"?"PREECLAMPSIA RATE":lang==="es"?"TASA DE PREECLAMPSIA":lang==="ht"?"TO PREYEKLAMPSI":"TAUX DE PRÉÉCLAMPSIE"},
+    {value:({en:"1 in 4",es:"1 de cada 4",fr:"1 sur 4",ht:"1 sou 4"})[lang],label:lang==="en"?"PREGNANCIES END IN LOSS":lang==="es"?"EMBARAZOS TERMINAN EN PÉRDIDA":lang==="ht"?"GWOSÈS FIN NAN PÈT":"GROSSESSES FINISSENT EN PERTE"},
+    {value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES"},
   ];
-  if (embedded && section === 3) {
+  function renderChapter() {
+    if (section === 3) {
     const labels = {
       en: ["What to know", "Signs to take seriously", "How you can help", "Ask the care team", "When can we join rounds and ask our questions?", "Background figures", "1 in 4"],
       es: ["Qué saber", "Señales que hay que tomar en serio", "Cómo puedes ayudar", "Pregunta al equipo de atención", "¿Cuándo podemos participar en las rondas y hacer nuestras preguntas?", "Cifras de contexto", "1 de cada 4"],
       fr: ["À savoir", "Signes à prendre au sérieux", "Comment aider", "À demander à l’équipe soignante", "Quand pouvons-nous assister à la visite et poser nos questions ?", "Chiffres de contexte", "1 sur 4"],
       ht: ["Sa pou w konnen", "Siy pou w pran oserye", "Kijan ou ka ede", "Mande ekip swen an", "Kilè nou ka patisipe nan vizit ekip la epi poze kesyon nou yo?", "Chif pou bay kontèks", "1 sou 4"],
     }[lang];
-    return <article lang={lang} data-nicu-chapter="" className="mb-20 min-w-0 lg:mb-0 space-y-5 rounded-3xl border border-slate-200 bg-white p-4 text-slate-900 sm:p-6 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+    return <article lang={lang} data-complication-section={section} data-nicu-chapter="" className={surface}>
       <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(9rem,32%)]">
         <h3 className="text-2xl font-bold leading-tight">{g[3].title}</h3>
         <img src="/assets/nicu-care-team.jpg" width="880" height="495" alt="" className="w-full max-w-56 rounded-2xl sm:justify-self-end" />
@@ -464,85 +386,52 @@ export default function PartnerComplicationsGuide({ darkMode, onToggleTheme, lan
       </details>
     </article>;
   }
-  const genDiv=(icon,title,text)=><div style={{textAlign:"center",padding:"32px 16px"}}><div style={{fontSize:52,marginBottom:16}}>{icon}</div>{title&&<div style={{fontFamily:"'Outfit',sans-serif",fontSize:22,fontWeight:700,color:C.text,marginBottom:16}}>{title}</div>}<p style={{fontSize:13.5,color:C.muted,maxWidth:540,margin:"0 auto",lineHeight:1.75}}>{text}</p></div>;
-  const renderSection=()=>{
-    switch(section){
-      case 0: return genDiv(g[0].icon,null,g[0].text);
-      case 1: return <SecGD lang={lang} C={C}/>;
-      case 2: return <SecPreeclampsia lang={lang} C={C}/>;
-      case 3: return <p>{g[3].parts.join(" ")}</p>;
-      case 4: return <SecBedrest lang={lang} C={C}/>;
-      case 5: return <SecLoss lang={lang} C={C}/>;
-      case 6: return genDiv(g[6].icon,g[6].title,g[6].text);
-      case 7: return genDiv(g[7].icon,g[7].title,g[7].text);
-      default: return null;
-    }
-  };
-  return (
-    <div style={{minHeight:embedded?"auto":"100vh",background:embedded?"transparent":C.bg,color:C.text,fontFamily:"'DM Sans',sans-serif",transition:"background 0.3s,color 0.3s"}}>
-      <style>{`*{box-sizing:border-box;}button{outline:none;font-family:inherit;}::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:${C.accent}40;border-radius:2px;}`}</style>
-      <div style={{display:embedded?"none":"block",background:C.navBg,backdropFilter:"blur(20px)",borderBottom:"1px solid "+C.border,padding:"20px 24px 0",position:"sticky",top:0,zIndex:50,boxShadow:C.shadow}}>
-        <div style={{maxWidth:1080,margin:"0 auto"}}>
-          <div style={{opacity:ready?1:0,transform:ready?"none":"translateY(-10px)",transition:"all 0.5s"}}>
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:12,marginBottom:14}}>
-              <div style={{flex:1,minWidth:260}}>
-                <div style={{fontSize:9.5,letterSpacing:"0.28em",fontFamily:"'DM Mono',monospace",textTransform:"uppercase",marginBottom:5,color:C.faint}}>Dieudonne Partner Hub · Partner Education Series</div>
-                <h1 style={{fontFamily:"'Outfit',sans-serif",fontSize:"clamp(20px,3vw,30px)",margin:0,lineHeight:1.05,fontWeight:900}}>
-                  <span style={{background:"linear-gradient(135deg,"+C.accent+","+C.gold+")",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>When Pregnancy </span>
-                  <span style={{background:"linear-gradient(135deg,"+C.red+","+C.orange+")",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Gets Hard </span>
-                  <span style={{fontWeight:400,fontSize:"0.6em",WebkitTextFillColor:C.faint}}>Supporting Through Complications</span>
-                </h1>
-              </div>
-              <div style={{display:"flex",flexDirection:"column",gap:10}}>
-                <div style={{display:"flex",gap:8,alignItems:"center"}}>
-                  <div style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"6px 12px",fontSize:9.5,color:C.faint,fontFamily:"'DM Mono',monospace"}}>FOCUS   8 Sections · Complications Support</div>
-                  <button onClick={()=>setDark(d=>!d)} style={{background:C.toggleBg,border:"1px solid "+C.border,borderRadius:20,padding:"5px 14px",cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"'DM Mono',monospace",fontSize:11.5,color:C.muted}}>
-                    <span>{dark?"☀️":"🌙"}</span><span>{dark?"Light":"Dark"}</span>
-                  </button>
-                </div>
-                <div style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"9px 12px"}}>
-                  <div style={{fontSize:9,color:C.faint,fontFamily:"'DM Mono',monospace",marginBottom:7,letterSpacing:"0.15em"}}>SELECT LANGUAGE / CHWAZI LANG</div>
-                  <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{LANGS.map(l=><LangBtn key={l.code} {...l} active={lang===l.code} C={C} onClick={changeLanguage}/>)}</div>
-                </div>
-              </div>
-            </div>
-            <div style={{paddingBottom:14}}>
-              <div style={{position:"relative"}}>
-                <select value={section} onChange={e=>setSection(Number(e.target.value))} style={{width:"100%",appearance:"none",WebkitAppearance:"none",background:C.inputBg,border:"1px solid "+C.accent+"50",borderRadius:10,padding:"9px 40px 9px 14px",color:C.accent,fontSize:12,fontFamily:"'DM Mono',monospace",cursor:"pointer",outline:"none",boxShadow:"0 0 0 1px "+C.accent+"20"}}>
-                  {navLabels.map((label,i)=><option key={i} value={i} style={{background:dark?"#0f1628":"#fff",color:dark?C.text:"#0f1628"}}>{ICONS[i]}  {label}  ({i+1}/{navLabels.length})</option>)}
-                </select>
-                <div style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",pointerEvents:"none",color:C.accent,fontSize:10,fontFamily:"'DM Mono',monospace"}}>▼</div>
-              </div>
-            </div>
-          </div>
+    const d = ({1: COMPLICATIONS.gd, 2: COMPLICATIONS.preeclampsia, 4: BEDREST, 5: COMPLICATIONS.loss})[section]?.[lang];
+    return <article lang={lang} data-complication-section={section} className={surface}>
+      <h3 className="max-w-prose text-2xl font-bold leading-tight">{d?.title || navLabels[section]}</h3>
+      {g[section] && <Reading text={g[section].text} section={section} lang={lang}/>}
+      {section===1 && <>
+        <p className="max-w-prose">{d.what}</p>
+        <Block icon={ClipboardList} title={ui[0]}><Points items={d.her_experience}/></Block>
+        <Block icon={HeartHandshake} title={ui[1]}><dl className="max-w-prose space-y-4">{d.your_role.map(item=><div key={item.action}><dt className="font-bold">{item.action}</dt><dd>{item.detail}</dd></div>)}</dl></Block>
+        <Block icon={BookOpen} title={ui[2]}><p className="max-w-prose">{d.after}</p></Block>
+        <Reflection ui={ui} text={d.discussion}/>
+      </>}
+      {section===2 && <>
+        <p className="max-w-prose">{d.what}</p>
+        <Block warning icon={ShieldAlert} title={ui[4]}><Points items={d.warning_signs}/><p className="max-w-prose font-bold">{d.critical}</p></Block>
+        <Block icon={HeartHandshake} title={ui[1]}><Points items={d.your_role}/></Block>
+        <Reflection ui={ui} text={d.discussion}/>
+      </>}
+      {section===4 && <>
+        <p className="max-w-prose">{d.intro}</p>
+        <Block icon={House} title={ui[5]}><Points items={d.practical}/></Block>
+        <Block icon={Users} title={ui[6]}><Points items={d.emotional}/></Block>
+        <Reflection ui={ui} text={d.discussion}/>
+      </>}
+      {section===5 && <Loss ui={ui} d={d}/>}
+      <details key={section} className="border-t border-slate-200 dark:border-slate-700"><summary className="min-h-12 scroll-mb-64 cursor-pointer py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">{ui[11]}</summary>
+        <dl className="space-y-1 pb-2">{kpis.map(k=><div key={k.label} className="flex flex-wrap items-baseline gap-2"><dt className="text-sm">{k.label}</dt><dd className="font-semibold">{k.value}</dd></div>)}</dl>
+      </details>
+    </article>;
+  }
+  if (embedded) return <div data-no-translate="true">{renderChapter()}</div>;
+  const ThemeIcon = dark ? Sun : Moon;
+  return <div lang={lang} data-no-translate="true" data-theme={dark?"dark":"light"} className="min-h-screen bg-slate-50 p-4 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="mx-auto max-w-4xl space-y-4">
+      <header className="space-y-3"><p>Dieudonne Partner Hub</p><h1 className="text-3xl font-bold">{ui[16]}</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className={control+" "+quiet} onClick={()=>setDark(!dark)}><ThemeIcon aria-hidden="true" className="mr-2 inline h-4 w-4"/>{dark?ui[14]:ui[15]}</button>
+          <select aria-label={ui[12]} className={control+" "+quiet} value={lang} onChange={changeLanguage}>{LANGS.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select>
+          <select aria-label={ui[13]} className={control+" "+quiet+" max-w-full"} value={section} onChange={e=>setSection(Number(e.target.value))}>{navLabels.map((label,i)=><option key={label} value={i}>{i+1}/8 · {label}</option>)}</select>
         </div>
-      </div>
-      <div style={{maxWidth:embedded?"none":1080,margin:"0 auto",padding:embedded?0:"26px 20px 80px"}}>
-        <div style={{opacity:ready?1:0,transform:ready?"none":"translateY(14px)",transition:"all 0.5s ease 0.08s"}}>
-          <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:22}}>
-            {kpis.map((k,i)=><div key={i} style={{background:C.card,border:"1px solid "+C.border,borderRadius:14,padding:"14px 18px",flex:"1 1 160px"}}>
-              <div style={{fontSize:18,marginBottom:5}}>{k.icon}</div>
-              <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:"clamp(18px,3vw,26px)",color:k.color,lineHeight:1}}>{k.value}</div>
-              <div style={{fontSize:10,color:C.faint,fontFamily:"'DM Mono',monospace",marginTop:5,lineHeight:1.4}}>{k.label}</div>
-            </div>)}
-          </div>
-          <div style={{marginBottom:20}}>
-            <h2 style={{fontFamily:"'Outfit',sans-serif",fontSize:"clamp(20px,2.8vw,26px)",margin:"0 0 4px",fontWeight:800}}>{ICONS[section]} {navLabels[section]}</h2>
-            <div style={{display:"flex",gap:8,alignItems:"center",marginTop:8}}>
-              <div style={{height:2,flex:1,background:"linear-gradient(90deg,"+C.accent+"70,transparent)",borderRadius:1}}/>
-              <span style={{fontSize:10,color:C.faint,fontFamily:"'DM Mono',monospace"}}>{section+1} / {navLabels.length}</span>
-            </div>
-          </div>
-          <div style={{background:dark?C.accent+"03":C.card,border:"1px solid "+C.border,borderRadius:22,padding:"24px 22px",boxShadow:dark?"none":C.shadow}}>
-            {renderSection()}
-          </div>
-          <div style={{display:embedded?"none":"flex",justifyContent:"space-between",marginTop:22,paddingTop:18,borderTop:"1px solid "+C.border}}>
-            {section>0?<button onClick={()=>setSection(s=>s-1)} style={{background:C.inputBg,border:"1px solid "+C.border,borderRadius:10,padding:"8px 18px",color:C.muted,fontSize:11.5,fontFamily:"'DM Mono',monospace",cursor:"pointer"}}>{ICONS[section-1]} {navLabels[section-1]}</button>:<div/>}
-            {section<navLabels.length-1?<button onClick={()=>setSection(s=>s+1)} style={{background:C.accent+"18",border:"1px solid "+C.accent+"45",borderRadius:10,padding:"8px 18px",color:C.accent,fontSize:11.5,fontFamily:"'DM Mono',monospace",cursor:"pointer"}}>{navLabels[section+1]} {ICONS[section+1]} &rarr;</button>:<div/>}
-          </div>
-          <div style={{display:embedded?"none":"block",textAlign:"center",fontSize:10.5,marginTop:24,lineHeight:1.7,color:dark?"rgba(148,163,184,0.22)":"rgba(30,41,59,0.35)",fontFamily:"'DM Mono',monospace"}}>Dieudonne Partner Hub · Created by and Researched by Chery Talent Management Agency</div>
-        </div>
-      </div>
+      </header>
+      {renderChapter()}
+      <nav aria-label={ui[13]} className="flex flex-wrap justify-between gap-2">
+        {section>0 && <button className={control+" "+quiet} type="button" onClick={()=>setSection(section-1)}><ArrowLeft aria-hidden="true" className="mr-1 inline h-4 w-4"/>{navLabels[section-1]}</button>}
+        {section<7 && <button className={control+" "+quiet+" ml-auto"} type="button" onClick={()=>setSection(section+1)}>{navLabels[section+1]}<ArrowRight aria-hidden="true" className="ml-1 inline h-4 w-4"/></button>}
+      </nav>
+      <footer className="text-sm">Dieudonne Partner Hub · Created by and Researched by Chery Talent Management Agency</footer>
     </div>
-  );
+  </div>;
 }
