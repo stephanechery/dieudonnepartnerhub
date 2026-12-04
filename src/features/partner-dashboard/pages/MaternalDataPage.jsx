@@ -7,6 +7,8 @@ import {
   ChevronDown,
   ExternalLink,
   HeartHandshake,
+  Info,
+  Footprints,
   MapPinned,
 } from "lucide-react";
 import {
@@ -121,7 +123,7 @@ function MaternalDataMap({ activeGroup, onSelectGroup, translateText }) {
   );
 }
 
-function DataHighlight({ highlight, expanded, onToggle, translateText }) {
+function DataHighlight({ geographic, highlight, expanded, onToggle, translateText }) {
   const tx = (value) => translateText(value);
   const tone = toneClasses[highlight.tone] || toneClasses.cyan;
   const panelId = `maternal-data-panel-${highlight.id}`;
@@ -130,17 +132,25 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
   const pathway = pathwayForEvidence(highlight.id);
   const comparison = highlight.id === "indiana-racial-disparity" ? ["13%", "21%"] : highlight.id === "indiana-medicaid-disparity" ? ["40%", "65%"] : null;
 
+  const helpLink = (<a href={`/partner-dashboard/resources/${resourceSection.id}?resource=${resource.id}`} onClick={() => {
+              const returnUrl = new URL(window.location.href);
+              returnUrl.searchParams.set("highlight", highlight.id);
+              window.history.replaceState(window.history.state, "", returnUrl);
+            }} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-cyan-800 underline underline-offset-4 dark:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              {tx("Find help")}: {tx(resource.title)} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>);
   return (
     <article
       id={`maternal-highlight-${highlight.id}`}
-      className={`scroll-mt-28 self-start border-b last:border-b-0 ${tone.border}`}
+      data-evidence-card={geographic ? "" : undefined}
+      className={geographic ? "scroll-mt-28 min-w-0 rounded-2xl border border-slate-300 bg-white dark:border-slate-500 dark:bg-slate-900" : `scroll-mt-28 self-start border-b last:border-b-0 ${tone.border}`}
     >
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
         aria-controls={panelId}
-        className="grid min-h-24 w-full gap-3 rounded-xl px-4 py-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.7fr)_auto] sm:items-center sm:gap-5 sm:px-5 dark:hover:bg-white/[0.03]"
+        className={`${geographic ? "rounded-t-2xl border-b border-slate-200 bg-slate-50 dark:border-slate-600 dark:bg-slate-800" : "rounded-xl"} grid min-h-24 w-full gap-3 px-4 py-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700 dark:focus-visible:outline-cyan-300 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.7fr)_auto] sm:items-center sm:gap-5 sm:px-5 dark:hover:bg-slate-700` }
       >
         <span className="min-w-0">
           <span className={`block text-xs font-medium leading-relaxed ${tone.accent}`}>
@@ -167,27 +177,22 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
         </span>
         <span className="evidence-disclosure flex items-center gap-2 text-xs font-semibold text-cyan-800 dark:text-cyan-200">{tx(expanded ? "Hide details" : "View details")}<ChevronDown className={`h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} aria-hidden="true" /></span>
       </button>
-      <div className="px-4 pb-3 sm:px-5">
+      <div className="px-4 pb-3 pt-2 sm:px-5">
         <p className="max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-200">{tx(highlight.detail)}</p>
-        {(comparison || highlight.id === "indiana-overview" || highlight.id === "national-overview" || highlight.limitation) && <p className="mt-1 max-w-prose text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tx(comparison ? "These shares describe different populations, not individual risk." : highlight.limitation || "National and Indiana death counts use different definitions and time windows.")}</p>}
-            <a href={`/partner-dashboard/resources/${resourceSection.id}?resource=${resource.id}`} onClick={() => {
-              const returnUrl = new URL(window.location.href);
-              returnUrl.searchParams.set("highlight", highlight.id);
-              window.history.replaceState(window.history.state, "", returnUrl);
-            }} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-cyan-800 underline underline-offset-4 dark:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-              {tx("Find help")}: {tx(resource.title)} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </a>
+        {(comparison || highlight.id === "indiana-overview" || highlight.id === "national-overview" || (highlight.limitation && !(geographic && expanded))) && <p className="mt-1 max-w-prose text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tx(comparison ? "These shares describe different populations, not individual risk." : highlight.limitation || "National and Indiana death counts use different definitions and time windows.")}</p>}
+            {(!geographic || !expanded) && helpLink}
       </div>
       {expanded && (
-        <div id={panelId} className="grid gap-5 px-4 pb-5 sm:px-5 lg:grid-cols-2 lg:gap-8">
-          {!highlight.limitation && <div>
-          <h4 className="text-sm font-black text-slate-900 dark:text-white">{tx("What this does not prove")}</h4>
-          <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">{tx(evidenceLimit(highlight))}</p>
+        <div id={panelId} className="grid gap-5 px-4 pb-5 sm:px-5 lg:grid-cols-2 lg:gap-4">
+          {(!highlight.limitation || geographic) && <div className={geographic ? "rounded-xl border border-slate-300 bg-slate-100 p-4 dark:border-slate-600 dark:bg-slate-800" : ""}>
+          <h4 className="text-sm font-black flex items-center gap-2 text-slate-900 dark:text-white">{geographic && <Info aria-hidden="true" className="h-4 w-4 shrink-0"/>}{tx("What this does not prove")}</h4>
+          <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">{highlight.limitation ? tx(highlight.limitation) : tx(evidenceLimit(highlight))}</p>
           </div>}
-          <div className="border-l-2 border-cyan-300 pl-4 dark:border-cyan-700">
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white">{tx("One next step")}</h4>
+          <div className={geographic ? "rounded-xl border border-l-4 border-teal-200 border-l-teal-600 bg-teal-50 p-4 dark:border-teal-800 dark:border-l-teal-400 dark:bg-teal-950" : "border-l-2 border-cyan-300 pl-4 dark:border-cyan-700"}>
+            <h4 className="text-sm font-bold flex items-center gap-2 text-slate-900 dark:text-white">{geographic && <Footprints aria-hidden="true" className="h-4 w-4 shrink-0"/>}{tx("One next step")}</h4>
             <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-200">{tx(highlight.supportAction)}</p>
 
+            {geographic && helpLink}
             {pathway && <a href={`/partner-dashboard/resources/path-${pathway.id}`} onClick={() => {
               const returnUrl = new URL(window.location.href);
               returnUrl.searchParams.set("highlight", highlight.id);
@@ -328,10 +333,11 @@ export default function MaternalDataPage({
 
       <section aria-labelledby="maternal-data-group-heading">
         {!showMore && topic === "All topics" && <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{tx("Start with three findings. Open one for context and a practical next step.")}</p>}
-        <div className="maternal-evidence-list overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+        <div className={activeGroup === "partner" ? "maternal-evidence-list overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800" : "maternal-evidence-list grid gap-5"}>
           {!visibleHighlights.length && <p role="status" className="p-4 text-sm">{tx("No findings for this topic in this view.")} <button type="button" onClick={() => setTopic("All topics")} className="min-h-11 px-2 font-bold underline">{tx("All topics")}</button></p>}
           {visibleHighlights.map((highlight) => (
             <DataHighlight
+              geographic={activeGroup !== "partner"}
               key={highlight.id}
               highlight={highlight}
               expanded={expandedIds.includes(highlight.id)}
