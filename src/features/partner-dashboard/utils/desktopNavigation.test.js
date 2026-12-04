@@ -70,7 +70,7 @@ test("desktop shell has accessible show and hide controls without moving the own
   assert.match(shell, /aria-controls="partner-platform-sidebar"/);
   assert.match(shell, /tx\("Show menu"\)/);
   assert.match(nav, /tx\("Hide menu"\)/);
-  assert.match(shell, /showAdminDashboard\s*&&/);
-  assert.equal((shell.match(/href="\/owner-admin"/g) || []).length, 1);
+  assert.doesNotMatch(shell, /showAdminDashboard\s*&&/);
+  assert.equal((shell.match(/href="\/owner-admin"/g) || []).length, 0);
   assert.match(mobile, /md:hidden/);
 });

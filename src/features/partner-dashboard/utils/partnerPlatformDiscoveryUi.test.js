@@ -86,7 +86,7 @@ test("maternal data page uses accessible disclosure and compact responsive contr
   const page = read("../pages/MaternalDataPage.jsx");
   assert.match(page, /aria-expanded=\{expanded\}/);
   assert.match(page, /aria-controls=\{panelId\}/);
-  assert.match(page, /aria-current=\{active \? "step" : undefined\}/);
+  assert.match(page, /aria-current=\{active \? "page" : undefined\}/);
   assert.match(page, /<details className="group rounded-2xl[\s\S]*?lg:hidden/);
   assert.match(page, /className="hidden grid-cols-3[\s\S]*?lg:grid/);
   assert.match(page, /sm:grid-cols-\[minmax\(0,1fr\)_minmax\(10rem,0.7fr\)_auto\]/);

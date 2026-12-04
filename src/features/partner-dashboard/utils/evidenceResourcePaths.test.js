@@ -18,10 +18,10 @@ test("help destinations vary with the need instead of defaulting to warning sign
   assert.equal(evidenceResourcePaths["national-racial-disparity"], "practical-support");
   assert.equal(evidenceResourcePaths["national-preventability"], "warning-signs");
   const page = fs.readFileSync(new URL("../pages/MaternalDataPage.jsx", import.meta.url), "utf8");
-  assert.ok(page.indexOf('tx("Find help")') > page.indexOf("{expanded &&"));
+  assert.ok(page.includes('tx("Find help")') && page.indexOf('tx("Find help")') < page.indexOf("{expanded &&"));
   assert.ok(page.includes("tx(resource.title)"));
   assert.ok(page.includes("pathway && <a"));
-  assert.match(page, /showMore \? filterEvidence\(highlights, topic\) : highlights.slice\(0, 3\)/);
+  assert.match(page, /matchingFindings\(highlights, topic\)/);
 });
 
 test("new evidence and contacts have complete translations and explicit reporting years", () => {

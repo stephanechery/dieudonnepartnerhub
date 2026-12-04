@@ -10,13 +10,13 @@ import {
   MapPinned,
 } from "lucide-react";
 import {
-  maternalHealthGroups,
   maternalHealthSources,
 } from "../data/maternalHealthData";
 import { evidenceResourcePaths, evidenceResourceTargets } from "../data/evidenceResourcePaths";
 import { getResourceSection, findResourceTarget } from "../data/resourcesDashboard";
 import FacilitatorPacks from "../components/FacilitatorPacks";
-import { evidenceTopics, filterEvidence } from "../data/evidenceTopics";
+import { evidenceTopics } from "../data/evidenceTopics";
+import { viewGroups, matchingFindings } from "../data/maternalViewFindings";
 import { evidenceLimit, pathwayForEvidence } from "../data/supportPathways";
 
 const groupOptions = [
@@ -55,7 +55,7 @@ const toneClasses = { cyan: {
 } };
 
 const groupForHighlight = (highlightId) =>
-  Object.entries(maternalHealthGroups).find(([, highlights]) =>
+  Object.entries(viewGroups).find(([, highlights]) =>
     highlights.some((highlight) => highlight.id === highlightId)
   )?.[0] || "national";
 
@@ -74,7 +74,7 @@ function MaternalDataMap({ activeGroup, onSelectGroup, translateText }) {
         key={id}
         type="button"
         onClick={() => onSelectGroup(id)}
-        aria-current={active ? "step" : undefined}
+        aria-current={active ? "page" : undefined}
         className={`flex min-h-12 min-w-0 items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${
           active
             ? "border-cyan-300 bg-cyan-50 text-cyan-950 ring-1 ring-cyan-200 dark:border-cyan-400/60 dark:bg-cyan-400/10 dark:text-cyan-100 dark:ring-cyan-400/20"
@@ -106,13 +106,13 @@ function MaternalDataMap({ activeGroup, onSelectGroup, translateText }) {
           </span>
           <ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
         </summary>
-        <nav aria-label={tx("Guide Map")} className="space-y-2 border-t border-slate-200 p-3 dark:border-slate-700">
+        <nav aria-label={tx("Choose a data view")} className="space-y-2 border-t border-slate-200 p-3 dark:border-slate-700">
           {mapButtons}
         </nav>
       </details>
 
       <nav
-        aria-label={tx("Guide Map")}
+        aria-label={tx("Choose a data view")}
         className="hidden grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-2 lg:grid dark:border-slate-700 dark:bg-slate-800"
       >
         {mapButtons}
@@ -125,8 +125,8 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
   const tx = (value) => translateText(value);
   const tone = toneClasses[highlight.tone] || toneClasses.cyan;
   const panelId = `maternal-data-panel-${highlight.id}`;
-  const resourceSection = getResourceSection(evidenceResourcePaths[highlight.id]);
-  const resource = findResourceTarget(resourceSection.id, evidenceResourceTargets[highlight.id]);
+  const resourceSection = getResourceSection(highlight.target ? "practical-support" : evidenceResourcePaths[highlight.id]);
+  const resource = findResourceTarget(resourceSection.id, highlight.target || evidenceResourceTargets[highlight.id]);
   const pathway = pathwayForEvidence(highlight.id);
   const comparison = highlight.id === "indiana-racial-disparity" ? ["13%", "21%"] : highlight.id === "indiana-medicaid-disparity" ? ["40%", "65%"] : null;
 
@@ -152,7 +152,7 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
           <span className="min-w-0">
             {comparison ? <span className="grid grid-cols-2 gap-5">
               <span><span className="block text-3xl font-bold tabular-nums tracking-tight text-slate-950 dark:text-white">{comparison[0]}</span><span className="mt-1 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tx("Share of live births")}</span></span>
-              <span><span className="block text-3xl font-bold tabular-nums tracking-tight text-slate-950 dark:text-white">{comparison[1]}</span><span className="mt-1 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tx("Share of pregnancy-associated deaths")}</span></span>
+              <span><span className="block text-3xl font-bold tabular-nums tracking-tight text-slate-950 dark:text-white">{comparison[1]}</span><span className="mt-1 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">{highlight.id === "indiana-medicaid-disparity" ? tx("Share of reviewed deaths with a recorded delivery") : tx("Share of pregnancy-associated deaths")}</span></span>
             </span> : <>
             <span className="block text-xl font-bold tabular-nums tracking-tight text-slate-950 sm:text-2xl dark:text-white">
               {tx(highlight.value)}
@@ -167,19 +167,9 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
         </span>
         <span className="evidence-disclosure flex items-center gap-2 text-xs font-semibold text-cyan-800 dark:text-cyan-200">{tx(expanded ? "Hide details" : "View details")}<ChevronDown className={`h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} aria-hidden="true" /></span>
       </button>
-      {expanded && (
-        <div id={panelId} className="grid gap-5 px-4 pb-5 sm:px-5 lg:grid-cols-2 lg:gap-8">
-          <div>
-          <h4 className="text-sm font-black text-slate-900 dark:text-white">{tx("What it means")}</h4>
-          <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            {tx(highlight.detail)}
-          </p>
-          <h4 className="mt-4 text-sm font-black text-slate-900 dark:text-white">{tx("What this does not prove")}</h4>
-          <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">{tx(evidenceLimit(highlight))}</p>
-          </div>
-          <div className="border-l-2 border-cyan-300 pl-4 dark:border-cyan-700">
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white">{tx("One next step")}</h4>
-            <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-200">{tx(highlight.supportAction)}</p>
+      <div className="px-4 pb-3 sm:px-5">
+        <p className="max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-200">{tx(highlight.detail)}</p>
+        {(comparison || highlight.id === "indiana-overview" || highlight.id === "national-overview" || highlight.limitation) && <p className="mt-1 max-w-prose text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tx(comparison ? "These shares describe different populations, not individual risk." : highlight.limitation || "National and Indiana death counts use different definitions and time windows.")}</p>}
             <a href={`/partner-dashboard/resources/${resourceSection.id}?resource=${resource.id}`} onClick={() => {
               const returnUrl = new URL(window.location.href);
               returnUrl.searchParams.set("highlight", highlight.id);
@@ -187,14 +177,25 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
             }} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-cyan-800 underline underline-offset-4 dark:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
               {tx("Find help")}: {tx(resource.title)} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </a>
+      </div>
+      {expanded && (
+        <div id={panelId} className="grid gap-5 px-4 pb-5 sm:px-5 lg:grid-cols-2 lg:gap-8">
+          {!highlight.limitation && <div>
+          <h4 className="text-sm font-black text-slate-900 dark:text-white">{tx("What this does not prove")}</h4>
+          <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">{tx(evidenceLimit(highlight))}</p>
+          </div>}
+          <div className="border-l-2 border-cyan-300 pl-4 dark:border-cyan-700">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">{tx("One next step")}</h4>
+            <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-200">{tx(highlight.supportAction)}</p>
+
             {pathway && <a href={`/partner-dashboard/resources/path-${pathway.id}`} onClick={() => {
               const returnUrl = new URL(window.location.href);
               returnUrl.searchParams.set("highlight", highlight.id);
               window.history.replaceState(window.history.state, "", returnUrl);
             }} className="block min-h-11 rounded-lg py-3 text-sm text-slate-600 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500 dark:text-slate-300">{tx("Make a support plan")}: {tx(pathway.title)}</a>}
           </div>
-          <details className="border-t border-slate-200 lg:col-span-2 dark:border-slate-600">
-            <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500 dark:text-slate-200">{tx("Source details")}</summary>
+          <div className="border-t border-slate-200 lg:col-span-2 dark:border-slate-600">
+            <h4 className="pt-3 text-sm font-bold">{tx("Source details")}</h4>
           <a
             href={highlight.source.href}
             target="_blank"
@@ -205,7 +206,7 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
           <p className="pb-3 text-xs text-slate-500 dark:text-slate-400">{tx("Source link checked")}: <time dateTime={highlight.source.checkedOn}>{highlight.source.checkedOn}</time></p>
-          </details>
+          </div>
         </div>
       )}
     </article>
@@ -233,11 +234,12 @@ export default function MaternalDataPage({
       ? ["national-overview", "national-racial-disparity", "national-postpartum-depression"]
       : activeGroup === "indiana"
         ? ["indiana-overview", "indiana-racial-disparity", "indiana-prenatal-care"] : ["partner-listening", "partner-breastfeeding", "partner-labor-support"];
-    const all = maternalHealthGroups[activeGroup] || [];
+    const all = viewGroups[activeGroup] || [];
     return [...first.map(id => all.find(item => item.id === id)).filter(Boolean), ...all.filter(item => !first.includes(item.id))];
   }, [activeGroup]);
-  const allExpanded = highlights.length > 0 && highlights.every((highlight) => expandedIds.includes(highlight.id));
-  const visibleHighlights = showMore ? filterEvidence(highlights, topic) : highlights.slice(0, 3);
+  const filtered = matchingFindings(highlights, topic);
+  const visibleHighlights = showMore || topic !== "All topics" ? filtered : filtered.slice(0, 3);
+  const allExpanded = visibleHighlights.length > 0 && visibleHighlights.every(item => expandedIds.includes(item.id));
 
   useEffect(() => {
     const routedGroup = groupForRoute(routeSectionId);
@@ -292,6 +294,7 @@ export default function MaternalDataPage({
         </div>
 
         <div>
+          <p className="mb-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">{tx("Choose a data view")}</p>
           <MaternalDataMap
             activeGroup={activeGroup}
             onSelectGroup={selectGroup}
@@ -306,15 +309,15 @@ export default function MaternalDataPage({
                 </h3>
               </div>
             </div>
-            {showMore && <label className="flex min-w-0 flex-wrap items-center gap-2 text-xs font-semibold text-slate-600 sm:ml-auto dark:text-slate-300">{tx("Evidence topic")}
+            <label className="flex min-w-0 flex-wrap items-center gap-2 text-xs font-semibold text-slate-600 sm:ml-auto dark:text-slate-300">{tx("Evidence topic")}
               <select aria-label={tx("Evidence topic")} value={topic} onChange={event => setTopic(event.target.value)} className="min-h-11 min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500">
                 <option value="All topics">{tx("All topics")}</option>
-                {Object.keys(evidenceTopics).filter(key => filterEvidence(highlights, key).length).map(key => <option key={key} value={key}>{tx(key)}</option>)}
+                {Object.keys(evidenceTopics).map(key => <option key={key} value={key}>{tx(key)}</option>)}
               </select>
-            </label>}
-            {showMore && <button
+            </label>
+            {showMore && visibleHighlights.length > 0 && <button
               type="button"
-              onClick={() => { setShowMore(true); setTopic("All topics"); setExpandedIds(allExpanded ? [] : highlights.map((highlight) => highlight.id)); }}
+              onClick={() => { setExpandedIds(allExpanded ? [] : visibleHighlights.map((highlight) => highlight.id)); }}
               className="min-h-11 shrink-0 rounded-lg px-2 text-xs font-bold text-cyan-800 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:text-cyan-200"
             >
               {tx(allExpanded ? "Collapse all" : "Expand all")}
@@ -324,8 +327,9 @@ export default function MaternalDataPage({
       </section>
 
       <section aria-labelledby="maternal-data-group-heading">
-        {!showMore && <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{tx("Start with three findings. Open one for context and a practical next step.")}</p>}
+        {!showMore && topic === "All topics" && <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{tx("Start with three findings. Open one for context and a practical next step.")}</p>}
         <div className="maternal-evidence-list overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+          {!visibleHighlights.length && <p role="status" className="p-4 text-sm">{tx("No findings for this topic in this view.")} <button type="button" onClick={() => setTopic("All topics")} className="min-h-11 px-2 font-bold underline">{tx("All topics")}</button></p>}
           {visibleHighlights.map((highlight) => (
             <DataHighlight
               key={highlight.id}
@@ -340,7 +344,7 @@ export default function MaternalDataPage({
             />
           ))}
         </div>
-        {highlights.length > 3 && <button type="button" aria-expanded={showMore} onClick={() => {setShowMore(!showMore); if(showMore) setExpandedIds([]);}} className="mt-3 min-h-11 rounded-lg px-3 text-sm font-bold text-cyan-800 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500 dark:text-cyan-200">{tx(showMore ? "Show less" : "More evidence")} ({highlights.length - 3})</button>}
+        {topic === "All topics" && highlights.length > 3 && <button type="button" aria-expanded={showMore} onClick={() => {setShowMore(!showMore); if(showMore) setExpandedIds([]);}} className="mt-3 min-h-11 rounded-lg px-3 text-sm font-bold text-cyan-800 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500 dark:text-cyan-200">{tx(showMore ? "Show less" : "More evidence")} ({highlights.length - 3})</button>}
       </section>
 
       <FacilitatorPacks translateText={translateText} />

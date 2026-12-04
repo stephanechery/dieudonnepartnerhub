@@ -229,7 +229,6 @@ const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMod
       <VideoHubPage
         darkMode={darkMode}
         onToggleTheme={onToggleTheme}
-        showAdminDashboard={showAdminDashboard}
         translateText={translateText}
       />
     );
@@ -451,7 +450,6 @@ const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMod
       homeLabel={embedded ? "Back to Main Guide" : "Site Home"}
       darkMode={darkMode}
       onToggleTheme={onToggleTheme}
-      showAdminDashboard={showAdminDashboard}
       translateText={translateText}
     >
       <div className="pb-28 md:pb-0">{page}</div>

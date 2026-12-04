@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   ArrowLeft,
-  LayoutDashboard,
   LogOut,
   PanelLeftOpen,
   ShieldCheck,
@@ -37,7 +36,6 @@ export default function DashboardShell({
   homeLabel = "Site Home",
   darkMode = false,
   onToggleTheme,
-  showAdminDashboard = false,
   translateText = (value) => value,
 }) {
   const tx = (value) => translateText(value);
@@ -59,14 +57,14 @@ export default function DashboardShell({
       <img
         src={dieudonneDarkLogo}
         alt="Dieudonne logo"
-        className={`h-9 w-auto rounded-lg border p-1 sm:h-12 md:hidden ${darkMode ? "border-slate-600 bg-slate-800" : "border-slate-200 bg-slate-50"}`}
+        className={`h-9 w-auto max-w-[28%] shrink-0 rounded-lg border object-contain p-1 sm:h-12 md:hidden ${darkMode ? "border-slate-600 bg-slate-800" : "border-slate-200 bg-slate-50"}`}
       />
       <div className="min-w-0">
         <p className={`hidden text-[10px] font-black uppercase tracking-[0.18em] md:block ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
           {useMaternalDataHeaderTreatment ? tx("Partner Platform") : currentPageLabel}
         </p>
         <h1 className={`text-lg font-black leading-tight tracking-tight sm:text-2xl md:text-2xl xl:text-[1.75rem] ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
-          <span className="md:hidden">{evidencePage ? currentPageLabel : tx("Partner Platform")}</span>
+          <span className="break-words [overflow-wrap:anywhere] md:hidden">{evidencePage ? currentPageLabel : tx("Partner Platform")}</span>
           <span className="hidden md:inline">
             {useMaternalDataHeaderTreatment
               ? currentPageLabel
@@ -116,19 +114,6 @@ export default function DashboardShell({
     />
   ) : null;
 
-  const adminControl = showAdminDashboard && (
-    <a
-      href="/owner-admin"
-      aria-label={tx("Open Admin Dashboard")}
-      className={`${useMaternalDataHeaderTreatment ? "hidden min-h-10 items-center justify-center" : "col-span-2 hidden min-h-10 w-full items-center justify-center sm:col-span-1 sm:min-h-0 sm:w-auto sm:justify-start"} gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 md:flex ${
-        darkMode
-          ? "border-cyan-300/25 bg-cyan-300/10 text-cyan-100 hover:bg-cyan-300/15 focus-visible:ring-offset-slate-900"
-          : "border-cyan-200 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 focus-visible:ring-offset-white"
-      }`}
-    >
-      <LayoutDashboard className="h-4 w-4" /> {tx("Admin Dashboard")}
-    </a>
-  );
 
   const homeControl = showHomeButton ? (
     <button
@@ -202,7 +187,7 @@ export default function DashboardShell({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {identityBlock}
                 <div className="flex flex-wrap items-center gap-2">
-                  <nav aria-label={tx("Partner Platform navigation")} className="hidden items-center gap-2 md:flex">{showMenuControl}{homeControl}{adminControl}</nav>
+                  <nav aria-label={tx("Partner Platform navigation")} className="hidden items-center gap-2 md:flex">{showMenuControl}{homeControl}</nav>
                   {themeControl}{logoutControl}
                 </div>
               </div>
@@ -212,7 +197,6 @@ export default function DashboardShell({
                   <nav aria-label={tx("Partner Platform navigation")} className="hidden min-w-0 flex-wrap items-center gap-2 md:flex">
                     {showMenuControl}
                     {homeControl}
-                    {adminControl}
                   </nav>
                   <div className="flex items-center justify-end gap-2 sm:ml-auto">
                     {themeControl}
@@ -231,7 +215,6 @@ export default function DashboardShell({
                   {showMenuControl}
                   {progressStatus}
                   {themeControl}
-                  {adminControl}
                   {homeControl}
                   {logoutControl}
                 </div>

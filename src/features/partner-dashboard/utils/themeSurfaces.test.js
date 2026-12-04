@@ -24,11 +24,11 @@ test("owner admin navigation stays behind the existing admin check", async () =>
     router,
     /showAdminDashboard\s*=\s*isConfiguredOwnerUser\(authUser, profile\)/
   );
-  assert.match(shell, /showAdminDashboard\s*&&/);
-  assert.match(videoHub, /showAdminDashboard\s*&&/);
+  assert.doesNotMatch(shell, /showAdminDashboard\s*&&/);
+  assert.doesNotMatch(videoHub, /showAdminDashboard\s*&&/);
   assert.match(morePage, /showAdminDashboard\s*&&/);
-  assert.equal((shell.match(/href="\/owner-admin"/g) || []).length, 1);
-  assert.equal((videoHub.match(/href="\/owner-admin"/g) || []).length, 1);
+  assert.equal((shell.match(/href="\/owner-admin"/g) || []).length, 0);
+  assert.equal((videoHub.match(/href="\/owner-admin"/g) || []).length, 0);
   assert.equal((morePage.match(/href="\/owner-admin"/g) || []).length, 1);
   assert.doesNotMatch(videoHub, /<Settings\b/);
 });

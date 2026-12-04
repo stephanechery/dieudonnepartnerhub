@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { BookOpen, MessageCircle, ShieldAlert, HeartHandshake } from "lucide-react";
 import usePartnerGuideTheme from "../hooks/usePartnerGuideTheme";
 const DARK={bg:"#050914",card:"#0f172a",cardAlt:"#111c33",border:"rgba(148,163,184,0.16)",text:"#f8fafc",muted:"#cbd5e1",faint:"rgba(203,213,225,0.62)",accent:"#22d3ee",teal:"#22d3ee",purple:"#d946ef",gold:"#a78bfa",green:"#34d399",red:"#fb7185",orange:"#60a5fa",blue:"#38bdf8",pink:"#f472b6",navBg:"rgba(5,9,20,0.96)",shadow:"0 24px 80px rgba(0,0,0,0.45)",inputBg:"rgba(255,255,255,0.06)",toggleBg:"rgba(255,255,255,0.08)"};
 const LIGHT={bg:"#f8fbff",card:"#ffffff",cardAlt:"#eef6ff",border:"rgba(15,23,42,0.12)",text:"#0f172a",muted:"#334155",faint:"rgba(51,65,85,0.58)",accent:"#0891b2",teal:"#0891b2",purple:"#7c3aed",gold:"#6d5dfc",green:"#059669",red:"#e11d48",orange:"#2563eb",blue:"#0284c7",pink:"#c026d3",navBg:"rgba(248,251,255,0.97)",shadow:"0 20px 55px rgba(15,23,42,0.12)",inputBg:"rgba(15,23,42,0.04)",toggleBg:"rgba(15,23,42,0.06)"};
@@ -392,25 +393,25 @@ function SecBedrest({lang,C}){
 const GENERIC_G8={
   en:{
     0:{icon:"⚡",text:"Most partner education assumes a smooth, uncomplicated pregnancy. But gestational diabetes, preeclampsia, preterm labor, bedrest, and pregnancy loss are far more common than most people know. This guide addresses the complications nobody wants to talk about  -  because knowing how to show up when things go wrong is one of the most important things a partner can do."},
-    3:{icon:"👶",title:"Preterm Labor and NICU Preparation",text:"Preterm birth (before 37 weeks) affects approximately 1 in 10 pregnancies in the United States. A NICU stay is one of the most emotionally intense experiences new parents face. Partners should know the signs of preterm labor  -  regular contractions before 37 weeks, pelvic pressure, low back pain, discharge changes, fluid leaking  -  and take them seriously. If a NICU stay occurs: learn the staff names, ask questions at rounds, advocate for skin-to-skin as early as medically possible, take notes, and do not underestimate how much her mental health needs protecting in this period."},
+    3:{title:"Preterm Labor and NICU Preparation",parts:["Preterm birth (before 37 weeks) affects approximately 1 in 10 pregnancies in the United States. A NICU stay is one of the most emotionally intense experiences new parents face.","Partners should know the signs of preterm labor  -  regular contractions before 37 weeks, pelvic pressure, low back pain, discharge changes, fluid leaking  -  and take them seriously.","If a NICU stay occurs: learn the staff names, ask questions at rounds, advocate for skin-to-skin as early as medically possible, take notes, and do not underestimate how much her mental health needs protecting in this period."]},
     6:{icon:"🧠",title:"High-Risk Mindset",text:"A high-risk pregnancy requires a partner who can stay calm when information is scary, advocate consistently, absorb information on behalf of both of you, and maintain hope without denying the reality. This is one of the most demanding emotional roles in parenthood. Give yourself permission to struggle. Get support for yourself. You cannot be her rock if you are drowning. The goal is not to be fearless. The goal is to be present and functional despite the fear."},
     7:{icon:"🤝",title:"Finding Support",text:"High-risk pregnancy and pregnancy loss both come with inadequate support systems. For complications: ask your provider specifically for a social worker referral, a maternal-fetal medicine specialist if not already involved, and support resources for partners. For pregnancy loss: The National Share Office (nationalshare.org), Still Standing Magazine, and local hospital grief programs serve both parents. You are not expected to navigate this without support. Finding it is not weakness. It is wisdom."},
   },
   es:{
     0:{icon:"⚡",text:"La mayoría de la educación para parejas asume un embarazo sin complicaciones. Pero la diabetes gestacional, la preeclampsia, el parto prematuro, el reposo y la pérdida del embarazo son mucho más comunes de lo que la mayoría de la gente sabe. Esta guía aborda las complicaciones de las que nadie quiere hablar."},
-    3:{icon:"👶",title:"Parto Prematuro y Preparación para la UCIN",text:"El parto prematuro afecta aproximadamente a 1 de cada 10 embarazos. Los signos de trabajo de parto prematuro incluyen contracciones regulares antes de las 37 semanas, presión pélvica, dolor de espalda baja y cambios en las secreciones. Si ocurre una estadía en la UCIN: aprende los nombres del personal, haz preguntas en las rondas, aboga por el método canguro lo antes posible médicamente."},
+    3:{title:"Parto Prematuro y Preparación para la UCIN",parts:["El parto prematuro afecta aproximadamente a 1 de cada 10 embarazos.","Los signos de trabajo de parto prematuro incluyen contracciones regulares antes de las 37 semanas, presión pélvica, dolor de espalda baja y cambios en las secreciones.","Si ocurre una estadía en la UCIN: aprende los nombres del personal, haz preguntas en las rondas, aboga por el método canguro lo antes posible médicamente."]},
     6:{icon:"🧠",title:"Mentalidad de Alto Riesgo",text:"Un embarazo de alto riesgo requiere una pareja que pueda mantenerse tranquila cuando la información es aterradora, abogar consistentemente y mantener la esperanza sin negar la realidad. El objetivo no es ser valiente. El objetivo es estar presente y funcional a pesar del miedo."},
     7:{icon:"🤝",title:"Encontrar Apoyo",text:"El embarazo de alto riesgo y la pérdida del embarazo vienen con sistemas de apoyo inadecuados. Para complicaciones: pide a tu proveedor una derivación a trabajo social. Para la pérdida del embarazo: The National Share Office (nationalshare.org) sirve a ambos padres. Encontrar apoyo no es debilidad. Es sabiduría."},
   },
   ht:{
     0:{icon:"⚡",text:"Pifò edikasyon patnè sipoze yon gwosès san konplikasyon. Men dyabèt gwosès, preyeklampsi, travay prematire, repo, ak pèt gwosès pi kouran pase pifò moun konnen. Gid sa a adrese konplikasyon pèsòn pa vle pale sou yo."},
-    3:{icon:"👶",title:"Travay Prematire ak Preparasyon UCIN",text:"Akouchman prematire afekte anviwon 1 nan 10 gwosès. Siy travay prematire enkli kontraksiyon regilye anvan 37 semèn, presyon pelvik, doulè do ba, ak chanjman secresyon. Si yon séjou UCIN rive: aprann non anplwaye yo, poze kesyon nan wòn, defann metòd kangourou pi bonè posib medikal."},
+    3:{title:"Travay Prematire ak Preparasyon UCIN",parts:["Akouchman prematire afekte anviwon 1 nan 10 gwosès.","Siy travay prematire enkli kontraksiyon regilye anvan 37 semèn, presyon pelvik, doulè do ba, ak chanjman secresyon.","Si yon séjou UCIN rive: aprann non anplwaye yo, poze kesyon nan wòn, defann metòd kangourou pi bonè posib medikal."]},
     6:{icon:"🧠",title:"Mantal Gwo Risk",text:"Yon gwosès gwo risk mande yon patnè ki ka rete trankil lè enfòmasyon pè, defann konsistaman, epi kenbe espwa san nye reyalite. Objektif la pa pou san pè. Objektif la se prezan ak fonksyonèl malgre pè a."},
     7:{icon:"🤝",title:"Jwenn Sipò",text:"Gwosès gwo risk ak pèt gwosès vini ak sistèm sipò ki pa ase. Pou konplikasyon: mande pwofesyonèl ou yon referans travay sosyal. Pou pèt gwosès: The National Share Office (nationalshare.org) sèvi tou de paran. Jwenn sipò pa feblès. Se sajès."},
   },
   fr:{
     0:{icon:"⚡",text:"La plupart de l'éducation des partenaires suppose une grossesse sans complications. Mais le diabète gestationnel, la prééclampsie, le travail prématuré, le repos au lit et la perte de grossesse sont beaucoup plus courants que la plupart des gens ne le savent. Ce guide aborde les complications dont personne ne veut parler."},
-    3:{icon:"👶",title:"Travail Prématuré et Préparation à l'USIN",text:"La naissance prématurée affecte environ 1 grossesse sur 10. Les signes de travail prématuré comprennent des contractions régulières avant 37 semaines, une pression pelvienne, des douleurs lombaires et des changements de pertes. Si un séjour en USIN survient: apprenez les noms du personnel, posez des questions lors des visites, défendez le peau-à-peau dès que médicalement possible."},
+    3:{title:"Travail Prématuré et Préparation à l'USIN",parts:["La naissance prématurée affecte environ 1 grossesse sur 10.","Les signes de travail prématuré comprennent des contractions régulières avant 37 semaines, une pression pelvienne, des douleurs lombaires et des changements de pertes.","Si un séjour en USIN survient: apprenez les noms du personnel, posez des questions lors des visites, défendez le peau-à-peau dès que médicalement possible."]},
     6:{icon:"🧠",title:"État d'Esprit Haut Risque",text:"Une grossesse à haut risque nécessite un partenaire capable de rester calme quand l'information fait peur, de défendre constamment et de maintenir l'espoir sans nier la réalité. L'objectif n'est pas d'être sans peur. L'objectif est d'être présent et fonctionnel malgré la peur."},
     7:{icon:"🤝",title:"Trouver du Soutien",text:"La grossesse à haut risque et la perte de grossesse viennent avec des systèmes de soutien inadéquats. Pour les complications: demandez à votre prestataire une référence en travail social. Pour la perte de grossesse: The National Share Office (nationalshare.org) sert les deux parents. Trouver du soutien n'est pas une faiblesse. C'est de la sagesse."},
   },
@@ -438,13 +439,38 @@ export default function PartnerComplicationsGuide({ darkMode, onToggleTheme, lan
     {icon:"💔",value:"1 in 4",label:lang==="en"?"PREGNANCIES END IN LOSS":lang==="es"?"EMBARAZOS TERMINAN EN PÉRDIDA":lang==="ht"?"GWOSÈS FIN NAN PÈT":"GROSSESSES FINISSENT EN PERTE",color:C.red},
     {icon:"🗣️",value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES",color:C.accent},
   ];
+  if (embedded && section === 3) {
+    const labels = {
+      en: ["What to know", "Signs to take seriously", "How you can help", "Ask the care team", "When can we join rounds and ask our questions?", "Background figures", "1 in 4"],
+      es: ["Qué saber", "Señales que hay que tomar en serio", "Cómo puedes ayudar", "Pregunta al equipo de atención", "¿Cuándo podemos participar en las rondas y hacer nuestras preguntas?", "Cifras de contexto", "1 de cada 4"],
+      fr: ["À savoir", "Signes à prendre au sérieux", "Comment aider", "À demander à l’équipe soignante", "Quand pouvons-nous assister à la visite et poser nos questions ?", "Chiffres de contexte", "1 sur 4"],
+      ht: ["Sa pou w konnen", "Siy pou w pran oserye", "Kijan ou ka ede", "Mande ekip swen an", "Kilè nou ka patisipe nan vizit ekip la epi poze kesyon nou yo?", "Chif pou bay kontèks", "1 sou 4"],
+    }[lang];
+    return <article lang={lang} data-nicu-chapter="" className="mb-20 min-w-0 lg:mb-0 space-y-5 rounded-3xl border border-slate-200 bg-white p-4 text-slate-900 sm:p-6 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+      <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(9rem,32%)]">
+        <h3 className="text-2xl font-bold leading-tight">{g[3].title}</h3>
+        <img src="/assets/nicu-care-team.jpg" width="880" height="495" alt="" className="w-full max-w-56 rounded-2xl sm:justify-self-end" />
+      </div>
+      {g[3].parts.map((paragraph,index)=>{
+        const Icon=[BookOpen,ShieldAlert,HeartHandshake][index];
+        return <section key={index} className={index===1?"rounded-xl border-l-4 border-amber-500 bg-amber-50 p-3 dark:bg-amber-950/30":""}>
+          <h4 className="flex items-center gap-2 text-base font-bold"><Icon aria-hidden="true" size={18}/>{labels[index]}</h4>
+          <p className="mt-1 max-w-prose text-base leading-relaxed">{paragraph}</p>
+        </section>;
+      })}
+      <section><h4 className="flex items-center gap-2 font-bold"><MessageCircle aria-hidden="true" size={18}/>{labels[3]}</h4><p className="mt-1 max-w-prose leading-relaxed">{labels[4]}</p></section>
+      <details className="border-t border-slate-300 dark:border-slate-600"><summary className="min-h-12 scroll-mb-64 cursor-pointer py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">{labels[5]}</summary>
+        <dl className="space-y-1 pb-2">{kpis.slice(0,3).map((k,i)=><div key={k.label} className="flex flex-wrap items-baseline gap-2"><dt className="text-sm">{k.label}</dt><dd className="font-semibold">{i===2?labels[6]:k.value}</dd></div>)}</dl>
+      </details>
+    </article>;
+  }
   const genDiv=(icon,title,text)=><div style={{textAlign:"center",padding:"32px 16px"}}><div style={{fontSize:52,marginBottom:16}}>{icon}</div>{title&&<div style={{fontFamily:"'Outfit',sans-serif",fontSize:22,fontWeight:700,color:C.text,marginBottom:16}}>{title}</div>}<p style={{fontSize:13.5,color:C.muted,maxWidth:540,margin:"0 auto",lineHeight:1.75}}>{text}</p></div>;
   const renderSection=()=>{
     switch(section){
       case 0: return genDiv(g[0].icon,null,g[0].text);
       case 1: return <SecGD lang={lang} C={C}/>;
       case 2: return <SecPreeclampsia lang={lang} C={C}/>;
-      case 3: return genDiv(g[3].icon,g[3].title,g[3].text);
+      case 3: return <p>{g[3].parts.join(" ")}</p>;
       case 4: return <SecBedrest lang={lang} C={C}/>;
       case 5: return <SecLoss lang={lang} C={C}/>;
       case 6: return genDiv(g[6].icon,g[6].title,g[6].text);

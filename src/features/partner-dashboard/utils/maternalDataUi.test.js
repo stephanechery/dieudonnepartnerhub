@@ -27,7 +27,7 @@ test("Maternal Data keeps one compact intro and places the guide map before evid
   assert.ok(mapIndex < evidenceIndex);
   assert.equal((page.match(/tx\("Maternal Data"\)/g) || []).length, 0);
   assert.match(page, /aria-label=\{tx\("Guide Map"\)\}/);
-  assert.match(page, /aria-current=\{active \? "step" : undefined\}/);
+  assert.match(page, /aria-current=\{active \? "page" : undefined\}/);
   assert.match(page, /lg:hidden/);
   assert.match(page, /lg:grid/);
 
@@ -35,7 +35,8 @@ test("Maternal Data keeps one compact intro and places the guide map before evid
   const nationalIndex = page.indexOf('id: "national"');
   const indianaIndex = page.indexOf('id: "indiana"');
   assert.ok(partnerIndex < nationalIndex && nationalIndex < indianaIndex);
-  assert.match(page, /showMore \? filterEvidence\(highlights, topic\) : highlights.slice\(0, 3\)/);
+  assert.match(page, /matchingFindings\(highlights, topic\)/);
+  assert.match(page, /filtered\.slice\(0, 3\)/);
 });
 
 test("Maternal Data sections are addressable and retain browser history navigation", async () => {
@@ -87,9 +88,9 @@ test("Partner Platform tabs use the compact utility header and retain the existi
   assert.match(shell, /const useMaternalDataHeaderTreatment = !embedded/);
   assert.match(
     shell,
-    /useMaternalDataHeaderTreatment \? \([\s\S]*?\{showMenuControl\}[\s\S]*?\{homeControl\}[\s\S]*?\{adminControl\}[\s\S]*?\{themeControl\}[\s\S]*?\{logoutControl\}[\s\S]*?\{identityBlock\}[\s\S]*?\{progressStatus\}/
+    /useMaternalDataHeaderTreatment \? \([\s\S]*?\{showMenuControl\}[\s\S]*?\{homeControl\}[\s\S]*?\{themeControl\}[\s\S]*?\{logoutControl\}[\s\S]*?\{identityBlock\}[\s\S]*?\{progressStatus\}/
   );
-  assert.match(shell, /const adminControl = showAdminDashboard &&/);
-  assert.equal((shell.match(/href="\/owner-admin"/g) || []).length, 1);
+  assert.doesNotMatch(shell, /const adminControl = showAdminDashboard &&/);
+  assert.equal((shell.match(/href="\/owner-admin"/g) || []).length, 0);
   assert.match(shell, /border-rose-200 bg-transparent text-rose-700/);
 });
