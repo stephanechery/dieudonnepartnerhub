@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo } from "react";
+import { useReturningVisit, useVisitState } from "../components/DashboardVisits";
 import {
   ArrowLeft,
   ArrowRight,
@@ -134,7 +135,7 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
   const pathway = pathwayForEvidence(highlight.id);
   const comparison = highlight.id === "indiana-racial-disparity" ? ["13%", "21%"] : highlight.id === "indiana-medicaid-disparity" ? ["40%", "65%"] : null;
 
-  const helpLink = (<a href={`/partner-dashboard/resources/${resourceSection.id}?resource=${resource.id}`} onClick={() => {
+  const helpLink = (<a data-return-id={`evidence-help-${highlight.id}`} href={`/partner-dashboard/resources/${resourceSection.id}?resource=${resource.id}`} onClick={() => {
               const returnUrl = new URL(window.location.href);
               returnUrl.searchParams.set("highlight", highlight.id);
               window.history.replaceState(window.history.state, "", returnUrl);
@@ -195,7 +196,7 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
             <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-200">{tx(highlight.supportAction)}</p>
 
             {helpLink}
-            {pathway && <a href={`/partner-dashboard/resources/path-${pathway.id}`} onClick={() => {
+            {pathway && <a data-return-id={`evidence-path-${highlight.id}`} href={`/partner-dashboard/resources/path-${pathway.id}`} onClick={() => {
               const returnUrl = new URL(window.location.href);
               returnUrl.searchParams.set("highlight", highlight.id);
               window.history.replaceState(window.history.state, "", returnUrl);
@@ -227,14 +228,11 @@ export default function MaternalDataPage({
   translateText = (value) => value,
 }) {
   const tx = (value) => translateText(value);
-  const initialGroup = groupForRoute(routeSectionId) || groupForHighlight(initialHighlightId);
-  const [activeGroup, setActiveGroup] = useState(initialGroup);
-  const [expandedIds, setExpandedIds] = useState(() => {
-    if (initialHighlightId) return [initialHighlightId];
-    return [];
-  });
-  const [showMore, setShowMore] = useState(Boolean(initialHighlightId));
-  const [topic, setTopic] = useState("All topics");
+  const returning = useReturningVisit();
+  const activeGroup = groupForRoute(routeSectionId) || groupForHighlight(initialHighlightId);
+  const [expandedIds, setExpandedIds] = useVisitState("evidence.open", initialHighlightId ? [initialHighlightId] : []);
+  const [showMore, setShowMore] = useVisitState("evidence.showMore", Boolean(initialHighlightId));
+  const [topic, setTopic] = useVisitState("evidence.topic", "All topics");
   const currentOption = groupOptions.find((option) => option.id === activeGroup) || groupOptions[1];
   const highlights = useMemo(() => {
     const first = activeGroup === "national"
@@ -249,36 +247,22 @@ export default function MaternalDataPage({
   const allExpanded = visibleHighlights.length > 0 && visibleHighlights.every(item => expandedIds.includes(item.id));
 
   useEffect(() => {
-    const routedGroup = groupForRoute(routeSectionId);
-    if (!routedGroup || routedGroup === activeGroup) return;
-    setActiveGroup(routedGroup);
-    setTopic("All topics");
-    setExpandedIds(initialHighlightId ? [initialHighlightId] : []);
-    setShowMore(Boolean(initialHighlightId));
-  }, [activeGroup, routeSectionId, initialHighlightId]);
-
-  useEffect(() => {
-    if (!initialHighlightId) return;
-    setTopic("All topics");
+    if (returning || !initialHighlightId) return;
     const frame = window.requestAnimationFrame(() => {
-      setShowMore(true);
-      setExpandedIds([initialHighlightId]);
-      document.getElementById(`maternal-highlight-${initialHighlightId}`)?.scrollIntoView({
+      const finding = document.getElementById(`maternal-highlight-${initialHighlightId}`);
+      finding?.querySelector("button")?.focus({ preventScroll: true });
+      finding?.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "center",
       });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [initialHighlightId]);
+  }, [initialHighlightId, returning]);
 
   const selectGroup = (groupId) => {
     if (groupId === activeGroup) return;
     const option = groupOptions.find(({ id }) => id === groupId);
     if (!option) return;
-    setActiveGroup(groupId);
-    setTopic("All topics");
-    setExpandedIds([]);
-    setShowMore(false);
     onNavigateSection(option.routeId);
   };
 

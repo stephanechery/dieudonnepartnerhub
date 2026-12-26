@@ -1,13 +1,16 @@
 import React from "react";
 import { ArrowRight, LifeBuoy, MessageCircle, ShieldAlert } from "lucide-react";
 import { connectionsFor, practice } from "../data/partnerConnections";
+import PreparationSheetButton from "./PreparationSheetButton";
+import { preparationSheetForChapter } from "./preparationSheetMapping";
 
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:focus-visible:outline-cyan-200";
 const link = `flex min-h-12 items-center justify-between gap-3 rounded-lg py-2 text-sm font-bold text-cyan-800 hover:underline dark:text-cyan-200 ${focus}`;
 
-export default function GuideConnections({ guideId, sectionId, translateText: tx, children }) {
+export default function GuideConnections({ guideId, sectionId, language, translateText: tx, children }) {
   const { pathway, contact } = connectionsFor(guideId, sectionId);
   const example = practice[sectionId];
+  const sheetPath = preparationSheetForChapter(guideId, sectionId);
   return (
     <div className="space-y-4 [&_article]:mb-0" data-chapter={sectionId}>
       {sectionId === "when-it-gets-hard" && (
@@ -33,6 +36,7 @@ export default function GuideConnections({ guideId, sectionId, translateText: tx
             </details>
           </section>
         )}
+        {sheetPath && <PreparationSheetButton pathId={sheetPath} language={language} translateText={tx} className="w-full justify-start" />}
         {pathway && (
           <a href={`/partner-dashboard/resources/path-${pathway.id}`} className={link}>
             <span>{tx(pathway.title)}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />

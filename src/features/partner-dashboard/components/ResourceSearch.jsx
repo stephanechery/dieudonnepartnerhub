@@ -1,4 +1,5 @@
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
+import { useVisitState } from "./DashboardVisits";
 import { Search, X } from "lucide-react";
 import { resourceSections } from "../data/resourcesDashboard";
 import { normalizeResourceQuery, searchResources } from "../utils/resourceSearch";
@@ -8,12 +9,12 @@ const field = `min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-whi
 
 export default function ResourceSearch({ translateText: tx, children, renderResource, scopeNeed = "" }) {
   const inputRef = useRef(null);
-  const [query, setQuery] = useState("");
-  const [region, setRegion] = useState("All resources");
-  const [need, setNeed] = useState(scopeNeed);
-  const [contact, setContact] = useState("");
+  const [query, setQuery] = useVisitState("resources.query", "");
+  const [region, setRegion] = useVisitState("resources.region", "All resources");
+  const [need, setNeed] = useVisitState("resources.need", scopeNeed);
+  const [contact, setContact] = useVisitState("resources.contact", "");
   const contactOptions = [["", "Any contact method"], ["call", "Phone"], ["text", "Text message"], ["external", "Website"], ["internal", "Partner Hub guide"]];
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useVisitState("resources.showAll", false);
   const searching = Boolean(normalizeResourceQuery(query) || need !== scopeNeed || contact || region !== "All resources");
   const results = searching ? searchResources(resourceSections, { query, region, need, contact, translateText: tx }) : [];
   const clearQuery = () => { setQuery(""); setShowAll(false); inputRef.current?.focus(); };

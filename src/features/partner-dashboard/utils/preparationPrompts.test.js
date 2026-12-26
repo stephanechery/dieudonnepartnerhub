@@ -34,7 +34,10 @@ test("each printable plan has a distinct practice question and two writing promp
 test("the dialog prints blank handwriting lines, without collecting answers", () => {
   const read = file => readFileSync(new URL(file, import.meta.url), "utf8");
   const sheet = read("../components/PreparationSheet.jsx");
-  assert.match(read("../components/SupportPathways.jsx"), /<PreparationSheet [^>]*language=\{language\}/);
+  for (const page of ["SupportPathways", "GuideConnections", "TodaySupportCard"]) {
+    assert.match(read(`../components/${page}.jsx`), /<PreparationSheetButton [^>]*language=\{language\}/);
+  }
+  assert.match(read("../components/PreparationSheetButton.jsx"), /<PreparationSheet [^>]*language=\{language\}/);
   assert.match(sheet, /preparationPrompts\[language\]/);
   assert.match(sheet, /prompt\.lines\.map/);
   assert.doesNotMatch(sheet, /<(?:form|input|textarea|select)\b|contentEditable|onChange|onInput|localStorage|sessionStorage|fetch\(/i);

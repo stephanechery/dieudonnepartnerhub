@@ -1,6 +1,7 @@
 import { partnerInteractiveGuides } from "./interactiveGuides.js";
 import { maternalHealthHighlights } from "./maternalHealthData.js";
 import { videoHubVideos } from "./videoHub.js";
+import { resourceRegion, resourceSections } from "./resourcesDashboard.js";
 
 const SAFETY_TERMS = new Set([
   "bleeding",
@@ -17,6 +18,15 @@ const SAFETY_TERMS = new Set([
   "warning",
 ]);
 
+const RESOURCE_TERMS = {
+  "indiana-transport": [
+    "ride", "rides", "transportation", "transport", "ride to an appointment", "ride to the doctor",
+    "transporte", "traslado", "transporte a la cita", "trajet", "transport pour un rendez-vous",
+    "transpo", "woulib", "transpo pou randevou",
+  ],
+  "indiana-wic": ["wic"],
+};
+
 const ASK_STOP_WORDS = new Set([
   "about", "and", "are", "can", "could", "does", "for", "from", "has", "have", "how", "if", "into", "should", "that", "the", "their", "this", "what", "when", "where", "which", "with", "would", "your",
   "como", "con", "cuando", "donde", "ella", "para", "por", "que", "una", "uno",
@@ -28,6 +38,7 @@ export const normalizePartnerPlatformSearchText = (value) =>
   `${value || ""}`
     .toLocaleLowerCase("en")
     .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
     .replace(/[^a-z0-9\s-]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -122,7 +133,25 @@ export const buildPartnerPlatformSearchIndex = (curriculum) => {
     })
   );
 
-  return [...lessons, ...guides, ...videos, ...data];
+  const resources = resourceSections.flatMap((section) => section.resources.map((resource) =>
+    makeEntry({
+      id: `resource:${resource.id}`,
+      kind: "resource",
+      title: resource.title,
+      description: resource.description,
+      category: section.label,
+      region: resourceRegion(resource),
+      keywords: [resourceRegion(resource), resource.actions.map(action => action.label),
+        resource.source?.label, RESOURCE_TERMS[resource.id]],
+      localizableSearchValues: [resourceRegion(resource), ...resource.actions.map(action => action.label)],
+      resourceId: resource.id,
+      sectionId: section.id,
+      exactTerms: RESOURCE_TERMS[resource.id],
+      safety: section.id === "urgent-help" || section.id === "warning-signs",
+    })
+  ));
+
+  return [...lessons, ...guides, ...videos, ...data, ...resources];
 };
 
 export const localizePartnerPlatformSearchIndex = (index, translateText) =>
@@ -140,13 +169,15 @@ export const localizePartnerPlatformSearchIndex = (index, translateText) =>
   }));
 
 const scoreEntry = (entry, query, terms, safetyIntent) => {
-  if (!terms.every((term) => entry.searchText.includes(term))) return 0;
+  // Match service abbreviations as words: "twice" is not a WIC resource.
+  if (!terms.every(term => term === "wic" ? /\bwic\b/.test(entry.searchText) : entry.searchText.includes(term))) return 0;
 
   const title = normalizePartnerPlatformSearchText(entry.title);
   let score = 1;
   if (title === query) score += 12;
   if (title.startsWith(query)) score += 8;
   if (title.includes(query)) score += 5;
+  if (entry.exactTerms?.includes(query)) score += 20;
   score += terms.filter((term) => title.includes(term)).length * 3;
   if (safetyIntent && entry.safety) score += 10;
   if (entry.kind === "data" && terms.some((term) => ["data", "death", "disparity", "indiana", "mortality", "rate"].includes(term))) score += 4;
@@ -163,7 +194,7 @@ export const searchPartnerPlatform = (index, rawQuery, limit = 8) => {
   return index
     .map((entry) => ({ entry, score: scoreEntry(entry, query, terms, safetyIntent) }))
     .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title))
+    .sort((a, b) => (safetyIntent ? Number(b.entry.safety) - Number(a.entry.safety) : 0) || b.score - a.score || a.entry.title.localeCompare(b.entry.title))
     .slice(0, limit)
     .map(({ entry }) => entry);
 };
@@ -176,6 +207,7 @@ export const getPartnerPlatformAskCandidateIds = (index, rawQuery, limit = 6) =>
   if (!terms.length) return [];
 
   return index
+    .filter((entry) => entry.kind !== "resource")
     .map((entry) => {
       const title = normalizePartnerPlatformSearchText(entry.title);
       const score = terms.reduce((total, term) => {

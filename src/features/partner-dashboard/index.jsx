@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AlertTriangle } from "lucide-react";
 import AuthPanel from "./components/AuthPanel";
 import DashboardShell from "./components/DashboardShell";
+import DashboardVisits from "./components/DashboardVisits";
+import useVisitOwner from "./hooks/useVisitOwner";
 import MobilePlatformNav from "./components/MobilePlatformNav";
 import OnboardingFlow from "./components/OnboardingFlow";
 import OverviewPage from "./pages/OverviewPage";
@@ -36,7 +38,7 @@ const getSubPath = (pathname) => {
   return raw || "/";
 };
 
-const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMode = false, onToggleTheme, language = "en", onLanguageChange = () => {}, translateText = (value) => value }) => {
+const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExit, darkMode = false, onToggleTheme, language = "en", onLanguageChange = () => {}, translateText = (value) => value }) => {
   const {
     authUser,
     authLoading,
@@ -59,9 +61,10 @@ const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMod
   const lastTrackedPath = useRef("");
   const [editingOnboarding, setEditingOnboarding] = useState(false);
   const showAdminDashboard = isConfiguredOwnerUser(authUser, profile);
+  const { changed: sessionChanged, checkOwner } = useVisitOwner(authUser);
 
   useEffect(() => {
-    if (!authUser) return;
+    if (!authUser || sessionChanged) return;
 
     const lessonMatchForTracking = subPath.match(/^\/module\/([a-z0-9-]+)\/lesson\/([a-z0-9-]+)$/i);
     const guideMatchForTracking = subPath.match(/^\/guides(?:\/([a-z0-9-]+)(?:\/[a-z0-9-]+)?)?$/i);
@@ -96,7 +99,21 @@ const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMod
     }
 
     lastTrackedPath.current = trackingPath;
-  }, [authUser, subPath]);
+  }, [authUser, sessionChanged, subPath]);
+
+  if (sessionChanged) {
+    return (
+      <main className="grid min-h-[100dvh] place-items-center bg-slate-50 px-6 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+        <div className="max-w-sm space-y-4 text-center">
+          <p role="status">{translateText("Your sign-in has changed. Reload to continue.")}</p>
+          <button type="button" onClick={() => window.location.reload()}
+            className="min-h-12 rounded-xl bg-cyan-800 px-4 py-3 font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-800 dark:bg-cyan-300 dark:text-slate-950 dark:focus-visible:outline-cyan-200">
+            {translateText("Reload Partner Hub")}
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   if (authLoading) {
     return (
@@ -198,6 +215,7 @@ const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMod
   if (subPath === "/") {
     page = (
         <OverviewPage
+          checkOwner={checkOwner}
           progressScope={authUser?.provider === "demo-org" ? "demo" : "learner"}
           metrics={dashboardMetrics}
           profile={profile}
@@ -454,7 +472,9 @@ const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMod
       onToggleTheme={onToggleTheme}
       translateText={translateText}
     >
-      <div className="pb-28 md:pb-0">{page}</div>
+      <DashboardVisits key={authUser.uid} visitKey={visitKey} pathname={pathname} navigate={navigate} embedded={embedded}>
+        {page}
+      </DashboardVisits>
     </DashboardShell>
     {mobileNav}
     </>
@@ -463,6 +483,7 @@ const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMod
 
 export default function PartnerDashboardApp({
   pathname,
+  visitKey,
   navigate,
   embedded = false,
   onExit,
@@ -519,6 +540,7 @@ export default function PartnerDashboardApp({
       <LocalizedDomBoundary key={language} language={language} translateText={translateText}>
         <DashboardRouter
           pathname={resolvedPathname}
+          visitKey={visitKey}
           navigate={resolvedNavigate}
           embedded={embedded}
           onExit={onExit}

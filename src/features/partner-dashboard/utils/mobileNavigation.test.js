@@ -31,7 +31,10 @@ test("mobile navigation exposes the five approved destinations", async () => {
   assert.match(nav, /will-change-transform/);
   assert.doesNotMatch(nav, /backdrop-blur/);
   assert.match(nav, /md:hidden/);
-  assert.equal((router.match(/pb-28 md:pb-0/g) || []).length, 2);
+  const visits = await readDashboardFile("components", "DashboardVisits.jsx");
+  assert.match(router, /pb-28 md:pb-0/);
+  assert.match(router, /<DashboardVisits[\s\S]*?\{page\}[\s\S]*?<\/DashboardVisits>/);
+  assert.match(visits, /pb-28 md:pb-0/);
   assert.match(router, /subPath === "\/training"/);
   assert.match(router, /subPath === "\/more"/);
   assert.match(router, /\["data", "resources"\]\.includes\(activePlatformItem\) \? "more"/);

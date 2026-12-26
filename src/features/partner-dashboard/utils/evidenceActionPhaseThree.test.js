@@ -37,7 +37,8 @@ test("resource filters distinguish Indiana, national services and internal learn
 test("precise resource navigation is read-only, validates target and responds to history updates", () => {
   const page = fs.readFileSync(new URL("../pages/ResourcesDashboardPage.jsx", import.meta.url), "utf8");
   assert.match(page, /resources.find\(item => item.id === initialResourceId\)/);
-  assert.match(page, /\[routeSectionId, targetId\]/);
+  assert.match(page, /\[routeSectionId, targetId, returning\]/);
+  assert.match(page, /if \(returning \|\| !targetId\) return/);
   assert.match(page, /focus\(\{ preventScroll: true \}\)/);
   assert.match(page, /resourceSections.find/);
   assert.doesNotMatch(page, /localStorage|sessionStorage|fetch\(|supabase|owner-admin/);

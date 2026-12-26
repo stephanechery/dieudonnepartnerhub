@@ -10,6 +10,7 @@ const DOULA_MATCH_URL = "https://dieudonnematch.org";
 export default function OverviewPage({
   metrics,
   profile,
+  checkOwner,
   progressScope = "learner",
   curriculum,
   onOpenTraining = () => {},
@@ -31,6 +32,7 @@ export default function OverviewPage({
     <div className="space-y-4 sm:space-y-5">
       <TodaySupportCard
         profile={profile}
+        language={language}
         onSelectContext={onSelectTodayContext}
         onMarkDone={onMarkTodayDone}
         onOpenResource={onOpenTodayResource}
@@ -96,6 +98,7 @@ export default function OverviewPage({
       </section>
 
       <PartnerPlatformDiscovery
+        checkOwner={checkOwner}
         curriculum={curriculum}
         onOpenLesson={onOpenLesson}
         onOpenGuide={onOpenGuide}

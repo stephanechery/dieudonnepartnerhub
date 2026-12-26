@@ -1,10 +1,12 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import { useVisitState } from "./DashboardVisits";
 import {
   AlertTriangle,
   ArrowRight,
   BarChart3,
   BookOpen,
   FileText,
+  HeartHandshake,
   LoaderCircle,
   Search,
   ShieldAlert,
@@ -28,6 +30,7 @@ const filters = [
   { id: "guide", label: "Guides" },
   { id: "video", label: "Videos" },
   { id: "data", label: "Data" },
+  { id: "resource", label: "Resources" },
 ];
 
 const kindMeta = {
@@ -35,18 +38,21 @@ const kindMeta = {
   guide: { label: "Guide", Icon: FileText },
   video: { label: "Video", Icon: Video },
   data: { label: "Data", Icon: BarChart3 },
+  resource: { label: "Resources", Icon: HeartHandshake },
 };
 
-function SearchResult({ result, onSelect, translateText, mobileHidden = false }) {
+function SearchResult({ result, onSelect, translateText }) {
   const tx = (value) => translateText(value);
   const meta = kindMeta[result.kind] || kindMeta.lesson;
   const Icon = result.safety ? ShieldAlert : meta.Icon;
+  const Element = result.kind === "resource" ? "a" : "button";
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(result)}
-      className={`group min-h-[5.5rem] w-full scroll-mb-28 items-start gap-3 rounded-2xl border p-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 sm:min-h-24 sm:p-4 ${mobileHidden ? "hidden md:flex" : "flex"} ${
+    <Element
+      {...(result.kind === "resource"
+        ? { href: `/partner-dashboard/resources/${result.sectionId}?resource=${result.resourceId}`, "data-return-id": `search-resource-${result.resourceId}` }
+        : { type: "button", "data-return-id": `search-${result.id}`, onClick: () => onSelect(result) })}
+      className={`group min-w-0 min-h-[5.5rem] w-full scroll-mb-28 items-start gap-3 rounded-2xl border p-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:focus-visible:outline-cyan-200 sm:min-h-24 sm:p-4 flex ${
         result.safety
           ? "border-rose-200 bg-rose-50 hover:border-rose-300 dark:border-rose-400/25 dark:bg-rose-400/10 dark:hover:border-rose-300/40"
           : "border-slate-200 bg-white hover:border-cyan-300 hover:bg-cyan-50/40 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-cyan-400/40 dark:hover:bg-cyan-400/5"
@@ -63,28 +69,29 @@ function SearchResult({ result, onSelect, translateText, mobileHidden = false })
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className={`text-[10px] font-black uppercase tracking-[0.14em] ${result.safety ? "text-rose-700 dark:text-rose-200" : "text-cyan-700 dark:text-cyan-300"}`}>
+          <span className={`text-xs font-bold uppercase tracking-wide ${result.safety ? "text-rose-700 dark:text-rose-200" : "text-cyan-700 dark:text-cyan-300"}`}>
             {result.safety ? tx("Safety") : tx(meta.label)}
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {tx(result.category)}
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+            {tx(result.category)}{result.region && result.region !== result.category ? ` · ${tx(result.region)}` : ""}
           </span>
         </span>
-        <span className="mt-1 line-clamp-2 block text-sm font-black leading-snug text-slate-950 dark:text-white">
+        <span className="mt-1 block text-base font-bold leading-snug text-slate-950 dark:text-white">
           {tx(result.title)}
         </span>
-        <span className="mt-1 line-clamp-1 block text-xs leading-relaxed text-slate-600 sm:line-clamp-2 dark:text-slate-300">
+        <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
           {result.kind === "data"
             ? `${result.value} ${tx(result.unit)}. ${tx(result.detail)}`
             : tx(result.description)}
         </span>
       </span>
-      <ArrowRight className="mt-2 h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-cyan-600" aria-hidden="true" />
-    </button>
+      <ArrowRight className="mt-2 h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
+    </Element>
   );
 }
 
 export default function PartnerPlatformDiscovery({
+  checkOwner,
   curriculum,
   onOpenLesson,
   onOpenGuide,
@@ -94,9 +101,10 @@ export default function PartnerPlatformDiscovery({
   translateText = (value) => value,
 }) {
   const tx = (value) => translateText(value);
-  const [query, setQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState("all");
-  const [showAllMobileResults, setShowAllMobileResults] = useState(false);
+  const input = useRef(null);
+  const [query, setQuery] = useVisitState("discovery.query", "");
+  const [activeFilter, setActiveFilter] = useVisitState("discovery.filter", "all");
+  const [showAllResults, setShowAllResults] = useVisitState("discovery.more", false);
   const [askState, setAskState] = useState({ status: "idle", answer: null, errorCode: "" });
   const baseIndex = useMemo(() => buildPartnerPlatformSearchIndex(curriculum), [curriculum]);
   const localizedIndex = useMemo(
@@ -104,7 +112,7 @@ export default function PartnerPlatformDiscovery({
     [baseIndex, translateText]
   );
   const allResults = useMemo(
-    () => searchPartnerPlatform(localizedIndex, query, 12),
+    () => searchPartnerPlatform(localizedIndex, query, localizedIndex.length),
     [localizedIndex, query]
   );
   const results = useMemo(
@@ -133,13 +141,16 @@ export default function PartnerPlatformDiscovery({
       return;
     }
 
+    // A tab can regain focus and be clicked before a storage event arrives.
+    const accessToken = getCurrentAccessToken();
+    if (!checkOwner()) return;
     setAskState({ status: "loading", answer: null, errorCode: "" });
     try {
       const answer = await askPartnerHub({
         question: query,
         language,
         candidateIds: askCandidateIds,
-        accessToken: getCurrentAccessToken(),
+        accessToken,
       });
       setAskState({ status: "success", answer, errorCode: "" });
     } catch (error) {
@@ -170,14 +181,14 @@ export default function PartnerPlatformDiscovery({
   };
 
   return (
-    <section className="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800/90 dark:shadow-xl">
+    <section className="overflow-hidden [overflow-wrap:anywhere] rounded-[1.75rem] border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800/90 dark:shadow-xl">
       <div className="bg-gradient-to-br from-white via-cyan-50/45 to-indigo-50/50 p-4 sm:p-6 dark:from-slate-800 dark:via-slate-800 dark:to-cyan-900/30">
         <div className="max-w-3xl">
           <h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-3xl dark:text-white">
             {tx("What do you need right now?")}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            {tx("Search lessons, guides, videos, safety topics, and maternal health data from one place.")}
+            {tx("Find resources, lessons, guides, videos and maternal data.")}
           </p>
         </div>
 
@@ -188,25 +199,26 @@ export default function PartnerPlatformDiscovery({
           <div className="relative">
             <Search className="pointer-events-none absolute left-[16px] top-1/2 h-[20px] w-[20px] -translate-y-1/2 text-cyan-700 dark:text-cyan-300" strokeWidth={2} aria-hidden="true" />
             <input
+              ref={input}
               id="partner-platform-search"
               type="search"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
                 setActiveFilter("all");
-                setShowAllMobileResults(false);
+                setShowAllResults(false);
                 resetAskState();
               }}
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
                   setQuery("");
                   resetAskState();
-                  event.currentTarget.blur();
+                  event.preventDefault();
                 }
               }}
-              placeholder={tx("Search lessons, guides, videos, and safety topics")}
+              placeholder={tx("Try WIC or a ride")}
               autoComplete="off"
-              className="h-14 w-full rounded-2xl border border-slate-300 bg-white pl-[48px] pr-[56px] text-base font-semibold text-slate-950 shadow-sm outline-none transition-colors placeholder:font-medium placeholder:text-slate-500 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15 [&::-webkit-search-cancel-button]:appearance-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400"
+              className="h-14 w-full rounded-2xl border border-slate-300 bg-white pl-[48px] pr-[56px] text-base font-semibold text-slate-950 shadow-sm outline-none transition-colors placeholder:font-medium placeholder:text-slate-500 focus:border-cyan-800 focus:ring-2 focus:ring-cyan-800 dark:focus:border-cyan-200 dark:focus:ring-cyan-200 [&::-webkit-search-cancel-button]:appearance-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400"
               aria-describedby="partner-search-status"
             />
             {query && (
@@ -215,17 +227,18 @@ export default function PartnerPlatformDiscovery({
                 onClick={() => {
                   setQuery("");
                   resetAskState();
+                  input.current?.focus();
                 }}
-                className="absolute right-[6px] top-1/2 flex h-[44px] w-[44px] -translate-y-1/2 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="absolute right-[6px] top-1/2 flex h-[44px] w-[44px] -translate-y-1/2 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:focus-visible:outline-cyan-200 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 aria-label={tx("Clear search")}
               >
                 <X className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               </button>
             )}
           </div>
-          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold leading-relaxed text-slate-500 dark:text-slate-500">
+              <p className="text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">
                 {tx("Do not include names, email addresses, phone numbers, or account details.")}
               </p>
             </div>
@@ -233,7 +246,7 @@ export default function PartnerPlatformDiscovery({
               type="button"
               onClick={handleAsk}
               disabled={!canAsk}
-              className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 px-4 py-2 text-sm font-black text-white transition hover:from-cyan-800 hover:to-teal-800 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-cyan-700 px-3 py-2 text-sm font-bold text-cyan-800 enabled:hover:bg-cyan-50 disabled:cursor-not-allowed disabled:border-slate-300 disabled:text-slate-600 dark:border-cyan-300 dark:text-cyan-200 dark:enabled:hover:bg-cyan-300/10 dark:disabled:border-slate-600 dark:disabled:text-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:focus-visible:outline-cyan-200"
             >
               {askState.status === "loading" ? (
                 <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -282,7 +295,7 @@ export default function PartnerPlatformDiscovery({
                       <a
                         key={citation.id}
                         href={citation.href}
-                        className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-black text-slate-800 transition hover:border-cyan-300 hover:text-cyan-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-cyan-400/50 dark:hover:text-cyan-200"
+                        className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-black text-slate-800 transition hover:border-cyan-300 hover:text-cyan-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:focus-visible:outline-cyan-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-cyan-400/50 dark:hover:text-cyan-200"
                       >
                         <span>{tx(citation.title)}</span>
                         <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -304,21 +317,22 @@ export default function PartnerPlatformDiscovery({
 
         {hasQuery && (
           <div className="mt-5" aria-label={tx("Search results")}>
-            <div className="flex flex-wrap gap-2 pb-2" role="group" aria-label={tx("Filter search results")}>
+            {allResults.length > 1 && <div className="flex flex-wrap gap-2 pb-2" role="group" aria-label={tx("Filter search results")}>
               {filters.map((filter) => {
                 const count = filter.id === "all"
                   ? allResults.length
                   : allResults.filter((entry) => filter.id === "safety" ? entry.safety : entry.kind === filter.id).length;
+                if (!count && filter.id !== activeFilter) return null;
                 return (
                   <button
                     key={filter.id}
                     type="button"
                     onClick={() => {
                       setActiveFilter(filter.id);
-                      setShowAllMobileResults(false);
+                      setShowAllResults(false);
                     }}
                     aria-pressed={activeFilter === filter.id}
-                    className={`min-h-11 shrink-0 rounded-full border px-4 py-2 text-xs font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${
+                    className={`min-h-11 max-w-full rounded-full border px-4 py-2 text-xs font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:focus-visible:outline-cyan-200 ${
                       activeFilter === filter.id
                         ? "border-slate-950 bg-slate-950 text-white dark:border-cyan-400 dark:bg-cyan-400 dark:text-slate-950"
                         : "border-slate-300 bg-white text-slate-700 hover:border-cyan-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
@@ -328,25 +342,25 @@ export default function PartnerPlatformDiscovery({
                   </button>
                 );
               })}
-            </div>
+            </div>}
             {results.length ? (
               <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                {results.map((result, index) => (
+                {(showAllResults ? results : results.slice(0, 4)).map((result) => (
                   <SearchResult
                     key={result.id}
                     result={result}
                     onSelect={openResult}
                     translateText={translateText}
-                    mobileHidden={!showAllMobileResults && index >= 4}
                   />
                 ))}
                 {results.length > 4 && (
                   <button
                     type="button"
-                    onClick={() => setShowAllMobileResults((current) => !current)}
-                    className="flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-black text-slate-700 transition-colors hover:border-cyan-300 hover:text-cyan-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 md:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-400/50 dark:hover:text-cyan-200"
+                    aria-expanded={showAllResults}
+                    onClick={() => setShowAllResults((current) => !current)}
+                    className="flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-black text-slate-700 transition-colors hover:border-cyan-300 hover:text-cyan-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:focus-visible:outline-cyan-200 lg:col-span-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-400/50 dark:hover:text-cyan-200"
                   >
-                    {tx(showAllMobileResults ? "Show fewer results" : "Show more results")}
+                    {tx(showAllResults ? "Show fewer results" : "Show more results")}
                   </button>
                 )}
               </div>

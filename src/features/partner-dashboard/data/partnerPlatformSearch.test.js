@@ -13,7 +13,37 @@ const index = buildPartnerPlatformSearchIndex(partnerCurriculum);
 
 test("search index covers each Partner Platform content type", () => {
   const kinds = new Set(index.map((entry) => entry.kind));
-  assert.deepEqual(kinds, new Set(["lesson", "guide", "video", "data"]));
+  assert.deepEqual(kinds, new Set(["lesson", "guide", "video", "data", "resource"]));
+});
+
+test("practical resources match local and translated searches and link to stable entries", () => {
+  const catalog = JSON.parse(fs.readFileSync(new URL("../../language/resources-translations.json", import.meta.url), "utf8"));
+  assert.deepEqual(searchPartnerPlatform(index, "wic").map(entry => entry.resourceId), ["indiana-wic"]);
+  assert.equal(searchPartnerPlatform(index, "ride")[0].resourceId, "indiana-transport");
+  for (const [lang, transport] of [["en", "ride"], ["es", "transporte"], ["fr", "transport"], ["ht", "transpò"]]) {
+    const tx = (value) => catalog[lang]?.[value] || value;
+    const localized = localizePartnerPlatformSearchIndex(index, tx);
+    for (const [query, id] of [["wic", "indiana-wic"], [transport, "indiana-transport"]]) {
+      const [result] = searchPartnerPlatform(localized, query);
+      assert.equal(result?.resourceId, id, `${lang}: ${query}`);
+      assert.equal(result.region, "Indiana");
+      assert.ok(result.sectionId);
+    }
+  }
+  for (const query of ["ride to an appointment", "transporte a la cita", "transport pour un rendez-vous", "transpò pou randevou"]) {
+    assert.equal(searchPartnerPlatform(index, query)[0].resourceId, "indiana-transport");
+  }
+  const source = fs.readFileSync(new URL("../components/PartnerPlatformDiscovery.jsx", import.meta.url), "utf8");
+  assert.match(source, /href: `\/partner-dashboard\/resources\/\$\{result\.sectionId\}\?resource=\$\{result\.resourceId\}`/);
+  assert.match(source, /data-return-id/);
+  assert.match(source, /searchPartnerPlatform\(localizedIndex, query, localizedIndex\.length\)/);
+});
+
+test("resources do not change Ask candidate IDs", () => {
+  const withoutResources = index.filter((entry) => entry.kind !== "resource");
+  for (const query of ["WIC", "ride to care", "urgent warning signs"]) {
+    assert.deepEqual(getPartnerPlatformAskCandidateIds(index, query), getPartnerPlatformAskCandidateIds(withoutResources, query));
+  }
 });
 
 test("safety intent ranks urgent content before general matches", () => {

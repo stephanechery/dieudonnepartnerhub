@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useVisitState } from "./DashboardVisits";
 import { ArrowRight, Bookmark, CalendarDays, ChevronDown } from "lucide-react";
 import { partnerInteractiveGuides } from "../data/interactiveGuides";
 import { guideHref, resourceLink } from "../data/partnerConnections";
@@ -10,7 +11,7 @@ const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outli
 const link = `flex min-h-11 items-center justify-between gap-3 rounded-lg py-2 text-sm font-bold text-cyan-800 hover:underline dark:text-cyan-200 ${focus}`;
 
 function SavedList({ title, items, empty, destination, action, translateText: tx }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useVisitState(`weekly.list.${destination}`, false);
   const visibleItems = expanded ? items : items.slice(0, 3);
   return (
     <section className="min-w-0">
@@ -47,7 +48,7 @@ function SavedList({ title, items, empty, destination, action, translateText: tx
 
 function WeeklyPanel({ scope, translateText: tx }) {
   const [remembered, setRemembered] = useState(() => readTopic(scope));
-  const [topic, setTopic] = useState(remembered);
+  const [topic, setTopic] = useVisitState("weekly.topic", remembered);
   const [failed, setFailed] = useState(false);
   const saved = useSavedResources(scope);
   const plan = weeklyAction(topic);
@@ -122,7 +123,7 @@ function WeeklyPanel({ scope, translateText: tx }) {
 }
 
 export default function WeeklySupport({ scope, translateText }) {
-  const [hasOpened, setHasOpened] = useState(false);
+  const [hasOpened, setHasOpened] = useVisitState("weekly.opened", false);
   return (
     <details onToggle={event => { if (event.currentTarget.open) setHasOpened(true); }} data-weekly-support="" data-no-translate="true"
       className="group rounded-2xl border border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">

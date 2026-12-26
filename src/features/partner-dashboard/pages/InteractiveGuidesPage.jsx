@@ -157,6 +157,7 @@ function GuideExperience({
         <GuideConnections
           guideId={guide.id}
           sectionId={progress.activeSectionId}
+          language={language}
           translateText={translateText}
         >
         <GuideComponent
@@ -210,6 +211,7 @@ function GuideCard({ guide, bookmark, onOpen, darkMode, translateText }) {
       )}
       <button
         type="button"
+        data-return-id={`guide-card-${guide.id}`}
         onClick={() => onOpen(guide.id)}
         aria-label={`${tx(bookmark ? "Resume" : "Open Guide")}: ${tx(guide.title)}`}
         className={`mt-5 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-4 py-2 text-sm font-black text-white shadow-lg shadow-black/20 transition ${accent.button}`}

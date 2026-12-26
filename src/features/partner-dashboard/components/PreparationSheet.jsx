@@ -15,14 +15,14 @@ export default function PreparationSheet({ active, pack, evidence, resources, tr
     dialogRef.current?.showModal();
   }, []);
   return createPortal(<div className="preparation-print-root">
-    <dialog ref={dialogRef} onCancel={onClose} onClose={onClose} aria-labelledby="preparation-sheet-title" lang={language} className="preparation-sheet m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl flex-col overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/60 open:flex">
-      <div className="preparation-print-controls flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-8">
-        <button type="button" onClick={() => window.print()} className={`min-h-11 rounded-lg bg-cyan-800 px-3 py-2 text-sm font-bold text-white ${focus}`}>{tx("Print or save PDF")}</button>
-        <button type="button" autoFocus onClick={onClose} className={`min-h-11 rounded-lg px-2 py-2 text-sm font-semibold text-slate-700 ${focus}`}>{tx("Close preview")}</button>
+    <dialog ref={dialogRef} onCancel={onClose} onClose={onClose} aria-labelledby="preparation-sheet-title" lang={language} className="preparation-sheet m-auto max-h-[90dvh] w-[calc(100%-24px)] [overflow-wrap:anywhere] max-w-2xl flex-col overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/60 open:flex">
+      <div className="preparation-print-controls flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-[12px] sm:px-8">
+        <button type="button" onClick={() => window.print()} className={`min-h-11 min-w-0 flex-[1_1_8rem] rounded-lg bg-cyan-800 px-[10px] sm:flex-none py-2 text-sm font-bold text-white ${focus}`}>{tx("Print or save PDF")}</button>
+        <button type="button" autoFocus onClick={onClose} className={`min-h-11 min-w-0 flex-[1_1_7rem] rounded-lg px-[8px] sm:flex-none py-2 text-sm font-semibold text-slate-700 ${focus}`}>{tx("Close preview")}</button>
       </div>
-      <div role="region" aria-label={tx("Printable preparation sheet")} tabIndex={0} className="preparation-content overflow-y-auto overscroll-contain p-5 text-sm leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cyan-700 sm:p-8">
+      <div role="region" aria-label={tx("Printable preparation sheet")} tabIndex={0} className="preparation-content min-h-[min(35dvh,12rem)] overflow-y-auto overscroll-contain p-[16px] text-sm leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cyan-700 sm:p-8">
         <p className="text-xs font-bold tracking-widest text-cyan-800">DIEUDONNE PARTNER HUB</p>
-        <h2 id="preparation-sheet-title" className="mt-2 text-2xl font-bold">{tx(active.title)}</h2>
+        <h2 id="preparation-sheet-title" className="mt-2 text-xl font-bold sm:text-2xl">{tx(active.title)}</h2>
         <p className="mt-2">{tx(pack.intro)}</p>
         <section className="mt-5 border-l-2 border-cyan-700 pl-4">
           <h3 className="font-bold">{tx("Try asking")}</h3>

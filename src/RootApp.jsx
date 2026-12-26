@@ -12,8 +12,17 @@ const OrganizationsPage = React.lazy(() => import("./features/public-pages/Organ
 const DemoPage = React.lazy(() => import("./features/public-pages/DemoPage"));
 const PrivacyPage = React.lazy(() => import("./features/public-pages/PrivacyPage"));
 
+// The history entry carries an opaque key only. Search and page state live
+// entirely in the mounted dashboard, never in the URL or history payload.
+const visitPrefix = Date.now().toString(36);
+let nextVisit = 0;
+const readRoute = () => ({
+  pathname: window.location.pathname,
+  visitKey: window.history.state?.partnerVisit ?? "initial",
+});
+
 function usePathRouter() {
-  const [pathname, setPathname] = useState(window.location.pathname);
+  const [route, setRoute] = useState(readRoute);
 
   useLayoutEffect(() => {
     const resetScroll = () => {
@@ -21,14 +30,16 @@ function usePathRouter() {
     };
 
     resetScroll();
+    // Dashboard links and history returns have their own focus/scroll targets.
+    if (route.pathname.startsWith("/partner-dashboard")) return;
     const frameId = window.requestAnimationFrame(resetScroll);
 
     return () => window.cancelAnimationFrame(frameId);
-  }, [pathname]);
+  }, [route]);
 
   useEffect(() => {
     const previousScrollRestoration = window.history.scrollRestoration;
-    const onPopState = () => setPathname(window.location.pathname);
+    const onPopState = () => setRoute(readRoute());
 
     window.history.scrollRestoration = "manual";
     window.addEventListener("popstate", onPopState);
@@ -39,19 +50,19 @@ function usePathRouter() {
   }, []);
 
   const navigate = (to, replace = false) => {
-    if (replace) {
-      window.history.replaceState({}, "", to);
-    } else {
-      window.history.pushState({}, "", to);
-    }
-    setPathname(window.location.pathname);
+    const state = to.startsWith("/partner-dashboard")
+      ? { partnerVisit: replace ? route.visitKey : `${visitPrefix}-${++nextVisit}` }
+      : {};
+    if (replace) window.history.replaceState(state, "", to);
+    else window.history.pushState(state, "", to);
+    setRoute(readRoute());
   };
 
-  return { pathname, navigate };
+  return { ...route, navigate };
 }
 
 export default function RootApp() {
-  const { pathname, navigate } = usePathRouter();
+  const { pathname, visitKey, navigate } = usePathRouter();
   const [initialPartnerDarkMode] = useState(() => getInitialPartnerDarkMode());
   const [language, setLanguage] = useState(getStoredLanguage);
   const translateText = useCallback((value) => translateStaticText(value, language), [language]);
@@ -84,6 +95,7 @@ export default function RootApp() {
         >
           <PartnerDashboardApp
             pathname={pathname}
+            visitKey={visitKey}
             navigate={navigate}
             language={language}
             onLanguageChange={changeLanguage}
@@ -127,7 +139,7 @@ export default function RootApp() {
       );
     }
     return <App />;
-  }, [changeLanguage, initialPartnerDarkMode, language, navigate, pathname, translateText]);
+  }, [changeLanguage, initialPartnerDarkMode, language, navigate, pathname, visitKey, translateText]);
 
   return page;
 }

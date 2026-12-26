@@ -1,4 +1,6 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useVisitState } from "./DashboardVisits";
+import PreparationSheetButton from "./PreparationSheetButton";
 import { preparationForContext } from "../data/supportPathways";
 import {
   Activity,
@@ -47,18 +49,27 @@ export default function TodaySupportCard({
   onMarkDone = () => Promise.resolve(),
   onOpenResource = () => {},
   darkMode = false,
+  language = "en",
   translateText = (value) => value,
 }) {
   const tx = (value) => translateText(value);
   const storedPlan = getTodaySupportPlan(profile?.todaySupport?.currentPlanId);
-  const [previewPlan, setPreviewPlan] = useState(null);
-  const [showPicker, setShowPicker] = useState(true);
+  const [planId, setPlanId] = useVisitState("today.plan", "");
   const [pendingAction, setPendingAction] = useState("");
   const [error, setError] = useState("");
   const heading = useRef(null);
-  const plan = previewPlan || storedPlan;
+  const plan = getTodaySupportPlan(planId);
+  const showPicker = !plan;
+  const moveFocus = useRef(false);
+  useEffect(() => {
+    if (moveFocus.current) {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      moveFocus.current = false;
+    }
+  }, [planId]);
   const selectedContext = plan ? getTodaySupportContext(plan.context) : null;
-  const preparation = !showPicker && plan && preparationForContext(plan.context);
+  const preparation = plan && preparationForContext(plan.context);
   const completedToday = useMemo(
     () =>
       Boolean(plan) &&
@@ -74,9 +85,8 @@ export default function TodaySupportCard({
     setPendingAction(contextId);
     setError("");
     // A slow or failed profile save must never hide the urgent action or guide.
-    setPreviewPlan(nextPlan);
-    setShowPicker(false);
-    heading.current?.focus();
+    moveFocus.current = true;
+    setPlanId(nextPlan.id);
     try {
       await onSelectContext(contextId);
     } catch {
@@ -101,42 +111,37 @@ export default function TodaySupportCard({
   const cardTone = darkMode
     ? "border-cyan-400/20 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/45 shadow-xl"
     : "border-cyan-200 bg-gradient-to-br from-white via-cyan-50/70 to-indigo-50 shadow-sm";
-  const surfaceTone = darkMode
-    ? "border-white/10 bg-white/[0.045]"
-    : "border-slate-200 bg-white/90";
+  const focus = "scroll-mb-32 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:focus-visible:outline-cyan-200";
+  const TopicIcon = contextIcons[selectedContext?.icon] || Sparkles;
 
   return (
     <>
     <section data-topic-theme={darkMode ? "dark" : "light"} className={`overflow-hidden rounded-[1.75rem] border p-4 shadow-sm sm:p-5 ${cardTone}`}>
-      <div className={showPicker || !plan ? "today-support-intro" : "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"}>
+      <div className={showPicker ? "today-support-intro" : "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"}>
         <div className="min-w-0">
           <p className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
-            <Sparkles className="h-4 w-4" aria-hidden="true" /> {tx("Today")}
+            <TopicIcon className="h-4 w-4" aria-hidden="true" /> {tx(selectedContext?.label || "Today")}
           </p>
-          <h2 ref={heading} tabIndex={-1} className={`mt-2 scroll-mt-6 text-2xl font-black tracking-tight sm:text-3xl ${darkMode ? "text-white" : "text-slate-950"}`}>
-            {tx(showPicker || !plan ? "What kind of support is needed today?" : plan.title)}
+          <h2 ref={heading} tabIndex={-1} className={`mt-2 scroll-mt-20 text-2xl font-black tracking-tight sm:text-3xl ${darkMode ? "text-white" : "text-slate-950"}`}>
+            {tx(showPicker ? "What kind of support is needed today?" : plan.title)}
           </h2>
-          <p className={`mt-2 max-w-3xl text-sm leading-relaxed sm:text-base ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
-            {tx(
-              showPicker || !plan
-                ? "Choose the closest situation. We will give you one useful action for right now."
-                : `A focused plan for ${selectedContext.label.toLowerCase()}.`
-            )}
-          </p>
+          {showPicker && <p className={`mt-2 max-w-3xl text-sm leading-relaxed sm:text-base ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
+            {tx("Choose the closest situation. We will give you one useful action for right now.")}
+          </p>}
         </div>
 
-        {(showPicker || !plan) && (
+        {(showPicker) && (
           <img className="today-support-art" src="/assets/today-support-family.webp" width="770" height="375" alt="" />
         )}
-        {plan && !showPicker && (
+        {plan && (
           <button
             type="button"
             onClick={() => {
-              setShowPicker(true);
+              moveFocus.current = true;
+              setPlanId("");
               setError("");
-              heading.current?.focus();
             }}
-            className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 ${
+            className={`inline-flex min-h-11 max-w-full self-start items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 ${
               darkMode
                 ? "border-cyan-300/25 bg-cyan-300/10 text-cyan-100 hover:bg-cyan-300/15 focus-visible:ring-offset-slate-900"
                 : "border-cyan-200 bg-white text-cyan-800 hover:bg-cyan-50 focus-visible:ring-offset-white"
@@ -148,7 +153,7 @@ export default function TodaySupportCard({
         )}
       </div>
 
-      {showPicker || !plan ? (
+      {showPicker ? (
         <div className="mt-5">
           <div className="today-topic-grid grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
             {todaySupportContexts.map((context) => {
@@ -183,65 +188,70 @@ export default function TodaySupportCard({
               );
             })}
           </div>
-          <p className={`mt-4 text-xs font-semibold ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
+          <p className={`mt-4 text-xs font-semibold ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
             {tx("No private notes or symptom details are collected.")}
           </p>
         </div>
       ) : (
-        <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-4">
-          <article className={`rounded-2xl border p-4 lg:col-span-2 ${surfaceTone}`}>
-            <p className={`text-[11px] font-black uppercase tracking-[0.16em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
-              {tx("Action for right now")}
-            </p>
-            <p className={`mt-2 text-base font-bold leading-relaxed ${darkMode ? "text-white" : "text-slate-950"}`}>
-              {tx(plan.action)}
-            </p>
-          </article>
+        <div data-today-action={plan.context} className="mt-4 space-y-4 text-slate-900 dark:text-slate-100">
+          <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
+            <div className="min-w-0 py-1">
+              <h3 className="text-sm font-bold text-cyan-800 dark:text-cyan-200">{tx("Action for right now")}</h3>
+              <p className="mt-1.5 max-w-prose text-base font-semibold leading-relaxed sm:text-lg">{tx(plan.action)}</p>
+            </div>
+            <blockquote className="rounded-xl border-l-4 border-violet-400 bg-violet-50 px-4 py-3 dark:border-violet-300 dark:bg-violet-300/10">
+              <p className="flex items-center gap-2 text-sm font-bold text-violet-800 dark:text-violet-200">
+                <Quote className="h-4 w-4" aria-hidden="true" />{tx("Say this")}
+              </p>
+              <p className="mt-1.5 text-base leading-relaxed">“{tx(plan.phrase)}”</p>
+            </blockquote>
+          </div>
 
-          <article className={`rounded-2xl border p-4 ${plan.urgent ? darkMode ? "border-rose-400/35 bg-rose-400/10" : "border-rose-200 bg-rose-50" : surfaceTone}`}>
-            <p className={`flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.16em] ${plan.urgent ? darkMode ? "text-rose-200" : "text-rose-700" : darkMode ? "text-amber-200" : "text-amber-700"}`}>
-              <Eye className="h-4 w-4" aria-hidden="true" /> {tx("Watch point")}
-            </p>
-            <p className={`mt-2 text-sm font-semibold leading-relaxed ${darkMode ? "text-slate-100" : "text-slate-800"}`}>
-              {tx(plan.watchPoint)}
-            </p>
-          </article>
+          <aside className={`flex items-start gap-2.5 rounded-xl px-3 py-3 sm:px-4 ${plan.urgent
+            ? "border border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-400/60 dark:bg-rose-400/10 dark:text-rose-100"
+            : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100"}`}>
+            <Eye className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <div className="text-sm leading-relaxed">
+              <h3 className="font-bold">{tx("Watch point")}</h3>
+              <p className="mt-0.5 max-w-prose">{tx(plan.watchPoint)}</p>
+            </div>
+          </aside>
 
-          <article className={`rounded-2xl border p-4 ${surfaceTone}`}>
-            <p className={`flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.16em] ${darkMode ? "text-violet-200" : "text-violet-700"}`}>
-              <Quote className="h-4 w-4" aria-hidden="true" /> {tx("Say this")}
-            </p>
-            <p className={`mt-2 text-sm font-semibold leading-relaxed ${darkMode ? "text-slate-100" : "text-slate-800"}`}>
-              “{tx(plan.phrase)}”
-            </p>
-          </article>
-
-          <div className="flex flex-col gap-3 lg:col-span-2 lg:flex-row">
+          <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
             <button
-              type="button"
+              type="button" data-return-id="today-guide"
               onClick={() => onOpenResource(plan)}
-              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 px-4 py-3 text-sm font-black text-white transition hover:from-cyan-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2"
+              className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-800 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-cyan-900 dark:bg-cyan-300 dark:text-slate-950 dark:hover:bg-cyan-200 ${focus}`}
             >
-              {tx(plan.resource.label)} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {tx(plan.resource.label)} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
+            {preparation && <PreparationSheetButton className="justify-center" pathId={preparation.id} language={language} translateText={tx} />}
             <button
               type="button"
               disabled={Boolean(pendingAction) || storedPlan?.id !== plan.id || completedToday}
               onClick={markDone}
-              className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-default ${
-                darkMode
-                  ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-100 hover:bg-emerald-300/15 disabled:opacity-75 focus-visible:ring-offset-slate-900"
-                  : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 disabled:opacity-75 focus-visible:ring-offset-white"
-              }`}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold enabled:hover:bg-slate-50 disabled:cursor-default sm:ml-auto dark:border-slate-600 dark:bg-slate-800 dark:enabled:hover:bg-slate-700 ${focus}`}
             >
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              <CheckCircle2 aria-hidden="true" className={`h-4 w-4 shrink-0 ${completedToday ? "text-emerald-700 dark:text-emerald-300" : ""}`} />
               {completedToday ? tx("Done today") : pendingAction === "done" ? tx("Saving...") : tx("Mark done")}
             </button>
           </div>
-
-          <p className={`self-center text-xs font-semibold leading-relaxed lg:col-span-2 ${plan.urgent ? darkMode ? "text-rose-200" : "text-rose-700" : darkMode ? "text-slate-400" : "text-slate-500"}`}>
+          <p className={`text-sm leading-relaxed ${plan.urgent ? "font-semibold text-rose-800 dark:text-rose-200" : "text-slate-600 dark:text-slate-300"}`}>
             {tx(plan.urgent ? "This guide does not replace emergency or medical care." : "Use this as a practical starting point and contact the care team when you are unsure.")}
           </p>
+          {preparation && (
+            <details className="border-t border-slate-200 pt-1 text-sm font-bold text-cyan-800 dark:border-slate-700 dark:text-cyan-200">
+              <summary className={`min-h-11 w-fit cursor-pointer rounded-lg py-3 ${focus}`}>{tx("Prepare for what comes next")}</summary>
+              <div className="flex flex-wrap gap-x-6">
+                <a href={`/partner-dashboard/resources/path-${preparation.id}`} className={`inline-flex min-h-12 items-center gap-3 rounded-lg underline underline-offset-4 ${focus}`}>
+                  {tx(preparation.title)}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+                {plan.context === "prenatal" && (
+                  <a className={`inline-flex min-h-11 items-center rounded-lg underline underline-offset-4 ${focus}`} href="/partner-dashboard/module/prenatal/lesson/prenatal-foundations">{tx("Open Prenatal Foundations")}</a>
+                )}
+              </div>
+            </details>
+          )}
         </div>
       )}
 
@@ -250,17 +260,6 @@ export default function TodaySupportCard({
       </p>
     </section>
     {showPicker && children}
-    {preparation && (
-      <div className="flex flex-wrap items-center justify-between gap-x-4 px-2 text-sm font-bold text-cyan-800 dark:text-cyan-200">
-        <a href={`/partner-dashboard/resources/path-${preparation.id}`} className="flex min-h-12 items-center gap-3 rounded-lg py-2 hover:underline focus-visible:outline-2">
-          <span>{tx("Prepare for what comes next")}: {tx(preparation.title)}</span>
-          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </a>
-        {plan.context === "prenatal" && (
-          <a className="inline-flex min-h-11 items-center rounded-lg hover:underline" href="/partner-dashboard/module/prenatal/lesson/prenatal-foundations">{tx("Open Prenatal Foundations")}</a>
-        )}
-      </div>
-    )}
     </>
   );
 }

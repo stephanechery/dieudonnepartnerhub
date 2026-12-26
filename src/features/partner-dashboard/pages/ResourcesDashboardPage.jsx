@@ -4,15 +4,16 @@ import { resourceSections, resourceRegion } from "../data/resourcesDashboard";
 import useSavedResources from "../hooks/useSavedResources";
 import SupportPathways from "../components/SupportPathways";
 import ResourceSearch from "../components/ResourceSearch";
+import { useReturningVisit } from "../components/DashboardVisits";
 import { supportPathways } from "../data/supportPathways";
 import { resourceContactDetails } from "../data/resourceContactDetails";
 
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500";
 
-function ActionLink({ action, translateText }) {
+function ActionLink({ action, resourceId, translateText }) {
   const external = action.kind === "external";
   const Icon = action.kind === "call" ? Phone : action.kind === "text" ? MessageCircle : ExternalLink;
-  return <a href={action.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}
+  return <a data-return-id={`resource-action-${resourceId}-${action.href}`} href={action.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}
     className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold ${focus} ${action.kind === "call" ? "border-cyan-800 bg-cyan-800 text-white dark:border-cyan-300 dark:bg-cyan-300 dark:text-slate-950" : "border-slate-300 text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-700"}`}>
     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />{translateText(action.label)}
   </a>;
@@ -26,7 +27,7 @@ function ResourceCard({ resource, translateText, saved, onToggleSave, savingAvai
     <h3 className="mt-2 text-lg font-black leading-snug text-slate-950 dark:text-white">{tx(resource.title)}</h3>
     <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">{tx(resource.description)}</p>
     <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-      {resource.actions.map(action => <ActionLink key={`${action.href}-${action.label}`} action={action} translateText={tx} />)}
+      {resource.actions.map(action => <ActionLink key={`${action.href}-${action.label}`} action={action} resourceId={resource.id} translateText={tx} />)}
     </div>
     <button type="button" aria-pressed={saved} disabled={!savingAvailable} onClick={() => onToggleSave(resource.id)} className={`mt-2 min-h-11 rounded-lg text-xs font-bold text-cyan-800 underline disabled:opacity-50 dark:text-cyan-200 ${focus}`}>{tx(saved ? "Remove from saved" : "Save on this device")}<span className="sr-only">: {tx(resource.title)}</span></button>
     {contact && <details className="mt-3 border-t border-slate-100 dark:border-slate-700">
@@ -38,7 +39,7 @@ function ResourceCard({ resource, translateText, saved, onToggleSave, savingAvai
     </details>}
     <details className="mt-3 border-t border-slate-100 pt-1 dark:border-slate-700">
       <summary className={`min-h-11 cursor-pointer rounded-lg py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 ${focus}`}>{tx("Source details")}</summary>
-      <a href={resource.source.href} target={resource.source.kind === "external" ? "_blank" : undefined} rel={resource.source.kind === "external" ? "noopener noreferrer" : undefined} className={`inline-flex min-h-11 items-center text-xs leading-relaxed text-cyan-800 underline dark:text-cyan-200 ${focus}`}>{tx(resource.source.label)}</a>
+      <a data-return-id={`resource-source-${resource.id}`} href={resource.source.href} target={resource.source.kind === "external" ? "_blank" : undefined} rel={resource.source.kind === "external" ? "noopener noreferrer" : undefined} className={`inline-flex min-h-11 items-center text-xs leading-relaxed text-cyan-800 underline dark:text-cyan-200 ${focus}`}>{tx(resource.source.label)}</a>
       {(contact?.checkedOn || resource.source.checkedOn) && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{tx("Last checked")}: <time dateTime={contact?.checkedOn || resource.source.checkedOn}>{contact?.checkedOn || resource.source.checkedOn}</time></p>}
       {resource.source.serviceLanguages && <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tx(resource.source.serviceLanguages)}</p>}
       {resource.source.kind === "external" && <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{tx("Confirm hours, eligibility and service languages with the provider.")}</p>}
@@ -53,15 +54,16 @@ export default function ResourcesDashboardPage({ routeSectionId = "", initialRes
   const savedView = routeSectionId === "saved";
   const pathView = routeSectionId === "pathways" || supportPathways.some(path => `path-${path.id}` === routeSectionId);
   const targetId = activeSection?.resources.find(item => item.id === initialResourceId)?.id || "";
+  const returning = useReturningVisit();
   useEffect(() => {
-    if (!targetId) return;
+    if (returning || !targetId) return;
     const frame = window.requestAnimationFrame(() => {
       const node = document.getElementById(`resource-${targetId}`);
       node?.scrollIntoView({ block: "start", behavior: "auto" });
       node?.focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [routeSectionId, targetId]);
+  }, [routeSectionId, targetId, returning]);
 
   const selectSection = id => {
     onNavigateSection(id);

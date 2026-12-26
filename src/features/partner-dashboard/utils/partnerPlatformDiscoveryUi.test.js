@@ -28,8 +28,10 @@ test("discovery search is local, keyboard accessible, and does not persist queri
   assert.match(source, /aria-live="polite"/);
   assert.match(source, /aria-pressed=\{activeFilter === filter\.id\}/);
   assert.match(source, /\[&::-webkit-search-cancel-button\]:appearance-none/);
-  assert.match(source, /setShowAllMobileResults\(false\)/);
-  assert.match(source, /mobileHidden=\{!showAllMobileResults && index >= 4\}/);
+  assert.match(source, /setShowAllResults\(false\)/);
+  assert.match(source, /showAllResults \? results : results\.slice\(0, 4\)/);
+  assert.match(source, /aria-expanded=\{showAllResults\}/);
+  assert.match(source, /input\.current\?\.focus\(\)/);
   assert.match(source, /Show more results/);
   assert.doesNotMatch(source, /fetch\(|localStorage|sessionStorage|trackEvent|openai|gemini/i);
 });

@@ -19,7 +19,7 @@ test("contact filters use supported actions and combine with region, topic and q
 
 test("filters stay scoped to the category and have removable accessible selections", () => {
   const component = read("../components/ResourceSearch.jsx");
-  assert.match(component, /useState\(scopeNeed\)/);
+  assert.match(component, /useVisitState\("resources.need", scopeNeed\)/);
   assert.match(component, /setNeed\(scopeNeed\)/);
   assert.match(component, /tx\("Remove filter"\)/);
   assert.match(component, /flex flex-wrap gap-2/);
