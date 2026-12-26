@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, Lock } from "lucide-react";
 import { AdminReport } from "./AdminReport";
+import { useOwnerTraffic } from "./useOwnerTraffic";
 import AuthPanel from "../partner-dashboard/components/AuthPanel";
 import { PartnerDashboardProvider, usePartnerDashboard } from "../partner-dashboard/state/PartnerDashboardContext";
 import {
   getAdminDashboardData,
   getAdminDashboardDataAsync,
   isAdminUser,
+  isConfiguredOwnerUser,
 } from "../partner-dashboard/services/analyticsService";
 
 export { AdminReport };
@@ -53,6 +55,8 @@ function AdminDashboardInner({ navigate }) {
   });
 
   const allowed = isAdminUser(authUser, profile);
+  const ownerId = !authLoading && allowed && isConfiguredOwnerUser(authUser) ? authUser?.uid : null;
+  const traffic = useOwnerTraffic(ownerId, range, refreshKey);
 
   useEffect(() => {
     window.localStorage.setItem("dieudonne-theme", darkMode ? "dark" : "light");
@@ -99,7 +103,7 @@ function AdminDashboardInner({ navigate }) {
     return <AccessDenied authUser={authUser} onBack={() => navigate("/partner-dashboard")} />;
   }
 
-  return <AdminReport {...{ data, dataLoading, range, setRange, query, setQuery, darkMode, setDarkMode, navigate, logout }}
+  return <AdminReport {...{ data, dataLoading, traffic, range, setRange, query, setQuery, darkMode, setDarkMode, navigate, logout }}
     refresh={() => setRefreshKey(value => value + 1)} />;
 }
 

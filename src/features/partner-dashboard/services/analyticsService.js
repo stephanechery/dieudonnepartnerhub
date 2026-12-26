@@ -1,3 +1,4 @@
+import { isOwnerEmail, normalizeEmail } from "../utils/ownerEmail.js";
 import { partnerCurriculum } from "../data/curriculum";
 import { partnerInteractiveGuides } from "../data/interactiveGuides";
 import { videoHubVideos } from "../data/videoHub";
@@ -18,11 +19,6 @@ const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || "").trim();
 const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || "").trim();
 const SUPABASE_ANALYTICS_TABLE =
   (import.meta.env.VITE_SUPABASE_ANALYTICS_TABLE || "").trim();
-const DEFAULT_ADMIN_EMAILS = [
-  "stephanchery@gmail.com",
-  "stephanechery@dieudonnefoundation.org",
-  "stephanechery@dieudonnefoudation.org",
-];
 
 const safeJsonParse = (value, fallback) => {
   try {
@@ -89,20 +85,8 @@ const daysAgo = (days) => {
   return date.toISOString();
 };
 
-const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
-
-const configuredAdminEmails = () =>
-  [
-    ...DEFAULT_ADMIN_EMAILS,
-    ...(import.meta.env.VITE_ADMIN_EMAILS || "").split(","),
-  ]
-    .map(normalizeEmail)
-    .filter(Boolean);
-
-export const isConfiguredOwnerUser = (authUser, profile) => {
-  const email = normalizeEmail(authUser?.email || profile?.email);
-  return Boolean(email) && configuredAdminEmails().includes(email);
-};
+export const isConfiguredOwnerUser = (authUser, profile) =>
+  isOwnerEmail(authUser?.email || profile?.email, import.meta.env.VITE_ADMIN_EMAILS);
 
 export const isAdminUser = (authUser, profile) => {
   const role = String(authUser?.role || profile?.role || "").trim().toLowerCase();

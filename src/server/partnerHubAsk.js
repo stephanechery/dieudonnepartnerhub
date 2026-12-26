@@ -1,3 +1,4 @@
+import { getSupabaseConfig } from "./partnerAuthConfig.js";
 import {
   normalizePartnerHubEvidenceText,
   retrievePartnerHubEvidence,
@@ -23,7 +24,6 @@ const MAX_CACHE_ENTRIES = 100;
 const MAX_APPROVED_CLAIMS = 30;
 const MAX_CLAIMS_PER_SOURCE = 8;
 const SUPPORTED_LANGUAGES = new Set(["en", "es", "fr", "ht"]);
-const BLOCKED_SUPABASE_PROJECT_REFS = new Set(["dnpefwnzwzfqpnqyuiof"]);
 
 const answerCache = new Map();
 const rateLimitWindows = new Map();
@@ -242,27 +242,6 @@ const normalizeCandidateIds = (value) =>
 
 const hasPrivateRequestFields = (payload) =>
   Object.keys(payload || {}).some((key) => PRIVATE_REQUEST_FIELDS.has(key));
-
-const getSupabaseConfig = (env) => {
-  const url = String(env.VITE_SUPABASE_URL || "").trim();
-  const anonKey = String(env.VITE_SUPABASE_ANON_KEY || "").trim();
-  if (!url || !anonKey) return null;
-
-  try {
-    const parsed = new URL(url);
-    const projectRef = parsed.hostname.split(".")[0] || "";
-    if (
-      parsed.protocol !== "https:" ||
-      !parsed.hostname.endsWith(".supabase.co") ||
-      BLOCKED_SUPABASE_PROJECT_REFS.has(projectRef)
-    ) {
-      return null;
-    }
-    return { url: parsed.origin, anonKey };
-  } catch {
-    return null;
-  }
-};
 
 const validateAccessToken = async ({ request, fetchImpl, env }) => {
   const authorization = getHeader(request, "authorization");

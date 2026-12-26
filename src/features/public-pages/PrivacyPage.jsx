@@ -70,6 +70,16 @@ export default function PrivacyPage({
           })}
         </section>
 
+        <section className="public-panel mt-6 rounded-[1.6rem] border p-5 sm:p-6" aria-labelledby="public-analytics-heading">
+          <h2 id="public-analytics-heading" className="public-card-title text-lg font-black">{tx("Public website analytics")}</h2>
+          <p className="public-card-text mt-2 text-sm font-semibold leading-relaxed">
+            {tx("Separate from learning activity, Vercel Web Analytics counts views of the public Home and Organizations pages and estimates visitors. It may also report basic device information and the referring site when available. We use this information to improve our public pages.")}
+          </p>
+          <p className="public-card-text mt-2 text-sm font-semibold leading-relaxed">
+            {tx("Web Analytics does not include account details, searches or queries, private dashboard activity, demo activity, or sign-in activity. We skip Web Analytics when your browser sends Do Not Track or Global Privacy Control.")}
+          </p>
+        </section>
+
         <section className="public-cta-panel mt-6 flex flex-col gap-5 rounded-[1.6rem] border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
             <h2 className="public-card-title text-lg font-black">{tx("Keep care information with the care team")}</h2>

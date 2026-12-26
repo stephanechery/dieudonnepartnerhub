@@ -1,10 +1,11 @@
 import React, { useRef } from "react";
 import {
   ArrowLeft, BookOpenCheck, Building2, ChartNoAxesColumn, ChevronDown,
-  ClipboardList, Globe2, GraduationCap, LibraryBig, Lightbulb,
+  ClipboardList, GraduationCap, LibraryBig, Lightbulb,
   LogOut, Moon, RefreshCcw, Search, Sun, Users, Video, X,
 } from "lucide-react";
 import logo from "../../assets/Dieudonne_Dark_Logo.png";
+import { PublicTraffic } from "./PublicTraffic";
 import "./report.css";
 const ranges = ["7d", "14d", "30d", "all"];
 const rangeName = range => range === "all" ? "All available" : range.replace("d", " days");
@@ -316,22 +317,17 @@ function ReportDetails({ data, query, setQuery }) {
 }
 
 // Present the existing snapshot only; the parent owns access and data loading.
-export function AdminReport({ data, dataLoading, range, setRange, query, setQuery, darkMode, setDarkMode, navigate, logout, refresh }) {
+export function AdminReport({ data, dataLoading, traffic, range, setRange, query, setQuery, darkMode, setDarkMode, navigate, logout, refresh }) {
   return (
     <main className="owner-report" data-appearance={darkMode ? "dark" : "light"}>
       <div className="report-page">
         <ReportHeader {...{ darkMode, setDarkMode, navigate, logout }} />
         <Participation {...{ data, dataLoading, range, setRange, refresh }} />
+        <PublicTraffic traffic={traffic} />
         <div className="report-feature">
           <Activity data={data} />
           <Suggestions items={data.insights} largestGap={data.dropOffs[0]} />
         </div>
-        <section className="report-traffic" aria-label="Site traffic">
-          <Globe2 aria-hidden="true" />
-          <h2>Site traffic</h2>
-          <strong>Not connected</strong>
-          <p>Site-wide page views are unavailable. Partner profiles are not a visitor count.</p>
-        </section>
         <ReportDetails data={data} query={query} setQuery={setQuery} />
       </div>
     </main>

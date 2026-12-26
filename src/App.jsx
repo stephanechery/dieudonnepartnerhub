@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { measurePublicVisit } from './features/public-pages/publicTraffic';
 import mainGuideTranslationPack from './features/language/main-guide-translations.json';
 import mainGuideSpanishTranslationPack from './features/language/main-guide-spanish-translations.json';
 import learningCardTranslationPack from './features/language/learning-card-translations.json';
@@ -3411,6 +3412,9 @@ const isMappedLocalizedText = (value, locale, translationMap) => {
 const App = () => {
   const [activeStage, setActiveStage] = useState('prenatal');
   const [experienceEntry, setExperienceEntry] = useState(null);
+  useEffect(() => {
+    if (!experienceEntry) return measurePublicVisit();
+  }, [experienceEntry]);
   const [heroImageSrc, setHeroImageSrc] = useState('/home-hero-pregnant.png');
   const [language, setLanguage] = useState(getStoredLanguage);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
@@ -5925,6 +5929,9 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
           <p className={`text-lg font-bold tracking-tight ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
             © 2026 Dieudonne Foundation
           </p>
+          <a href="/privacy" className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'text-cyan-200' : 'text-cyan-800'}`}>
+            {translateText('Privacy')}
+          </a>
           <p className={`text-sm font-medium uppercase tracking-[0.16em] ${darkMode ? 'text-slate-500' : 'text-slate-400'}`}>
             EQUIPPING EVERY MOTHER'S CHAMPION FOR THE JOURNEY AHEAD.
           </p>

@@ -6,6 +6,36 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 
+test("owner traffic separates actual public estimates, unavailable results and protected access", async t => {
+  const { render, getAdminDashboardData } = await reportFixture(t);
+  const data = getAdminDashboardData("7d");
+  const section = (status, report) => render(data, { traffic: { status, report } })
+    .match(/<section class="report-panel report-traffic"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.equal(section("restricted"), "");
+  const external = section("external");
+  assert.match(external, /Open Vercel Analytics/);
+  assert.match(external, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(external, /isn’t connected yet/);
+  for (const state of ["external", "unavailable", "loading"]) {
+    assert.doesNotMatch(section(state), /traffic-totals|No public page views/);
+  }
+  const report = {
+    since: "2026-12-28T00:00:00Z", until: "2027-01-03T19:00:00Z",
+    visitors: 14, pageviews: 18, trend: null, referrals: null,
+    pages: [{ label: "Home", views: 12 }, { label: "Organizations", views: 6 }],
+  };
+  const ready = section("ready", report);
+  assert.match(ready, /Home and Organizations only.*2026.*2027 UTC/);
+  assert.match(ready, /Estimated visitors<\/dt><dd>14<\/dd>/);
+  assert.match(ready, /Page views<\/dt><dd>18<\/dd>/);
+  assert.match(ready, /Some breakdowns are unavailable/);
+  assert.match(ready, /width:50%.*<span>6<\/span>/);
+  assert.match(section("stale", report), /Showing earlier traffic/);
+  const empty = section("ready", { ...report, visitors: 0, pageviews: 0, trend: [], referrals: [], pages: [] });
+  assert.match(empty, /No public page views recorded/);
+  assert.doesNotMatch(empty, /traffic-breakdowns|Some breakdowns/);
+});
+
 test("the scorecard does not equate a missing profile snapshot with no activity or abandonment", async t => {
   const { render, getAdminDashboardData } = await reportFixture(t);
   const data = getAdminDashboardData("7d");

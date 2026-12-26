@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import PublicPageHeader, { getPublicPageDarkMode } from "./PublicPageHeader";
+import { measurePublicVisit } from "./publicTraffic";
 
 const participantBenefits = [
   { text: "Clear next steps for supporting mom before, during, and after birth." },
@@ -51,6 +52,7 @@ export default function OrganizationsPage({
 }) {
   const darkMode = getPublicPageDarkMode();
   const tx = translateText;
+  React.useEffect(measurePublicVisit, []);
 
   return (
     <main className={`min-h-screen px-4 py-5 sm:px-6 lg:px-8 ${darkMode ? "public-page-dark" : "public-page-light"}`}>

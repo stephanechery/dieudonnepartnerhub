@@ -1,5 +1,8 @@
 {
   "es": {
+    "Public website analytics": "Analítica del sitio web público",
+    "Separate from learning activity, Vercel Web Analytics counts views of the public Home and Organizations pages and estimates visitors. It may also report basic device information and the referring site when available. We use this information to improve our public pages.": "Por separado de la actividad de aprendizaje, Vercel Web Analytics cuenta las visitas a las páginas públicas Inicio y Organizaciones y estima el número de visitantes. También puede informar datos básicos del dispositivo y el sitio de procedencia cuando estén disponibles. Usamos esta información para mejorar nuestras páginas públicas.",
+    "Web Analytics does not include account details, searches or queries, private dashboard activity, demo activity, or sign-in activity. We skip Web Analytics when your browser sends Do Not Track or Global Privacy Control.": "Web Analytics no incluye datos de la cuenta, búsquedas o consultas, actividad del panel privado, de la demostración ni de inicio de sesión. No usamos Web Analytics cuando su navegador envía Do Not Track o Global Privacy Control.",
     "Step": "Paso",
     "weeks": "semanas",
     "for week": "por semana",
@@ -237,6 +240,9 @@
     "Close stage chooser": "Cerrar selector de etapa"
   },
   "fr": {
+    "Public website analytics": "Analyse du site Web public",
+    "Separate from learning activity, Vercel Web Analytics counts views of the public Home and Organizations pages and estimates visitors. It may also report basic device information and the referring site when available. We use this information to improve our public pages.": "Séparément de l’activité d’apprentissage, Vercel Web Analytics compte les consultations des pages publiques Accueil et Organisations et estime le nombre de visiteurs. Il peut aussi fournir des informations de base sur l’appareil et le site de provenance, lorsqu’elles sont disponibles. Nous utilisons ces informations pour améliorer nos pages publiques.",
+    "Web Analytics does not include account details, searches or queries, private dashboard activity, demo activity, or sign-in activity. We skip Web Analytics when your browser sends Do Not Track or Global Privacy Control.": "Web Analytics n’inclut pas les détails du compte, les recherches ou requêtes, ni l’activité du tableau de bord privé, de la démonstration ou de connexion. Nous désactivons Web Analytics lorsque votre navigateur transmet Do Not Track ou Global Privacy Control.",
     "Step": "Étape",
     "of": "de",
     "weeks": "semaines",
@@ -468,6 +474,9 @@
     "Close stage chooser": "Fermer le sélecteur d'étape"
   },
   "ht": {
+    "Public website analytics": "Analiz sit entènèt piblik la",
+    "Separate from learning activity, Vercel Web Analytics counts views of the public Home and Organizations pages and estimates visitors. It may also report basic device information and the referring site when available. We use this information to improve our public pages.": "Apa de aktivite aprantisaj la, Vercel Web Analytics konte kantite fwa moun gade paj piblik Akèy ak Òganizasyon yo, epi li estime kantite vizitè yo. Li ka bay enfòmasyon debaz sou aparèy la ak sit moun nan soti a tou, lè enfòmasyon sa yo disponib. Nou itilize enfòmasyon sa yo pou amelyore paj piblik nou yo.",
+    "Web Analytics does not include account details, searches or queries, private dashboard activity, demo activity, or sign-in activity. We skip Web Analytics when your browser sends Do Not Track or Global Privacy Control.": "Web Analytics pa gen ladan detay kont, rechèch oswa demann, aktivite nan tablo prive a, aktivite demonstrasyon, ni aktivite koneksyon. Nou pa itilize Web Analytics lè navigatè w la voye Do Not Track oswa Global Privacy Control.",
     "Step": "Etap",
     "weeks": "semèn",
     "for week": "pou semèn",
