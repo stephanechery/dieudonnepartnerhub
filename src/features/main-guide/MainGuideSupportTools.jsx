@@ -263,7 +263,7 @@ const GuideOutline = ({ activeStage, cards, darkMode, guideData, guideStep, onSe
           {active && cards.length > 0 && (
             <div className={`space-y-1 border-t p-2 ${darkMode ? 'border-cyan-900/60' : 'border-cyan-100'}`}>
               {cards.map((item, index) => (
-                <button key={item.id} type="button" aria-current={guideStep === index ? 'true' : undefined} onClick={() => onSelectCard(index)} className={`flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 ${guideStep === index ? darkMode ? 'bg-slate-800 text-white' : 'bg-white text-slate-950 shadow-sm' : darkMode ? 'text-slate-400 hover:bg-slate-900' : 'text-slate-600 hover:bg-white'}`}>
+                <button key={item.id} type="button" aria-current={guideStep === index ? 'true' : undefined} onClick={() => onSelectCard(index)} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 ${guideStep === index ? darkMode ? 'bg-slate-800 text-white' : 'bg-white text-slate-950 shadow-sm' : darkMode ? 'text-slate-400 hover:bg-slate-900' : 'text-slate-600 hover:bg-white'}`}>
                   <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${darkMode ? 'bg-slate-800 text-cyan-300' : 'bg-cyan-100 text-cyan-700'}`}>{index + 1}</span>
                   <span className="line-clamp-2">{translateText(item.card.title)}</span>
                 </button>
@@ -280,7 +280,7 @@ export const MainGuideDesktopPane = ({ mode, onModeChange, ...props }) => (
   <aside className={`rounded-[1.75rem] border p-3 shadow-xl ${props.darkMode ? 'border-slate-800 bg-slate-900/92 shadow-black/20' : 'border-slate-200 bg-white shadow-slate-200/60'}`} aria-label={props.translateText('Guide side panel')}>
     <div className={`grid grid-cols-2 rounded-2xl p-1 ${props.darkMode ? 'bg-slate-950' : 'bg-slate-100'}`}>
       {['guide', 'support'].map((value) => (
-        <button key={value} type="button" aria-pressed={mode === value} onClick={() => onModeChange(value)} className={`min-h-10 rounded-xl px-3 text-xs font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 ${mode === value ? props.darkMode ? 'bg-slate-800 text-cyan-200 shadow-sm' : 'bg-white text-slate-950 shadow-sm' : props.darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+        <button key={value} type="button" aria-pressed={mode === value} onClick={() => onModeChange(value)} className={`min-h-11 rounded-xl px-3 text-xs font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 ${mode === value ? props.darkMode ? 'bg-slate-800 text-cyan-200 shadow-sm' : 'bg-white text-slate-950 shadow-sm' : props.darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
           {props.translateText(value === 'guide' ? 'Guide' : 'Support Tools')}
         </button>
       ))}
@@ -346,10 +346,9 @@ export const MainGuideMobileSupportTools = ({ open, onClose, onOpen, ...props })
 
   return (
     <>
-      <button ref={triggerRef} type="button" aria-label={props.translateText('Support Tools')} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen} className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-[70] flex min-h-14 -translate-x-1/2 items-center gap-2 rounded-full border px-3 text-sm font-black shadow-2xl backdrop-blur-xl transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 sm:px-5 lg:hidden ${props.darkMode ? 'border-slate-700 bg-slate-900/92 text-slate-50 shadow-black/40' : 'border-slate-200 bg-white/95 text-slate-950 shadow-slate-400/30'}`}>
+      <button ref={triggerRef} type="button" aria-label={props.translateText('Support Tools')} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen} className={`flex min-h-12 justify-self-center items-center gap-2 rounded-full border px-3 text-sm font-black shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 sm:px-5 lg:hidden ${props.darkMode ? 'border-slate-700 bg-slate-900/92 text-slate-50 shadow-black/40' : 'border-slate-200 bg-white/95 text-slate-950 shadow-slate-400/30'}`}>
         <Zap className="h-5 w-5 text-cyan-500" aria-hidden="true" />
-        <span className="sm:hidden">{props.translateText('Tools')}</span>
-        <span className="hidden sm:inline">{props.translateText('Support Tools')}</span>
+        <span>{props.translateText('Support Tools')}</span>
       </button>
 
       {open && typeof document !== 'undefined' && createPortal(

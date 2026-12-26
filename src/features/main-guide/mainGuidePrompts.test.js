@@ -10,7 +10,7 @@ import {
 const appSource = await readFile(new URL('../../App.jsx', import.meta.url), 'utf8');
 const guideDataSource = appSource.slice(
   appSource.indexOf('const guideData = {'),
-  appSource.indexOf('const currentLanguageMeta')
+  appSource.indexOf('const mobileGuideCards')
 );
 const guideCardTitles = Array.from(
   guideDataSource.matchAll(/^ {14}title: '([^']+)'/gm),

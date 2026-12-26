@@ -2,6 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMe
 import { measurePublicVisit } from './features/public-pages/publicTraffic';
 import mainGuideTranslationPack from './features/language/main-guide-translations.json';
 import mainGuideSpanishTranslationPack from './features/language/main-guide-spanish-translations.json';
+import laborCardTranslations from '../public/labor-flipped-translations.json';
 import learningCardTranslationPack from './features/language/learning-card-translations.json';
 import guideChromeTranslationPack from './features/language/guide-chrome-translations.json';
 import partnerPlatformTranslationPack from './features/language/partner-platform-translations.json';
@@ -18,8 +19,6 @@ import {
   ClipboardList,
   ShieldCheck,
   Utensils,
-  Sun,
-  Clock,
   Activity,
   AlertTriangle,
   ShieldAlert,
@@ -31,35 +30,24 @@ import {
   Timer,
   Layers,
   Sparkles,
-  Volume2,
   X,
   MessageSquare,
   Mail,
   Search,
-  Moon,
   Shield,
   CheckSquare,
-  Globe,
-  ChevronDown,
-  ChevronLeft,
   ChevronRight,
-  Check,
-  ArrowRight,
-  Users,
-  Lock,
-  Rocket,
-  HeartHandshake,
-  ExternalLink
+  Check
 } from 'lucide-react';
 import dieudonneDarkLogo from './assets/Dieudonne_Dark_Logo.png';
-import heroPartnerJourney from './assets/hero-partner-tablet.svg';
+import { ConversationStarters, FamilyHome, WelcomeFooter, WelcomeHeader } from './features/main-guide/PublicWelcome';
+import { publicGuidePath, publicGuideStage, supportStages } from './features/main-guide/publicGuide';
 import {
   MainGuideDesktopPane,
   MainGuideMobileSupportTools
 } from './features/main-guide/MainGuideSupportTools';
 import { MainGuideLearningCard, MainGuideTermCard } from './features/main-guide/MainGuideLearningCard';
 import MainGuideMobilePathNav from './features/main-guide/MainGuideMobilePathNav';
-const PartnerDashboardModule = React.lazy(() => import('./features/partner-dashboard'));
 import { partnerCurriculum } from './features/partner-dashboard/data/curriculum';
 
 const DOULA_MATCH_URL = 'https://dieudonnematch.org';
@@ -1779,7 +1767,6 @@ const LOCALE_TRANSLATION_HINT_WORDS = {
   fr: new Set(['de', 'la', 'le', 'les', 'et', 'pour', 'avec', 'des', 'une', 'du', 'au', 'sur']),
   ht: new Set(['ak', 'nan', 'pou', 'yon', 'se', 'sa', 'li', 'yo', 'sou', 'an', 'pa', 'ki'])
 };
-const EXTERNAL_LANGUAGE_PACKS = {};
 const LOCAL_LANGUAGE_PACKS = {
   mainGuide: mainGuideTranslationPack,
   mainGuideSpanish: mainGuideSpanishTranslationPack,
@@ -2049,7 +2036,7 @@ const STATIC_UI_TRANSLATIONS = {
     'No fluff. Practical, clinically aligned support for real families.': 'Sans superflu. Un soutien pratique et aligné cliniquement pour de vraies familles.',
     'Partner support journey illustration': 'Illustration du parcours de soutien du partenaire',
     'Prenatal Support': 'Soutien Prénatal',
-    'Labor & Delivery': 'Travail et Accouchement',
+    'Labor & Delivery': 'Travail et accouchement',
     'Postpartum Recovery': 'Récupération Post-partum',
     'Key Terms & Definitions': 'Termes Clés et Définitions',
     'Partner Education Dashboard': 'Tableau de Bord Éducatif du Partenaire',
@@ -2260,7 +2247,7 @@ const STATIC_UI_TRANSLATIONS = {
     'No fluff. Practical, clinically aligned support for real families.': 'Pa gen dekore. Sipò pratik, aliyen ak klinik pou fanmi reyèl yo.',
     'Partner support journey illustration': 'Ilistrasyon vwayaj sipò patnè a',
     'Prenatal Support': 'Sipò Prenatal',
-    'Labor & Delivery': 'Travay Akouchman ak Akouchman',
+    'Labor & Delivery': 'Travay ak akouchman',
     'Postpartum Recovery': 'Rekiperasyon Apre Akouchman',
     'Key Terms & Definitions': 'Tèm Kle ak Definisyon',
     'Partner Education Dashboard': 'Tablo Edikasyon Patnè a',
@@ -3409,17 +3396,22 @@ const isMappedLocalizedText = (value, locale, translationMap) => {
   return translatedValues.some((translated) => `${translated || ''}`.trim() === current);
 };
 
-const App = () => {
-  const [activeStage, setActiveStage] = useState('prenatal');
-  const [experienceEntry, setExperienceEntry] = useState(null);
+// Keep the public reader's labor card backs available on the first paint and
+// on instant language switches, without overriding the dashboard's vocabulary.
+const getPublicGuideMap = locale => ({
+  ...getStaticTranslationMap(locale),
+  ...laborCardTranslations[locale],
+});
+
+const App = ({ pathname = '/', navigate }) => {
+  const stage = publicGuideStage(pathname);
+  const activeStage = stage || 'prenatal';
+  const inGuide = Boolean(stage);
   useEffect(() => {
-    if (!experienceEntry) return measurePublicVisit();
-  }, [experienceEntry]);
-  const [heroImageSrc, setHeroImageSrc] = useState('/home-hero-pregnant.png');
+    if (!inGuide) return measurePublicVisit();
+  }, [inGuide]);
   const [language, setLanguage] = useState(getStoredLanguage);
-  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
-  const [translationMap, setTranslationMap] = useState(() => getStaticTranslationMap(getStoredLanguage()));
-  const translationLoading = false;
+  const [translationMap, setTranslationMap] = useState(() => getPublicGuideMap(language));
   const [checklist, setChecklist] = useState({
     water: false,
     meal: false,
@@ -3436,7 +3428,7 @@ const App = () => {
     const savedTheme = window.localStorage.getItem('dieudonne-theme');
     if (savedTheme === 'light') return false;
     if (savedTheme === 'dark') return true;
-    return true;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
   });
   const [guideStep, setGuideStep] = useState(0);
   const [guidePaneMode, setGuidePaneMode] = useState('guide');
@@ -3450,10 +3442,12 @@ const App = () => {
   const insightScrollRef = useRef(null);
   const appRootRef = useRef(null);
   const mainContentRef = useRef(null);
-  const languageMenuRef = useRef(null);
+  const homeOrigin = useRef(null);
+  const readingTarget = useRef(false);
+  const previousPath = useRef(pathname);
   const textNodeSourceRef = useRef(new WeakMap());
   const attrSourceRef = useRef(new WeakMap());
-  const translationMapRef = useRef({});
+  const translationMapRef = useRef(translationMap);
   const pendingTranslationsRef = useRef(new Set());
   const translationAttemptsRef = useRef(new Map());
   const translationFlushRef = useRef(false);
@@ -3482,10 +3476,6 @@ const App = () => {
   }, [darkMode]);
 
   useEffect(() => {
-    translationMapRef.current = translationMap;
-  }, [translationMap]);
-
-  useEffect(() => {
     if (typeof window === 'undefined') return;
     persistLanguage(language);
     if (translationRetryTimerRef.current) {
@@ -3497,61 +3487,6 @@ const App = () => {
     translationAttemptsRef.current.clear();
     textNodeSourceRef.current = new WeakMap();
     attrSourceRef.current = new WeakMap();
-    const staticBase = getStaticTranslationMap(language);
-
-    if (language === 'en') {
-      setTranslationMap({});
-      return;
-    }
-
-    setTranslationMap(staticBase);
-  }, [language]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || language === 'en') return undefined;
-
-    let cancelled = false;
-    const mergePack = (pack) => {
-      const localePack = pack?.[language];
-      if (!localePack || typeof localePack !== 'object') return;
-
-      setTranslationMap((prev) => {
-        const next = { ...prev, ...localePack };
-        window.sessionStorage.setItem(`${LANGUAGE_TRANSLATION_PREFIX}${language}`, JSON.stringify(next));
-        return next;
-      });
-    };
-
-    const externalPacks = [
-      { key: 'mainGuide', path: '/main-guide-translations.json', label: 'Main guide' },
-      { key: 'laborFlipped', path: '/labor-flipped-translations.json', label: 'Labor' }
-    ];
-
-    const pendingPacks = externalPacks.filter(({ key }) => !EXTERNAL_LANGUAGE_PACKS[key]);
-    externalPacks.forEach(({ key }) => {
-      if (EXTERNAL_LANGUAGE_PACKS[key]) mergePack(EXTERNAL_LANGUAGE_PACKS[key]);
-    });
-
-    if (!pendingPacks.length) {
-      return undefined;
-    }
-
-    pendingPacks.forEach(({ key, path, label }) => {
-      fetch(path)
-        .then((response) => (response.ok ? response.json() : null))
-        .then((pack) => {
-          if (cancelled || !pack) return;
-          EXTERNAL_LANGUAGE_PACKS[key] = pack;
-          mergePack(pack);
-        })
-        .catch((error) => {
-          console.warn(`${label} language pack unavailable.`, error);
-        });
-    });
-
-    return () => {
-      cancelled = true;
-    };
   }, [language]);
 
   const translateBatch = useCallback(async (texts, targetLanguage) => {
@@ -3749,7 +3684,7 @@ ${JSON.stringify(keyedSource)}`,
 
     if (Object.keys(fallbackUpdates).length) {
       setTranslationMap((prev) => {
-        const staticBase = getStaticTranslationMap(language);
+        const staticBase = getPublicGuideMap(language);
         const next = { ...prev };
         Object.entries(fallbackUpdates).forEach(([source, translated]) => {
           if (staticBase[source]) return;
@@ -3771,6 +3706,7 @@ ${JSON.stringify(keyedSource)}`,
   }, [language, flushPendingTranslations]);
 
   useLayoutEffect(() => {
+    translationMapRef.current = translationMap;
     applyLanguageToDom();
   }, [language, translationMap, activeStage, aiResult, darkMode]);
 
@@ -3822,21 +3758,6 @@ ${JSON.stringify(keyedSource)}`,
   }, [language, applyLanguageToDom]);
 
   useEffect(() => {
-    if (!languageMenuOpen) return undefined;
-
-    const handleOutsideClick = (event) => {
-      if (languageMenuRef.current && !languageMenuRef.current.contains(event.target)) {
-        setLanguageMenuOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleOutsideClick);
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-    };
-  }, [languageMenuOpen]);
-
-  useEffect(() => {
     if (!aiResult) {
       return undefined;
     }
@@ -3875,9 +3796,8 @@ ${JSON.stringify(keyedSource)}`,
     [language, translationMap]
   );
   const selectLanguage = useCallback((nextLanguage) => {
-    setTranslationMap(getStaticTranslationMap(nextLanguage));
+    setTranslationMap(getPublicGuideMap(nextLanguage));
     setLanguage(nextLanguage);
-    setLanguageMenuOpen(false);
   }, []);
 
   const triggerWinCelebration = (taskId) => {
@@ -3909,64 +3829,49 @@ ${JSON.stringify(keyedSource)}`,
       return { ...prev, [id]: nextValue };
     });
 
-  const scrollToMainExperience = useCallback(() => {
-    const tryScroll = (attempt = 0) => {
-      const node = mainContentRef.current;
-      if (node) {
-        node.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-      if (attempt < 5) {
-        window.setTimeout(() => tryScroll(attempt + 1), 70);
-      }
-    };
-    window.requestAnimationFrame(() => tryScroll(0));
-  }, []);
-
-  const navigateWithinApp = useCallback((to) => {
-    try {
-      window.history.pushState({}, '', to);
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    } catch (error) {
-      window.location.href = to;
-    }
-  }, []);
-
-  const handleHeroEnterPlatform = useCallback(() => {
-    navigateWithinApp('/partner-dashboard');
-  }, [navigateWithinApp]);
-
-  const handleHeroExploreGuide = useCallback(() => {
-    setExperienceEntry('guide');
-    setActiveStage('prenatal');
-    scrollToMainExperience();
-  }, [scrollToMainExperience]);
-
-  const renderHeroHeadline = () => {
-    const headline = translateText('Built for partners. Designed for safer outcomes.');
-    const emphasisByLanguage = {
-      en: 'partners',
-      es: 'parejas',
-      fr: 'partenaires',
-      ht: 'patnè'
-    };
-    const emphasis = emphasisByLanguage[language] || 'partners';
-    const lowerHeadline = headline.toLowerCase();
-    const start = lowerHeadline.indexOf(emphasis.toLowerCase());
-
-    if (start === -1) return headline;
-
-    const end = start + emphasis.length;
-    return (
-      <>
-        {headline.slice(0, start)}
-        <span className={`hero-partners-highlight ${darkMode ? 'hero-partners-highlight-dark' : 'hero-partners-highlight-light'}`}>
-          {headline.slice(start, end)}
-        </span>
-        {headline.slice(end)}
-      </>
-    );
+  const openWelcomeLink = event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const link = event.currentTarget;
+    homeOrigin.current = link.id;
+    if (link.pathname !== pathname) navigate(link.pathname);
+    else window.scrollTo(0, 0);
   };
+
+  const exploreCards = () => {
+    const cards = mainContentRef.current;
+    cards?.focus({ preventScroll: true });
+    cards?.scrollIntoView({ block: 'start' });
+  };
+
+  const setActiveStage = nextStage => {
+    if (nextStage === 'dashboard') return navigate('/partner-dashboard');
+    const path = publicGuidePath(nextStage);
+    if (!path || stage === nextStage) return;
+    readingTarget.current = true;
+    navigate(path);
+  };
+
+  useEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    setMobileSupportToolsOpen(false);
+    setAiResult(null);
+    const reading = readingTarget.current;
+    readingTarget.current = false;
+    // Run after the router's scroll reset, including on browser Back.
+    const frame = window.requestAnimationFrame(() => {
+      if (reading) return exploreCards();
+      const origin = !inGuide && homeOrigin.current && document.getElementById(homeOrigin.current);
+      if (origin) {
+        origin.focus({ preventScroll: true });
+        origin.scrollIntoView({ block: 'nearest' });
+      } else {
+        document.getElementById('public-main')?.focus({ preventScroll: true });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname, inGuide]);
 
   const formatAiText = (text) => {
     if (!text) return '';
@@ -5317,11 +5222,9 @@ ${cleanedResult}`,
   useEffect(() => {
     setGuideStep(0);
     setPartnerTipStep(0);
-  }, [activeStage]);
+  }, [stage]);
 
   const isKeyTermsStage = activeStage === 'keyterms';
-  const isDashboardStage = activeStage === 'dashboard';
-  const currentLanguageMeta = LANGUAGE_OPTIONS.find((item) => item.code === language) || LANGUAGE_OPTIONS[0];
   const mobileGuideCards = (guideData[activeStage]?.subsections || []).flatMap((sub, subsectionIndex) =>
     (sub.cards || []).map((card, cardIndex) => ({
       card,
@@ -5362,11 +5265,170 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
   const quickToolCards = [
     { label: 'Partner Tips', icon: <Heart className="h-5 w-5" />, detail: 'Open tips for the current card', action: openCurrentPartnerTips },
     { label: 'Reminders', icon: <Calendar className="h-5 w-5" />, detail: 'Jump to daily support wins' },
-    { label: 'My Notes', icon: <ClipboardList className="h-5 w-5" />, detail: 'Open your saved dashboard', action: () => navigateWithinApp('/partner-dashboard') }
+    { label: 'My Notes', icon: <ClipboardList className="h-5 w-5" />, detail: 'Open your saved dashboard', action: () => navigate('/partner-dashboard') }
   ];
 
+  const pageTitle = inGuide ? translateText(guideData[activeStage].title) + ' | Dieudonne Partner Hub' : 'Dieudonne Partner Hub';
+  useEffect(() => {
+    const original = document.title;
+    document.title = pageTitle;
+    return () => { document.title = original; };
+  }, [pageTitle]);
+
+  const guideReader = inGuide && (
+    <div className={`guide-reading ${darkMode ? 'bg-slate-900' : 'bg-slate-50'}`}>
+      <section id="guide-cards" aria-labelledby="guide-stage-title" tabIndex={-1} ref={mainContentRef} className="premium-guide-layout mx-auto grid max-w-7xl grid-cols-1 gap-5 md:gap-7 lg:grid-cols-[minmax(22rem,26.25rem)_minmax(0,1fr)]">
+        <div className="hidden lg:sticky lg:top-6 lg:block lg:self-start">
+          <MainGuideDesktopPane
+            activeStage={activeStage}
+            cards={mobileGuideCards}
+            checklist={checklist}
+            darkMode={darkMode}
+            guideData={guideData}
+            guideStep={guideStep}
+            mode={guidePaneMode}
+            onLaborAction={() => handleAiAction('coach')}
+            onMealAction={() => handleAiAction('meal')}
+            onModeChange={setGuidePaneMode}
+            onOpenRecoveryPlanner={() => setActiveStage('homeSetup')}
+            onPrenatalAction={openPrenatalSupportPack}
+            onSelectCard={setGuideStep}
+            onSelectStage={setActiveStage}
+            onToggleTask={toggleTask}
+            quickTools={quickToolCards}
+            supportTasks={supportTasks}
+            translateText={translateText}
+            winCelebration={winCelebration}
+          />
+        </div>
+
+        <MainGuideMobileSupportTools
+          activeStage={activeStage}
+          checklist={checklist}
+          darkMode={darkMode}
+          onClose={() => setMobileSupportToolsOpen(false)}
+          onLaborAction={() => {
+            setMobileSupportToolsOpen(false);
+            handleAiAction('coach');
+          }}
+          onMealAction={() => {
+            setMobileSupportToolsOpen(false);
+            handleAiAction('meal');
+          }}
+          onOpen={() => setMobileSupportToolsOpen(true)}
+          onOpenRecoveryPlanner={() => {
+            setMobileSupportToolsOpen(false);
+            setActiveStage('homeSetup');
+          }}
+          onPrenatalAction={(term) => {
+            setMobileSupportToolsOpen(false);
+            openPrenatalSupportPack(term);
+          }}
+          onToggleTask={toggleTask}
+          open={mobileSupportToolsOpen}
+          quickTools={quickToolCards}
+          supportTasks={supportTasks}
+          translateText={translateText}
+          winCelebration={winCelebration}
+        />
+
+        <div className="min-w-0 space-y-6 md:space-y-8">
+          <MainGuideMobilePathNav
+            activeStage={activeStage}
+            currentCard={mobileGuideCards.length ? guideStep + 1 : 0}
+            darkMode={darkMode}
+            onSelectStage={setActiveStage}
+            stages={Object.entries(guideData).map(([id, data]) => ({ id, icon: data.icon, title: data.title }))}
+            totalCards={mobileGuideCards.length}
+            translateText={translateText}
+          />
+
+          <div className={`premium-tab-rail hidden grid-cols-6 gap-2 rounded-[1.55rem] border p-1.5 transition-colors md:grid lg:hidden ${darkMode ? 'border-slate-800 bg-slate-900/92 shadow-xl' : 'border-slate-200 bg-white shadow-sm'}`}>
+            {Object.entries(guideData).map(([key, data]) => (
+              <button
+                key={key}
+                aria-current={activeStage === key ? 'step' : undefined}
+                onClick={() => setActiveStage(key)}
+                className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-[1.15rem] px-3 py-4 text-sm font-extrabold transition-all ${
+                  activeStage === key
+                    ? 'scale-[1.01] bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white shadow-xl shadow-indigo-950/15'
+                    : darkMode
+                      ? 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
+                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+                }`}
+              >
+                <div className={`rounded-xl p-2 transition-all ${activeStage === key ? 'bg-white/20' : darkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                  {React.cloneElement(data.icon, { className: 'h-5 w-5' })}
+                </div>
+                <span>{translateText(data.title)}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="px-1 sm:px-2">
+            <h2 id="guide-stage-title" className={`text-2xl font-black tracking-tight transition-colors sm:text-3xl ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+              {translateText(guideData[activeStage].title)}
+            </h2>
+            <p className={`mt-2 max-w-2xl text-sm font-semibold leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>{translateText(guideData[activeStage].description)}</p>
+          </div>
+
+          {isKeyTermsStage ? (
+            <KeyTermsPanel darkMode={darkMode} translateText={translateText} />
+          ) : (
+            <>
+              <div className="hidden">
+                {activeStage === 'prenatal' && <PregnancyAnatomy darkMode={darkMode} translateText={translateText} />}
+                {activeStage === 'labor' && <LaborDeliveryGuide darkMode={darkMode} translateText={translateText} />}
+                {activeStage === 'postpartum' && <PostpartumRecoveryGuide darkMode={darkMode} translateText={translateText} />}
+              </div>
+
+              {currentGuideCard && (
+                <FlippableCard
+                  key={currentGuideCard.id}
+                  item={currentGuideCard.card}
+                  darkMode={darkMode}
+                  translateText={translateText}
+                  stageTitle={guideData[activeStage].title}
+                  cardNumber={guideStep + 1}
+                  totalCards={mobileGuideCards.length}
+                  canBack={guideStep > 0}
+                  canNext={guideStep < mobileGuideCards.length - 1}
+                  onBack={() => setGuideStep((current) => Math.max(0, current - 1))}
+                  onNext={() => setGuideStep((current) => Math.min(mobileGuideCards.length - 1, current + 1))}
+                />
+              )}
+
+              <div className={`premium-surface group relative overflow-hidden rounded-[1.75rem] border p-6 transition-colors sm:p-7 ${darkMode ? 'border-slate-800 bg-slate-900/92 shadow-xl' : 'border-slate-200 bg-white shadow-sm'}`}>
+                <div className="absolute -right-32 -top-32 h-64 w-64 rounded-full bg-rose-500/5 blur-[100px]" />
+                <div className="relative z-10">
+                  <h3 className={`mb-3 text-xl font-black transition-colors sm:text-2xl ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+                    {translateText('Mastering')} {translateText(guideData[activeStage].title)}
+                  </h3>
+                  <p className={`mb-5 max-w-2xl text-sm font-medium leading-relaxed transition-colors sm:text-base ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                    {translateText('Flip the cards above to see actionable tips for this stage. As a partner, your education is just as vital as hers to ensure a safe transition for the entire family.')}
+                  </p>
+                  <div className={`flex items-start gap-4 rounded-2xl border p-4 transition-colors ${darkMode ? 'border-slate-700 bg-slate-800/50' : 'border-slate-100 bg-slate-50'}`}>
+                    <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border shadow-sm transition-colors ${darkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-200 bg-white'}`}>
+                      <ShieldAlert className="h-6 w-6 text-rose-500" />
+                    </div>
+                    <div>
+                      <h4 className={`mb-1 font-bold transition-colors ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>{translateText('Support Protocol')}</h4>
+                      <p className={`text-sm leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+                        {translateText('Every pregnancy and labor is unique. Use these guidelines as a baseline, but always defer to the specific instructions given by your medical team.')}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+
   return (
-    <div ref={appRootRef} data-main-guide-app className={`min-h-screen p-4 font-sans transition-colors duration-500 md:p-8 ${darkMode ? 'bg-slate-900' : 'bg-slate-50'}`}>
+    <div ref={appRootRef} data-main-guide-app lang={language} data-theme={darkMode ? 'dark' : 'light'} className="public-welcome min-h-screen">
       {aiResult && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-md">
           <div className={`flex min-h-0 max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl shadow-2xl ${darkMode ? 'border border-slate-800 bg-slate-900' : 'border border-slate-200 bg-white'}`}>
@@ -5439,507 +5501,62 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
         </div>
       )}
 
-      <header className={`hero-topbar relative z-50 mx-auto mb-6 flex max-w-7xl flex-col justify-between gap-3 rounded-[1.75rem] border px-4 py-3 shadow-2xl sm:mb-8 sm:flex-row sm:items-center sm:gap-4 sm:rounded-[2.25rem] sm:px-6 ${
-        darkMode
-          ? 'border-slate-600/70 bg-slate-900/92 text-slate-100 shadow-slate-950/20'
-          : 'border-white/80 bg-white/86 text-slate-900 shadow-slate-200/70 backdrop-blur-xl'
-      }`}>
-        <div className="flex items-center gap-4">
-          <img
-            src={dieudonneDarkLogo}
-            alt="Dieudonne logo"
-            width="3172"
-            height="1041"
-            className={`h-11 w-auto object-contain sm:h-12 ${darkMode ? 'brightness-110' : ''}`}
-          />
-          <div className={`hidden items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.18em] lg:flex ${
-            darkMode ? 'border-slate-700 bg-slate-900/80 text-slate-300' : 'border-slate-200 bg-slate-50 text-slate-600'
-          }`}>
-            <ShieldCheck className="h-4 w-4 text-cyan-400" />
-            {translateText('Pregnancy Support Partner Training Hub')}
-          </div>
-        </div>
-        <div className={`hero-utility-group flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-0 ${
-          darkMode ? 'hero-utility-group-dark' : 'hero-utility-group-light'
-        }`}>
-          <button
-            onClick={() => setDarkMode((current) => !current)}
-            aria-pressed={darkMode}
-            aria-label={translateText(darkMode ? 'Switch to light mode' : 'Switch to dark mode')}
-            className={`hero-utility-control group flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition-all sm:text-sm ${
-              darkMode
-                ? 'border-slate-700 bg-slate-900 text-slate-100 hover:border-slate-600'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900'
-            }`}
-          >
-            {darkMode ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4 text-slate-500" />}
-            <span>{translateText(darkMode ? 'Light Mode' : 'Dark Mode')}</span>
-          </button>
-
-          <div ref={languageMenuRef} className="hero-utility-divider relative" data-no-translate="true">
-            <button
-              onClick={() => setLanguageMenuOpen((prev) => !prev)}
-              className={`hero-utility-control flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition-all sm:text-sm ${
-                darkMode
-                  ? 'border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-600'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-              }`}
-              aria-label={translateText('Select language')}
-              title={translateText('Select language')}
-            >
-              <Globe className="h-4 w-4" />
-              <span className="font-bold">{currentLanguageMeta.short}</span>
-              {translationLoading && language !== 'en' ? (
-                <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" />
-              ) : (
-                <ChevronDown className={`h-4 w-4 transition-transform ${languageMenuOpen ? 'rotate-180' : ''}`} />
-              )}
-            </button>
-
-            {languageMenuOpen && (
-              <div
-                className={`absolute right-0 z-50 mt-2 max-h-80 w-56 overflow-y-auto rounded-2xl border shadow-xl ${
-                  darkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-200 bg-white'
-                }`}
-              >
-                {LANGUAGE_OPTIONS.map((option) => (
-                  <button
-                    key={option.code}
-                    type="button"
-                    onClick={() => {
-                      selectLanguage(option.code);
-                    }}
-                    className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold transition-colors ${
-                      language === option.code
-                        ? darkMode
-                          ? 'bg-indigo-900/30 text-indigo-200'
-                          : 'bg-indigo-50 text-indigo-700'
-                        : darkMode
-                          ? 'text-slate-200 hover:bg-slate-800'
-                          : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <span>{option.flag}</span>
-                      <span>{option.label}</span>
-                    </span>
-                    {language === option.code && <Check className="h-4 w-4" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <a
-            href="/partner-orgs"
-            className={`hero-utility-control hero-utility-divider inline-flex min-h-11 items-center justify-center rounded-full border px-3.5 text-xs font-semibold transition-all sm:text-sm ${
-              darkMode
-                ? 'border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-600'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-            }`}
-          >
-            {translateText('Organizations')}
-          </a>
-
-          <a
-            href="/partner-demo"
-            className={`hero-utility-control hero-utility-divider hidden min-h-11 items-center justify-center rounded-full border px-4 text-sm font-semibold transition-all md:inline-flex ${
-              darkMode
-                ? 'border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-600'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-            }`}
-          >
-            {translateText('Demo')}
-          </a>
-
-        </div>
-      </header>
-
-      <section
-        className={`hero-premium-section mx-auto mb-8 max-w-7xl overflow-hidden rounded-[1.5rem] border px-4 py-6 sm:px-8 sm:py-10 md:min-h-[72vh] md:rounded-[2.25rem] lg:px-12 lg:py-12 ${
-          darkMode ? 'hero-premium-section-dark border-slate-700 bg-slate-900' : 'hero-premium-section-light border-slate-200 bg-white'
-        }`}
-      >
-        <div className="relative">
-          <div className={`hero-grid-field pointer-events-none absolute inset-0 ${darkMode ? 'opacity-100' : 'opacity-45'}`} />
-          <div className="hero-radial hero-radial-cyan" />
-          <div className="hero-radial hero-radial-rose" />
-
-          <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10 xl:gap-14">
-            <div className="space-y-5 sm:space-y-6">
-              <div
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] sm:px-4 sm:text-xs ${
-                  darkMode
-                    ? 'border-indigo-400/30 bg-indigo-500/12 text-indigo-200'
-                    : 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                }`}
-              >
-                <Users className="h-3.5 w-3.5" />
-                {translateText('Built for partners')}
-              </div>
-
-              <div className="space-y-4">
-                <h1 className={`hero-headline max-w-3xl text-[2.65rem] font-black leading-[1.02] sm:text-[4rem] md:text-[4.65rem] lg:text-[3.75rem] xl:text-[4.2rem] ${darkMode ? 'text-white' : 'text-slate-950'}`}>
-                  {renderHeroHeadline()}
-                </h1>
-                <p className={`max-w-2xl text-[15px] leading-relaxed sm:text-base md:text-xl ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-                  {translateText(
-                    'Dieudonne Partner Hub equips fathers and support people with clinically grounded guidance, interactive training, and intelligent coaching across prenatal, labor, and postpartum recovery.'
-                  )}
-                </p>
-              </div>
-
-              <div className="grid gap-3 sm:hidden">
-                <button
-                  onClick={handleHeroEnterPlatform}
-                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-base font-bold text-white shadow-lg transition-all active:scale-95 ${
-                    darkMode ? 'bg-gradient-to-r from-blue-600 to-fuchsia-600 shadow-indigo-950/30' : 'bg-gradient-to-r from-blue-600 to-rose-500 shadow-indigo-200'
-                  }`}
-                >
-                  {translateText('Enter Partner Platform')}
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={handleHeroExploreGuide}
-                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border px-5 py-3 text-base font-bold transition-colors ${
-                    darkMode
-                      ? 'border-slate-700 bg-slate-800/80 text-slate-100 hover:border-slate-500'
-                      : 'border-slate-300 bg-white/85 text-slate-800 hover:bg-slate-100'
-                  }`}
-                >
-                  <BookOpen className="h-4 w-4" />
-                  {translateText('Explore Main Guide')}
-                </button>
-                <a
-                  href={DOULA_MATCH_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border px-5 py-3 text-base font-bold transition-colors ${
-                    darkMode
-                      ? 'border-cyan-400/35 bg-cyan-400/10 text-cyan-100 hover:border-cyan-300/70 hover:bg-cyan-400/15'
-                      : 'border-cyan-200 bg-cyan-50 text-cyan-800 hover:bg-cyan-100'
-                  }`}
-                >
-                  <HeartHandshake className="h-4 w-4" />
-                  {translateText('Match Mom with a Doula')}
-                </a>
-              </div>
-
-              <div className={`hero-action-dock hidden w-full max-w-xl rounded-[1.35rem] border p-2 sm:block ${
-                darkMode
-                  ? 'border-slate-600/80 bg-slate-800/72 shadow-slate-950/20'
-                  : 'border-slate-200 bg-white/75 shadow-slate-200/70'
-              }`}>
-                <div className="grid gap-2 md:grid-cols-[1.08fr_0.92fr]">
-                  <button
-                    onClick={handleHeroEnterPlatform}
-                    className={`hero-cta-button hero-cta-primary inline-flex min-h-[56px] items-center justify-center gap-2 rounded-2xl px-4 py-3 text-base font-extrabold text-white shadow-lg transition-all active:scale-[0.98] ${
-                      darkMode ? 'bg-gradient-to-r from-blue-600 to-fuchsia-600 shadow-indigo-950/30' : 'bg-gradient-to-r from-blue-600 to-rose-500 shadow-indigo-200'
-                    }`}
-                  >
-                    {translateText('Enter Partner Platform')}
-                    <ArrowRight className="h-4 w-4 shrink-0" />
-                  </button>
-                  <button
-                    onClick={handleHeroExploreGuide}
-                    className={`hero-cta-button inline-flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-base font-extrabold transition-colors ${
-                      darkMode
-                        ? 'border-slate-600 bg-slate-800/74 text-slate-100 hover:border-slate-500'
-                        : 'border-slate-300 bg-white/85 text-slate-800 hover:bg-slate-100'
-                    }`}
-                  >
-                    <BookOpen className="h-5 w-5 shrink-0" />
-                    {translateText('Explore Main Guide')}
-                  </button>
-                </div>
-                <div className={`mt-2 border-t pt-2 ${darkMode ? 'border-slate-700/90' : 'border-slate-200'}`}>
-                  <a
-                    href={DOULA_MATCH_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`hero-cta-button inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-base font-extrabold transition-colors ${
-                      darkMode
-                        ? 'border-cyan-400/35 bg-cyan-400/10 text-cyan-100 hover:border-cyan-300/70 hover:bg-cyan-400/15'
-                        : 'border-cyan-200 bg-cyan-50 text-cyan-800 hover:bg-cyan-100'
-                    }`}
-                  >
-                    <HeartHandshake className="h-5 w-5 shrink-0" />
-                    {translateText('Match Mom with a Doula')}
-                    <ExternalLink className="h-4 w-4 shrink-0" />
-                  </a>
-                </div>
-              </div>
-
-              <p className={`max-w-lg text-[13px] font-medium sm:text-sm ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                {translateText('No fluff. Practical, clinically aligned support for real families.')}
-              </p>
-            </div>
-
-            <div className="relative lg:self-center">
-              <div className={`hero-media-card overflow-hidden rounded-[1.6rem] border sm:rounded-[2rem] ${darkMode ? 'border-slate-600 bg-slate-800/78' : 'border-slate-200 bg-slate-100'}`}>
-                <img
-                  src={heroImageSrc}
-                  alt={translateText('Partner support journey illustration')}
-                  className="hero-media-image block w-full"
-                  loading="eager"
-                  onError={() => {
-                    if (heroImageSrc !== heroPartnerJourney) {
-                      setHeroImageSrc(heroPartnerJourney);
-                    }
-                  }}
-                />
-                <div className={`pointer-events-none absolute inset-0 ${darkMode ? 'bg-gradient-to-t from-slate-900/45 via-transparent to-transparent' : 'bg-gradient-to-t from-slate-100/60 via-transparent to-transparent'}`} />
-              </div>
-
-              <div className={`hero-feature-rail mt-4 grid gap-2 rounded-[1.4rem] border p-3 sm:grid-cols-4 ${
-                darkMode ? 'border-indigo-400/35 bg-slate-800/84 text-slate-100' : 'border-indigo-200 bg-white/86 text-slate-900'
-              }`}>
-                {[
-                  { icon: <ShieldCheck className="h-5 w-5" />, label: 'Evidence-Informed', detail: 'Clinically reviewed content you can trust.' },
-                  { icon: <Layers className="h-5 w-5" />, label: 'Interactive Training', detail: 'Lessons that build confidence.' },
-                  { icon: <MessageSquare className="h-5 w-5" />, label: 'Smart Coaching', detail: 'Guidance when it matters most.' },
-                  { icon: <CheckSquare className="h-5 w-5" />, label: 'Real-Time Support', detail: 'Tools for every moment.' }
-                ].map((item) => (
-                  <div key={item.label} className={`rounded-2xl px-3 py-3 text-center ${darkMode ? 'bg-slate-700/58' : 'bg-slate-50'}`}>
-                    <div className={`mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-2xl ${
-                      darkMode ? 'bg-indigo-500/12 text-cyan-300' : 'bg-indigo-100 text-indigo-700'
-                    }`}>
-                      {item.icon}
-                    </div>
-                    <p className="text-sm font-extrabold">{translateText(item.label)}</p>
-                    <p className={`mt-1 text-xs leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>{translateText(item.detail)}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className={`relative z-10 mt-8 grid gap-3 rounded-[1.45rem] border p-4 sm:grid-cols-2 lg:grid-cols-4 ${
-            darkMode ? 'border-slate-700/80 bg-slate-900/60 text-slate-100' : 'border-slate-200 bg-white/76 text-slate-900'
-          }`}>
-            {[
-              { icon: <ShieldCheck className="h-6 w-6" />, label: 'Clinically Grounded', detail: 'Guidance backed by evidence and best practices.' },
-              { icon: <Lock className="h-6 w-6" />, label: 'Private & Secure', detail: 'Progress and profile data stay protected.' },
-              { icon: <Users className="h-6 w-6" />, label: 'Built for Real Families', detail: 'Practical tools for partners in daily care.' },
-              { icon: <Rocket className="h-6 w-6" />, label: 'Continuously Evolving', detail: 'New content shaped by partner feedback.' }
-            ].map((item) => (
-              <div key={item.label} className={`hero-trust-item flex items-start gap-3 rounded-2xl px-3 py-3 ${darkMode ? 'hover:bg-slate-900' : 'hover:bg-slate-50'}`}>
-                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${
-                  darkMode ? 'border-cyan-400/35 bg-cyan-400/10 text-cyan-300' : 'border-cyan-200 bg-cyan-50 text-cyan-700'
-                }`}>
-                  {item.icon}
-                </div>
-                <div>
-                  <p className="text-sm font-extrabold">{translateText(item.label)}</p>
-                  <p className={`mt-1 text-xs leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>{translateText(item.detail)}</p>
-                </div>
-              </div>
-            ))}
-              </div>
-        </div>
-      </section>
-
-      {experienceEntry && (
-      <main ref={mainContentRef} className="premium-guide-layout mx-auto grid max-w-7xl grid-cols-1 gap-5 md:gap-7 lg:grid-cols-[minmax(22rem,26.25rem)_minmax(0,1fr)]">
-        <div className="hidden lg:sticky lg:top-6 lg:block lg:self-start">
-          <MainGuideDesktopPane
-            activeStage={activeStage}
-            cards={mobileGuideCards}
-            checklist={checklist}
-            darkMode={darkMode}
-            guideData={guideData}
-            guideStep={guideStep}
-            mode={guidePaneMode}
-            onLaborAction={() => handleAiAction('coach')}
-            onMealAction={() => handleAiAction('meal')}
-            onModeChange={setGuidePaneMode}
-            onOpenRecoveryPlanner={() => setActiveStage('homeSetup')}
-            onPrenatalAction={openPrenatalSupportPack}
-            onSelectCard={setGuideStep}
-            onSelectStage={setActiveStage}
-            onToggleTask={toggleTask}
-            quickTools={quickToolCards}
-            supportTasks={supportTasks}
-            translateText={translateText}
-            winCelebration={winCelebration}
-          />
-        </div>
-
-        <MainGuideMobileSupportTools
-          activeStage={activeStage}
-          checklist={checklist}
-          darkMode={darkMode}
-          onClose={() => setMobileSupportToolsOpen(false)}
-          onLaborAction={() => {
-            setMobileSupportToolsOpen(false);
-            handleAiAction('coach');
-          }}
-          onMealAction={() => {
-            setMobileSupportToolsOpen(false);
-            handleAiAction('meal');
-          }}
-          onOpen={() => setMobileSupportToolsOpen(true)}
-          onOpenRecoveryPlanner={() => {
-            setMobileSupportToolsOpen(false);
-            setActiveStage('homeSetup');
-          }}
-          onPrenatalAction={(term) => {
-            setMobileSupportToolsOpen(false);
-            openPrenatalSupportPack(term);
-          }}
-          onToggleTask={toggleTask}
-          open={mobileSupportToolsOpen}
-          quickTools={quickToolCards}
-          supportTasks={supportTasks}
-          translateText={translateText}
-          winCelebration={winCelebration}
-        />
-
-        <div className="min-w-0 space-y-6 md:space-y-8">
-          <MainGuideMobilePathNav
-            activeStage={activeStage}
-            currentCard={mobileGuideCards.length ? guideStep + 1 : 0}
-            darkMode={darkMode}
-            onSelectStage={(key) => {
-              if (key === 'dashboard') {
-                navigateWithinApp('/partner-dashboard');
-                return;
-              }
-              setActiveStage(key);
-            }}
-            stages={Object.entries(guideData).map(([id, data]) => ({ id, icon: data.icon, title: data.title }))}
-            totalCards={mobileGuideCards.length}
-            translateText={translateText}
-          />
-
-          <div className={`premium-tab-rail hidden grid-cols-6 gap-2 rounded-[1.55rem] border p-1.5 transition-colors md:grid lg:hidden ${darkMode ? 'border-slate-800 bg-slate-900/92 shadow-xl' : 'border-slate-200 bg-white shadow-sm'}`}>
-            {Object.entries(guideData).map(([key, data]) => (
-              <button
-                key={key}
-                onClick={() => {
-                  if (key === 'dashboard') {
-                    navigateWithinApp('/partner-dashboard');
-                    return;
-                  }
-                  setActiveStage(key);
-                }}
-                className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-[1.15rem] px-3 py-4 text-sm font-extrabold transition-all ${
-                  activeStage === key
-                    ? 'scale-[1.01] bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white shadow-xl shadow-indigo-950/15'
-                    : darkMode
-                      ? 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
-                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
-                }`}
-              >
-                <div className={`rounded-xl p-2 transition-all ${activeStage === key ? 'bg-white/20' : darkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
-                  {React.cloneElement(data.icon, { className: 'h-5 w-5' })}
-                </div>
-                <span>{translateText(data.title)}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="px-1 sm:px-2">
-            <h2 className={`text-2xl font-black tracking-tight transition-colors sm:text-3xl ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              {translateText(guideData[activeStage].title)}
-            </h2>
-            <p className={`mt-2 max-w-2xl text-sm font-semibold leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>{translateText(guideData[activeStage].description)}</p>
-          </div>
-
-          {isDashboardStage ? (
-            <React.Suspense
-              fallback={
-                <div className={`rounded-2xl border p-8 text-center text-sm ${darkMode ? 'border-slate-800 bg-slate-900 text-slate-300' : 'border-slate-200 bg-white text-slate-600'}`}>
-                  {translateText('Loading partner dashboard...')}
-                </div>
-              }
-            >
-              <PartnerDashboardModule
-                embedded
-                darkMode={darkMode}
-                onExit={() => setActiveStage('prenatal')}
-                language={language}
-                onLanguageChange={selectLanguage}
-                translateText={translateText}
-              />
-            </React.Suspense>
-          ) : isKeyTermsStage ? (
-            <KeyTermsPanel darkMode={darkMode} translateText={translateText} />
-          ) : (
-            <>
-              <div className="hidden">
-                {activeStage === 'prenatal' && <PregnancyAnatomy darkMode={darkMode} translateText={translateText} />}
-                {activeStage === 'labor' && <LaborDeliveryGuide darkMode={darkMode} translateText={translateText} />}
-                {activeStage === 'postpartum' && <PostpartumRecoveryGuide darkMode={darkMode} translateText={translateText} />}
-              </div>
-
-              {currentGuideCard && (
-                <FlippableCard
-                  key={currentGuideCard.id}
-                  item={currentGuideCard.card}
-                  darkMode={darkMode}
-                  translateText={translateText}
-                  stageTitle={guideData[activeStage].title}
-                  cardNumber={guideStep + 1}
-                  totalCards={mobileGuideCards.length}
-                  canBack={guideStep > 0}
-                  canNext={guideStep < mobileGuideCards.length - 1}
-                  onBack={() => setGuideStep((current) => Math.max(0, current - 1))}
-                  onNext={() => setGuideStep((current) => Math.min(mobileGuideCards.length - 1, current + 1))}
-                />
-              )}
-
-              <div className={`premium-surface group relative overflow-hidden rounded-[1.75rem] border p-6 transition-colors sm:p-7 ${darkMode ? 'border-slate-800 bg-slate-900/92 shadow-xl' : 'border-slate-200 bg-white shadow-sm'}`}>
-                <div className="absolute -right-32 -top-32 h-64 w-64 rounded-full bg-rose-500/5 blur-[100px]" />
-                <div className="relative z-10">
-                  <h3 className={`mb-3 text-xl font-black transition-colors sm:text-2xl ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-                    {translateText('Mastering')} {translateText(guideData[activeStage].title)}
-                  </h3>
-                  <p className={`mb-5 max-w-2xl text-sm font-medium leading-relaxed transition-colors sm:text-base ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                    {translateText('Flip the cards above to see actionable tips for this stage. As a partner, your education is just as vital as hers to ensure a safe transition for the entire family.')}
-                  </p>
-                  <div className={`flex items-start gap-4 rounded-2xl border p-4 transition-colors ${darkMode ? 'border-slate-700 bg-slate-800/50' : 'border-slate-100 bg-slate-50'}`}>
-                    <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border shadow-sm transition-colors ${darkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-200 bg-white'}`}>
-                      <ShieldAlert className="h-6 w-6 text-rose-500" />
-                    </div>
-                    <div>
-                      <h4 className={`mb-1 font-bold transition-colors ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>{translateText('Support Protocol')}</h4>
-                      <p className="text-sm leading-relaxed text-slate-500">
-                        {translateText('Every pregnancy and labor is unique. Use these guidelines as a baseline, but always defer to the specific instructions given by your medical team.')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </>
+      <WelcomeHeader
+        key={pathname}
+        language={language}
+        options={LANGUAGE_OPTIONS}
+        onLanguage={selectLanguage}
+        darkMode={darkMode}
+        onTheme={() => setDarkMode(value => !value)}
+        inGuide={inGuide}
+        onNavigate={openWelcomeLink}
+      />
+      {!inGuide ? (
+        <>
+          <FamilyHome language={language} onNavigate={openWelcomeLink} />
+          <WelcomeFooter language={language} matchUrl={DOULA_MATCH_URL} />
+        </>
+      ) : (
+        <main id="public-main" tabIndex={-1}>
+          {supportStages.includes(stage) && (
+            <ConversationStarters
+              key={stage}
+              stage={stage}
+              language={language}
+              onStage={nextStage => navigate(publicGuidePath(nextStage))}
+              onExplore={exploreCards}
+            />
           )}
-        </div>
-      </main>
+          {guideReader}
+        </main>
       )}
 
-      <footer className={`mx-auto mt-20 max-w-7xl pb-16 pt-10 text-center transition-colors ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+      {inGuide && <footer className={`mx-auto max-w-7xl px-4 pb-10 pt-10 text-center transition-colors ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
         <div className="flex flex-col items-center gap-4">
-          <img
-            src={dieudonneDarkLogo}
-            alt="Dieudonne logo"
-            width="3172"
-            height="1041"
-            className={`h-11 w-auto object-contain sm:h-12 ${darkMode ? 'brightness-110' : ''}`}
-          />
+          <picture>
+            <source type="image/webp" srcSet="/assets/partner-wordmark.webp" />
+            <img
+              src={dieudonneDarkLogo}
+              alt="Dieudonne logo"
+              width="3172"
+              height="1041"
+              className={`h-11 w-auto object-contain sm:h-12 ${darkMode ? 'brightness-150' : ''}`}
+            />
+          </picture>
           <p className={`text-lg font-bold tracking-tight ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
             © 2026 Dieudonne Foundation
           </p>
           <a href="/privacy" className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'text-cyan-200' : 'text-cyan-800'}`}>
             {translateText('Privacy')}
           </a>
-          <p className={`text-sm font-medium uppercase tracking-[0.16em] ${darkMode ? 'text-slate-500' : 'text-slate-400'}`}>
+          <p className={`text-sm font-medium uppercase tracking-[0.16em] ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
             EQUIPPING EVERY MOTHER'S CHAMPION FOR THE JOURNEY AHEAD.
           </p>
-          <p className={`text-xs uppercase tracking-wide ${darkMode ? 'text-slate-600' : 'text-slate-400'}`}>
+          <p className={`text-xs uppercase tracking-wide ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
             SITE BUILT BY CHERY TALENT MANAGEMENT AGENCY
           </p>
         </div>
-      </footer>
+      </footer>}
     </div>
   );
 };

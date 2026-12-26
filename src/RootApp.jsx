@@ -138,7 +138,7 @@ export default function RootApp() {
         </React.Suspense>
       );
     }
-    return <App />;
+    return <App pathname={pathname} navigate={navigate} />;
   }, [changeLanguage, initialPartnerDarkMode, language, navigate, pathname, visitKey, translateText]);
 
   return page;
