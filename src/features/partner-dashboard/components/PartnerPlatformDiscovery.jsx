@@ -186,7 +186,7 @@ export default function PartnerPlatformDiscovery({
             {tx("Search Partner Platform")}
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-cyan-700 dark:text-cyan-300" strokeWidth={2} aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-[16px] top-1/2 h-[20px] w-[20px] -translate-y-1/2 text-cyan-700 dark:text-cyan-300" strokeWidth={2} aria-hidden="true" />
             <input
               id="partner-platform-search"
               type="search"
@@ -206,7 +206,7 @@ export default function PartnerPlatformDiscovery({
               }}
               placeholder={tx("Search lessons, guides, videos, and safety topics")}
               autoComplete="off"
-              className="h-14 w-full rounded-2xl border border-slate-300 bg-white pl-12 pr-14 text-base font-semibold text-slate-950 shadow-sm outline-none transition-colors placeholder:font-medium placeholder:text-slate-500 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15 [&::-webkit-search-cancel-button]:appearance-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400"
+              className="h-14 w-full rounded-2xl border border-slate-300 bg-white pl-[48px] pr-[56px] text-base font-semibold text-slate-950 shadow-sm outline-none transition-colors placeholder:font-medium placeholder:text-slate-500 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15 [&::-webkit-search-cancel-button]:appearance-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400"
               aria-describedby="partner-search-status"
             />
             {query && (
@@ -216,7 +216,7 @@ export default function PartnerPlatformDiscovery({
                   setQuery("");
                   resetAskState();
                 }}
-                className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="absolute right-[6px] top-1/2 flex h-[44px] w-[44px] -translate-y-1/2 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 aria-label={tx("Clear search")}
               >
                 <X className="h-4 w-4" strokeWidth={2} aria-hidden="true" />

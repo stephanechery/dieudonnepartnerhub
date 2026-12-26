@@ -50,7 +50,7 @@ export default function DashboardShell({
   // Keep the compact Maternal Data header treatment consistent across the
   // Partner Platform. Embedded uses retain their smaller host-controlled shell.
   const useMaternalDataHeaderTreatment = !embedded;
-  const evidencePage = ["data", "resources"].includes(activeItem) && !embedded;
+  const compactHeader = ["data", "resources", "guides"].includes(activeItem) && !embedded;
 
   const identityBlock = (
     <div className="flex min-w-0 items-center gap-3 sm:items-start sm:gap-4">
@@ -64,7 +64,7 @@ export default function DashboardShell({
           {useMaternalDataHeaderTreatment ? tx("Partner Platform") : currentPageLabel}
         </p>
         <h1 className={`text-lg font-black leading-tight tracking-tight sm:text-2xl md:text-2xl xl:text-[1.75rem] ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
-          <span className="break-words [overflow-wrap:anywhere] md:hidden">{evidencePage ? currentPageLabel : tx("Partner Platform")}</span>
+          <span className="break-words [overflow-wrap:anywhere] md:hidden">{compactHeader ? currentPageLabel : tx("Partner Platform")}</span>
           <span className="hidden md:inline">
             {useMaternalDataHeaderTreatment
               ? currentPageLabel
@@ -89,7 +89,7 @@ export default function DashboardShell({
       onClick={() => setSidebarVisible(true)}
       aria-controls="partner-platform-sidebar"
       aria-expanded="false"
-      className={`${useMaternalDataHeaderTreatment ? "hidden min-h-10" : "hidden min-h-11"} items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 md:inline-flex ${
+      className={`hidden min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 md:inline-flex ${
         darkMode
           ? "border-cyan-300/25 bg-cyan-300/10 text-cyan-100 hover:bg-cyan-300/15 focus-visible:ring-offset-slate-900"
           : "border-cyan-200 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 focus-visible:ring-offset-white"
@@ -119,7 +119,7 @@ export default function DashboardShell({
     <button
       type="button"
       onClick={onNavigateHome}
-      className={`${useMaternalDataHeaderTreatment ? "hidden min-h-10 items-center justify-center md:inline-flex" : "hidden min-h-10 w-full items-center justify-center sm:min-h-0 sm:w-auto sm:justify-start sm:px-3 md:flex"} gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition ${
+      className={`${useMaternalDataHeaderTreatment ? "hidden min-h-11 items-center justify-center md:inline-flex" : "hidden min-h-11 w-full items-center justify-center sm:min-h-0 sm:w-auto sm:justify-start sm:px-3 md:flex"} gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition ${
         darkMode
           ? "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
           : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
@@ -133,7 +133,7 @@ export default function DashboardShell({
     <button
       type="button"
       onClick={onLogout}
-      className={`${useMaternalDataHeaderTreatment ? "hidden min-h-10 items-center justify-center border md:inline-flex" : "hidden min-h-10 w-full items-center justify-center sm:min-h-0 sm:w-auto sm:justify-start sm:px-3 md:flex"} gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${
+      className={`${useMaternalDataHeaderTreatment ? "hidden min-h-11 items-center justify-center border md:inline-flex" : "hidden min-h-11 w-full items-center justify-center sm:min-h-0 sm:w-auto sm:justify-start sm:px-3 md:flex"} gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${
         useMaternalDataHeaderTreatment
           ? darkMode
             ? "border-rose-400/20 bg-transparent text-rose-200 hover:bg-rose-400/10"
@@ -175,7 +175,7 @@ export default function DashboardShell({
           />
         )}
 
-        <div className={embedded ? "w-full" : "min-w-0 flex-1 md:px-8 md:py-7 lg:px-10"}>
+        <div className={embedded ? "w-full" : "min-w-0 flex-1 [overflow-wrap:anywhere] md:px-8 md:py-7 lg:px-10"}>
           <header
             className={`${useMaternalDataHeaderTreatment ? "mb-4 block px-3 py-3 sm:px-4 sm:py-4" : "mb-4 flex flex-col justify-between gap-3 px-3 py-3 sm:mb-6 sm:gap-4 sm:px-5 sm:py-5 md:flex-row md:items-center"} rounded-[1.5rem] border sm:rounded-[1.75rem] ${
               darkMode
@@ -183,7 +183,7 @@ export default function DashboardShell({
                 : "border-slate-200 bg-white/95 shadow-sm"
             }`}
           >
-            {evidencePage ? (
+            {compactHeader ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {identityBlock}
                 <div className="flex flex-wrap items-center gap-2">

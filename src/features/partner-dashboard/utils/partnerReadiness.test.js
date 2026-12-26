@@ -42,7 +42,7 @@ test("new external resources remain searchable, dated and source-bound", () => {
   for (const id of ["loss-grief", "father-education"]) {
     const item = resourceSections.flatMap(section => section.resources).find(item => item.id === id);
     assert.equal(item.actions[0].href, item.source.href);
-    assert.equal(item.source.checkedOn, "2026-11-01");
+    assert.equal(item.source.checkedOn, "2026-12-25");
   }
   assert.ok(resourceSources.psiLoss.href.startsWith("https://postpartum.net/"));
 });

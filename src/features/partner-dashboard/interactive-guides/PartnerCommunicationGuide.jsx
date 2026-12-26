@@ -241,7 +241,7 @@ export default function PartnerCommunicationGuide({ darkMode, onToggleTheme, lan
   const kpis=[
     {value:"7",label:lang==="en"?"CONVERSATION TOPICS":lang==="es"?"TEMAS DE CONVERSACIÓN":lang==="ht"?"SIJÈ KONVÈSASYON":"SUJETS DE CONVERSATION"},
     {value:"12",label:lang==="en"?"FEARS NAMED":lang==="es"?"MIEDOS NOMBRADOS":lang==="ht"?"PÈ NOME":"PEURS NOMMÉES"},
-    {value:NOT_SAY[lang].length,label:lang==="en"?"PHRASES TO NEVER SAY":lang==="es"?"FRASES QUE NUNCA DECIR":lang==="ht"?"FRAZ POU JANM DI":"PHRASES À NE JAMAIS DIRE"},
+    {value:NOT_SAY[lang].length,label:lang==="en"?"PHRASES TO AVOID":lang==="es"?"FRASES QUE CONVIENE EVITAR":lang==="ht"?"FRAZ POU EVITE":"PHRASES À ÉVITER"},
     {value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES"},
   ];
 
@@ -254,7 +254,12 @@ export default function PartnerCommunicationGuide({ darkMode, onToggleTheme, lan
     {reading && <div className="max-w-prose space-y-3">{splitReading(reading.text).map(t=><p key={t}>{t}</p>)}</div>}
     {section===1 && <BirthPreferences d={d}/>}
     {section===3 && <Fears d={d} ui={ui}/>}
-    {section===5 && <><p className="max-w-prose">{lang==="en"?"These are real things that partners say, usually with good intentions. All of them land badly. None of them are helpful. Knowing what not to say is as important as knowing what to say.":lang==="es"?"Estas son cosas reales que dicen las parejas, generalmente con buenas intenciones. Todas ellas tienen un impacto negativo. Saber qué no decir es tan importante como saber qué decir.":lang==="ht"?"Sa yo se bagay reyèl patnè di, souvan ak bon entansyon. Yo tout aterir mal. Konnen kisa pou pa di osi enpòtan pase konnen kisa pou di.":"Ce sont des choses réelles que disent les partenaires, généralement avec de bonnes intentions. Elles atterrissent toutes mal. Savoir quoi ne pas dire est aussi important que savoir quoi dire."}</p>
+    {section===5 && <><p className="max-w-prose">{{
+      en:"Even when you mean well, these phrases can hurt. Knowing what to avoid can be as helpful as knowing what to say.",
+      es:"Aunque tengas buenas intenciones, estas frases pueden doler. Saber qué evitar puede ser tan útil como saber qué decir.",
+      fr:"Même avec les meilleures intentions, ces mots peuvent blesser. Savoir quelles phrases éviter peut être aussi utile que de savoir quoi dire.",
+      ht:"Menm lè w gen bon entansyon, pawòl sa yo ka fè mal. Konnen ki pawòl pou w evite ka itil menm jan ak konnen sa pou w di.",
+    }[lang]}</p>
       <ol className="max-w-prose space-y-4">{NOT_SAY[lang].map(item=><li key={item.say} className="space-y-2 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
         <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">{ui.say}</p><blockquote className="text-lg font-semibold">{item.say}</blockquote>
         <p className="text-sm font-semibold">{ui.why}</p><p>{item.why}</p></li>)}</ol></>}

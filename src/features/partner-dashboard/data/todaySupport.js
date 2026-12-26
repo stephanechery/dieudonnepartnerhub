@@ -59,14 +59,14 @@ export const todaySupportPlans = [
     action:
       "Take over one physical task before she has to ask, then bring water and a snack she can tolerate.",
     watchPoint:
-      "If headache, vision changes, severe pain, bleeding, or sudden swelling appears, contact the care team promptly.",
+      "Get medical care immediately for urgent warning signs such as a severe or worsening headache, vision changes, severe pain, bleeding or sudden, severe swelling.",
     phrase:
       "I can handle this part. Tell me what feels hardest right now, and I will help lower the load.",
     resource: {
-      type: "lesson",
-      moduleId: "prenatal",
-      lessonId: "prenatal-foundations",
-      label: "Open Prenatal Foundations",
+      type: "guide",
+      guideId: "partner-trimester-guide",
+      sectionId: "why-you-matter",
+      label: "How to help during pregnancy",
     },
   },
   {
@@ -81,8 +81,9 @@ export const todaySupportPlans = [
       "Before we leave, can we make sure we understand what to watch for and when to call?",
     resource: {
       type: "guide",
-      guideId: "partner-communication-guide",
-      label: "Open Communication Guide",
+      guideId: "partner-anatomy-guide",
+      sectionId: "navigating-appointments",
+      label: "Questions for the visit",
     },
   },
   {
@@ -98,7 +99,8 @@ export const todaySupportPlans = [
     resource: {
       type: "guide",
       guideId: "partner-labor-guide",
-      label: "Open Labor Readiness Guide",
+      sectionId: "physical-support",
+      label: "Practice comfort techniques",
     },
   },
   {
@@ -114,7 +116,8 @@ export const todaySupportPlans = [
     resource: {
       type: "guide",
       guideId: "partner-postpartum-guide",
-      label: "Open Postpartum Recovery Guide",
+      sectionId: "protecting-her-sleep",
+      label: "Help her get some rest",
     },
   },
   {
@@ -124,13 +127,14 @@ export const todaySupportPlans = [
     action:
       "Set up water, food, burp cloths, a phone charger, and a clean surface before the next feeding window.",
     watchPoint:
-      "Call for feeding help if pain, fever, red breast streaks, poor diaper output, or ongoing latch problems appear.",
+      "Get medical care immediately for fever. Call the care team for pain, red streaks on the breast, too few wet diapers or trouble latching.",
     phrase:
       "You are not failing. I will handle the setup so you can focus on feeding and recovering.",
     resource: {
       type: "guide",
       guideId: "partner-feeding-guide",
-      label: "Open Feeding Support Guide",
+      sectionId: "your-role-at-every-feeding",
+      label: "Help with the next feeding",
     },
   },
   {
@@ -145,7 +149,8 @@ export const todaySupportPlans = [
     resource: {
       type: "guide",
       guideId: "partner-mentalhealth-guide",
-      label: "Open Mental Health Support Guide",
+      sectionId: "supporting-each-other",
+      label: "Ways to listen and check in",
     },
   },
   {
@@ -160,7 +165,8 @@ export const todaySupportPlans = [
     resource: {
       type: "guide",
       guideId: "partner-village-guide",
-      label: "Open Support Village Guide",
+      sectionId: "building-the-postpartum-village",
+      label: "Organize help at home",
     },
   },
   {
@@ -168,13 +174,14 @@ export const todaySupportPlans = [
     context: "urgent",
     title: "Take the concern seriously",
     action:
-      "Call the care team now, or use emergency care if warning signs are severe or fast-moving.",
+      "Get medical care immediately for urgent warning signs. In the U.S., call 911 if anyone is in immediate danger.",
     watchPoint:
       "Do not wait with chest pain, trouble breathing, seizure, severe headache, vision changes, heavy bleeding, fainting, or thoughts of self-harm.",
     phrase: "I believe you. We are going to get help now and explain clearly what changed.",
     resource: {
       type: "guide",
       guideId: "partner-complications-guide",
+      sectionId: "when-it-gets-hard",
       label: "Open Warning Signs Guide",
     },
     urgent: true,

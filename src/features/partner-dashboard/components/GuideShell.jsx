@@ -18,7 +18,7 @@ const languageOptions = [
 ];
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:focus-visible:outline-cyan-200";
 
 const positionLabels = {
   en: ["Reading position","Sections marked complete","Undo completion for this section","Not marked complete","Mark this section complete"],
@@ -63,7 +63,7 @@ function GuideMap({
             <span
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-black ${
                 isComplete
-                  ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-400"
+                  ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-800 dark:text-emerald-200"
                   : isCurrent
                     ? "border-cyan-400 bg-cyan-400 text-slate-950"
                     : darkMode
@@ -91,6 +91,7 @@ export default function GuideShell({
   sectionLabels,
   completedSections,
   completionPercent,
+  canSave = true,
   onSelectSection,
   onToggleComplete,
   onReturnToGuides,
@@ -107,19 +108,31 @@ export default function GuideShell({
   const positionText = `${tx("Section")} ${position} ${tx("of")} ${total}`;
   const markedText = `${markedLabel}: ${completedSections.size}/${total}`;
   const mobileMapRef = useRef(null);
+  const chapterRef = useRef(null);
+  const previous = useRef(activeSection);
   const isCurrentComplete = completedSections.has(sectionIds[activeSection]);
 
+  function focusChapter() {
+    chapterRef.current?.focus({ preventScroll: true });
+    chapterRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if (previous.current === activeSection) return;
+    previous.current = activeSection;
+    if (mobileMapRef.current) mobileMapRef.current.open = false;
+    const frame = window.requestAnimationFrame(focusChapter);
+    return () => window.cancelAnimationFrame(frame);
   }, [activeSection]);
 
   const selectFromMap = (index) => {
     onSelectSection(index);
     if (mobileMapRef.current) mobileMapRef.current.open = false;
+    if (index === activeSection) focusChapter();
   };
 
   return (
-    <section className="space-y-4 pb-36 sm:pb-28 lg:pb-8">
+    <section className="space-y-4 pb-4 [overflow-wrap:anywhere] lg:pb-8" lang={language}>
       <header
         className={`rounded-[1.5rem] border p-4 shadow-sm sm:p-5 ${
           darkMode
@@ -147,7 +160,7 @@ export default function GuideShell({
                 aria-label={tx("Select language")}
                 value={language}
                 onChange={(event) => onLanguageChange(event.target.value)}
-                className={`min-h-11 appearance-none rounded-xl border py-2 pl-9 pr-8 text-sm font-black ${focusRing} ${darkMode ? "border-slate-600 bg-slate-900 text-slate-100 focus-visible:ring-offset-slate-900" : "border-slate-300 bg-white text-slate-800 focus-visible:ring-offset-white"}`}
+                className={`min-h-11 w-full appearance-none rounded-xl border py-2 pl-9 pr-8 text-base font-bold sm:text-sm ${focusRing} ${darkMode ? "border-slate-600 bg-slate-900 text-slate-100" : "border-slate-300 bg-white text-slate-800"}`}
               >
                 {languageOptions.map((option) => (
                   <option key={option.code} value={option.code}>{option.label}</option>
@@ -171,7 +184,7 @@ export default function GuideShell({
           aria-valuenow={position}
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 transition-[width] motion-reduce:transition-none"
+            className="h-full rounded-full bg-gradient-to-r from-cyan-700 to-teal-700 transition-[width] motion-reduce:transition-none dark:from-cyan-300 dark:to-teal-300"
             style={{ width: `${100 * position / total}%` }}
           />
         </div>
@@ -182,9 +195,10 @@ export default function GuideShell({
         className={`group rounded-2xl border lg:hidden ${darkMode ? "border-slate-700 bg-slate-800" : "border-slate-200 bg-white"}`}
       >
         <summary className={`flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 font-black ${focusRing} ${darkMode ? "text-slate-100 focus-visible:ring-offset-slate-900" : "text-slate-900 focus-visible:ring-offset-white"}`}>
-          <BookOpen className="h-5 w-5 shrink-0 text-cyan-400" aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate">
-            {tx("Guide Map")} · {sectionLabels[activeSection]} · {activeSection + 1}/{sectionIds.length}
+          <BookOpen className="h-5 w-5 shrink-0 text-cyan-800 dark:text-cyan-200" aria-hidden="true" />
+          <span className="min-w-0 flex-1 text-sm">
+            {tx("Guide Map")} · {position}/{total}
+            <span className="block font-medium">{sectionLabels[activeSection]}</span>
           </span>
           <ChevronDown className="h-5 w-5 shrink-0 transition group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
         </summary>
@@ -203,7 +217,7 @@ export default function GuideShell({
       </details>
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
-        <aside className={`sticky top-4 hidden rounded-[1.5rem] border p-3 lg:block ${darkMode ? "border-slate-700 bg-slate-800/95" : "border-slate-200 bg-white"}`}>
+        <aside className={`sticky top-4 hidden max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[1.5rem] border p-3 lg:block ${darkMode ? "border-slate-700 bg-slate-800/95" : "border-slate-200 bg-white"}`}>
           <div className="mb-3 flex items-center justify-between gap-3 px-2 pt-1">
             <h3 className={`font-black ${darkMode ? "text-slate-100" : "text-slate-900"}`}>{tx("Guide Map")}</h3>
             <span className={`text-xs font-bold ${darkMode ? "text-slate-400" : "text-slate-500"}`}>{position}/{total}</span>
@@ -215,45 +229,23 @@ export default function GuideShell({
             darkMode={darkMode}
             sectionIds={sectionIds}
             sectionLabels={sectionLabels}
-            onSelectSection={onSelectSection}
+            onSelectSection={selectFromMap}
             translateText={translateText}
           />
         </aside>
-        <div className="min-w-0">{children}</div>
+        <div ref={chapterRef} tabIndex={-1} role="region" aria-label={`${positionText}: ${sectionLabels[activeSection]}`}
+          className={`min-w-0 scroll-mt-4 rounded-2xl ${focusRing}`}>{children}</div>
       </div>
 
-      <div className={`fixed inset-x-3 z-40 rounded-[1.35rem] border p-2 shadow-2xl backdrop-blur-xl sm:inset-x-4 lg:sticky lg:bottom-4 lg:inset-x-auto ${darkMode ? "bottom-[6.9rem] border-slate-700 bg-slate-900/95 shadow-black/40" : "bottom-[6.9rem] border-slate-200 bg-white/95 shadow-slate-900/15"}`}>
-        <div className="grid grid-cols-3 gap-2 lg:grid-cols-[auto_auto_1fr_auto_auto_auto]">
-          <button
-            type="button"
-            onClick={onReturnToGuides}
-            className={`hidden min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-black lg:inline-flex ${focusRing} ${darkMode ? "border-slate-700 text-slate-200 hover:bg-slate-800 focus-visible:ring-offset-slate-900" : "border-slate-300 text-slate-700 hover:bg-slate-50 focus-visible:ring-offset-white"}`}
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {tx("Return to Guides")}
-          </button>
-          <button
-            type="button"
-            onClick={onReturnToGuides}
-            className={`hidden min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-black lg:inline-flex ${focusRing} ${darkMode ? "border-slate-700 text-slate-200 hover:bg-slate-800 focus-visible:ring-offset-slate-900" : "border-slate-300 text-slate-700 hover:bg-slate-50 focus-visible:ring-offset-white"}`}
-          >
-            <Bookmark className="h-4 w-4" aria-hidden="true" /> {tx("Save and exit")}
-          </button>
-          <span className="hidden lg:block" aria-hidden="true" />
-          <button
-            type="button"
-            disabled={activeSection === 0}
-            onClick={() => onSelectSection(activeSection - 1)}
-            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border px-2 text-xs font-black disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm ${focusRing} ${darkMode ? "border-slate-700 text-slate-200 hover:bg-slate-800 focus-visible:ring-offset-slate-900" : "border-slate-300 text-slate-700 hover:bg-slate-50 focus-visible:ring-offset-white"}`}
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {tx("Previous")}
-          </button>
+      <div data-guide-actions="" className={`rounded-[1.35rem] border p-3 shadow-sm ${darkMode ? "border-slate-700 bg-slate-800" : "border-slate-200 bg-white"}`}>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <button
             type="button"
             aria-pressed={isCurrentComplete}
             onClick={onToggleComplete}
-            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border px-2 text-xs font-black sm:text-sm ${focusRing} ${
+            className={`col-span-2 inline-flex sm:col-span-1 min-h-11 items-center justify-center gap-1 rounded-xl border px-3 py-2 text-sm font-bold ${focusRing} ${
               isCurrentComplete
-                ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-500"
+                ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-800 dark:text-emerald-200"
                 : darkMode
                   ? "border-cyan-400/60 text-cyan-200 hover:bg-cyan-400/10 focus-visible:ring-offset-slate-900"
                   : "border-cyan-500 text-cyan-800 hover:bg-cyan-50 focus-visible:ring-offset-white"
@@ -264,19 +256,34 @@ export default function GuideShell({
           </button>
           <button
             type="button"
+            disabled={activeSection === 0}
+            onClick={() => onSelectSection(activeSection - 1)}
+            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border px-2 py-2 text-sm font-black disabled:cursor-not-allowed disabled:opacity-40 ${focusRing} ${darkMode ? "border-slate-700 text-slate-200 hover:bg-slate-800 focus-visible:ring-offset-slate-900" : "border-slate-300 text-slate-700 hover:bg-slate-50 focus-visible:ring-offset-white"}`}
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {tx("Previous")}
+          </button>
+          <button
+            type="button"
             disabled={activeSection === sectionIds.length - 1}
             onClick={() => onSelectSection(activeSection + 1)}
-            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-2 text-xs font-black text-white shadow-lg shadow-cyan-950/20 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm ${focusRing} ${darkMode ? "focus-visible:ring-offset-slate-900" : "focus-visible:ring-offset-white"}`}
+            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-cyan-800 to-teal-700 px-2 py-2 text-sm font-black text-white shadow-lg shadow-cyan-950/20 disabled:cursor-not-allowed disabled:opacity-40 ${focusRing} ${darkMode ? "focus-visible:ring-offset-slate-900" : "focus-visible:ring-offset-white"}`}
           >
             {tx("Next")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="mt-2 flex items-center justify-center gap-4 lg:hidden">
-          <button type="button" onClick={onReturnToGuides} className={`min-h-11 text-xs font-black underline-offset-4 hover:underline ${focusRing} ${darkMode ? "text-slate-300 focus-visible:ring-offset-slate-900" : "text-slate-600 focus-visible:ring-offset-white"}`}>
-            {tx("Save and exit")}
+        {!canSave && (
+          <p role="status" className="mt-3 text-sm font-medium text-amber-900 dark:text-amber-200">
+            {tx("This browser couldn’t save your progress. You can keep reading, but new changes may be lost when you leave.")}
+          </p>
+        )}
+        <div className="mt-2 flex items-center justify-center gap-4">
+          {canSave && <>
+          <button type="button" onClick={onReturnToGuides} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-black underline-offset-4 hover:underline ${focusRing} ${darkMode ? "text-slate-300 focus-visible:ring-offset-slate-900" : "text-slate-600 focus-visible:ring-offset-white"}`}>
+            <Bookmark className="h-4 w-4 shrink-0" aria-hidden="true" /> {tx("Save and exit")}
           </button>
           <span className={darkMode ? "text-slate-600" : "text-slate-300"} aria-hidden="true">|</span>
-          <button type="button" onClick={onReturnToGuides} className={`min-h-11 text-xs font-black underline-offset-4 hover:underline ${focusRing} ${darkMode ? "text-slate-300 focus-visible:ring-offset-slate-900" : "text-slate-600 focus-visible:ring-offset-white"}`}>
+          </>}
+          <button type="button" onClick={onReturnToGuides} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-black underline-offset-4 hover:underline ${focusRing} ${darkMode ? "text-slate-300 focus-visible:ring-offset-slate-900" : "text-slate-600 focus-visible:ring-offset-white"}`}>
             {tx("Return to Guides")}
           </button>
         </div>

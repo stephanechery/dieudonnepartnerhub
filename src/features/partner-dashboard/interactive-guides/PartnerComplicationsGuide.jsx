@@ -11,11 +11,14 @@ const NAV={
 };
 
 
+// CDC follow-up interval and 2021 estimate: https://www.cdc.gov/maternal-infant-health/pregnancy-diabetes/index.html
+// https://www.cdc.gov/hearher/maternal-warning-signs/index.html
+// https://millionhearts.hhs.gov/tools-protocols/tools/hypertension-disorders-pregnancy.html
 const COMPLICATIONS={
   gd:{
     en:{title:"Gestational Diabetes: Your Role",
-      what:"Gestational diabetes (GD) is a form of diabetes that develops during pregnancy. It affects how cells use sugar and can cause elevated blood sugar levels. It typically develops in the second or third trimester and affects 6-9% of pregnancies. With proper management it does not prevent a healthy birth.",
-      her_experience:["Blood glucose testing 4+ times per day  -  finger pricks at specific times","Significant dietary changes  -  lower carbohydrate, higher protein, timed meals","Possible insulin injections if diet alone does not control blood sugar","Increased monitoring appointments and ultrasounds","Anxiety about the baby's size and health","Possible induction before 40 weeks"],
+      what:"Gestational diabetes (GD) develops during pregnancy and raises blood sugar. It often starts in the second or third trimester. Managing it helps support a healthy pregnancy and birth.",
+      her_experience:["Checking blood sugar at the times her care team recommends","Following a meal plan developed with her care team","Possible insulin injections if needed","Extra appointments or ultrasounds","Worries about the baby’s size and health","Possible discussion of inducing labor before 40 weeks"],
       your_role:[
         {action:"Learn the diet with her",detail:"Do not eat freely in front of her. If she cannot have pasta, do not make pasta. This is one of the highest-impact things you can do  -  reducing the food envy and making the diet feel like a team effort."},
         {action:"Help with blood glucose tracking",detail:"Learn how to use the glucometer. Help log the results. Notice patterns with her. This is tedious daily labor she should not have to do entirely alone."},
@@ -23,12 +26,12 @@ const COMPLICATIONS={
         {action:"Attend the nutrition counseling appointment",detail:"If one is offered, go. The information will make you a better support partner."},
         {action:"Prepare GD-friendly meals",detail:"Learn 3-5 meals that work within her dietary guidelines. This is one of the most practical forms of care available."},
       ],
-      after:"GD typically resolves after birth. She will be tested at 6-8 weeks postpartum. Women who had GD have a higher lifetime risk of developing Type 2 diabetes  -  healthy eating and exercise habits matter long term.",
+      after:"GD usually goes away after birth, but the risk of type 2 diabetes remains higher. Offer to help her arrange a diabetes test with her care team 4 to 12 weeks after birth.",
       discussion:"How has GD changed your daily routines? What has been hardest about managing this? What would make the dietary restrictions easier to live with?",
     },
     es:{title:"Diabetes Gestacional: Tu Rol",
-      what:"La diabetes gestacional (DG) es una forma de diabetes que se desarrolla durante el embarazo. Afecta cómo las células usan el azúcar y puede causar niveles elevados de azúcar en sangre. Afecta al 6-9% de los embarazos. Con manejo adecuado no impide un parto saludable.",
-      her_experience:["Pruebas de glucosa en sangre 4+ veces al día","Cambios dietéticos significativos  -  menos carbohidratos, más proteínas","Posibles inyecciones de insulina si la dieta sola no controla el azúcar","Aumento de citas de seguimiento y ultrasonidos","Posible inducción antes de las 40 semanas"],
+      what:"La diabetes gestacional (DG) aparece durante el embarazo y eleva el azúcar en la sangre. Suele comenzar en el segundo o tercer trimestre. Controlarla ayuda a tener un embarazo y un parto saludables.",
+      her_experience:["Medirse el azúcar en la sangre cuando lo indique su equipo de salud","Seguir un plan de alimentación acordado con su equipo de salud","Posibles inyecciones de insulina si las necesita","Citas o ecografías adicionales","Preocupación por el tamaño y la salud del bebé","Posible conversación sobre inducir el parto antes de las 40 semanas"],
       your_role:[
         {action:"Aprende la dieta con ella",detail:"No comas libremente frente a ella. Si no puede comer pasta, no hagas pasta. Reduce la envidia por la comida y hace que la dieta se sienta como un esfuerzo de equipo."},
         {action:"Ayuda con el seguimiento de glucosa",detail:"Aprende a usar el glucómetro. Ayuda a registrar los resultados. Nota los patrones con ella."},
@@ -36,25 +39,25 @@ const COMPLICATIONS={
         {action:"Asiste a la cita de nutrición",detail:"Si se ofrece una, ve. La información te hará un mejor apoyo."},
         {action:"Prepara comidas aptas para DG",detail:"Aprende 3-5 comidas que funcionen dentro de sus pautas dietéticas."},
       ],
-      after:"La DG típicamente se resuelve después del parto. Será evaluada a las 6-8 semanas postparto. Las mujeres que tuvieron DG tienen un mayor riesgo de diabetes tipo 2.",
+      after:"La DG suele desaparecer después del parto, pero el riesgo de diabetes tipo 2 sigue siendo mayor. Ofrécete a ayudarla a programar con su equipo de salud una prueba de diabetes entre 4 y 12 semanas después del parto.",
       discussion:"¿Cómo ha cambiado la DG tus rutinas diarias? ¿Qué ha sido lo más difícil de manejar? ¿Qué haría las restricciones dietéticas más fáciles de sobrellevar?",
     },
     ht:{title:"Dyabèt Gwosès: Wòl Ou",
-      what:"Dyabèt gwosès (DG) se yon fòm dyabèt ki devlope pandan gwosès. Li afekte 6-9% gwosès. Ak jestyon apwopriye li pa anpeche yon akouchman an sante.",
-      her_experience:["Tès glukoz san 4+ fwa pa jou","Chanjman dyetètik enpòtan  -  mwens kabohidrat, plis pwoteyin","Enjeksyon enselin posib si dyèt sèl pa kontwole sik","Ogmantasyon randevou suivi ak ekografi","Endiksyon posib anvan 40 semèn"],
+      what:"Dyabèt gwosès (DG) parèt pandan gwosès la epi li fè kantite sik nan san an monte. Li konn kòmanse nan dezyèm oswa twazyèm trimès la. Lè li kontwole dyabèt la, sa ka ede gwosès la ak akouchman an byen pase.",
+      her_experience:["Mezire sik nan san l nan lè ekip swen li a rekòmande","Suiv plan alimantasyon li fè ak ekip swen li a","Li ka bezwen piki ensilin","Randevou oswa ekografi anplis","Enkyetid pou gwosè ak sante tibebe a","Li ka pale ak ekip la sou posiblite pou yo pwovoke akouchman an anvan 40 semèn"],
       your_role:[
         {action:"Aprann dyèt la avèk li",detail:"Pa manje libreman devan li. Si li pa ka manje pâtes, pa fè pâtes. Sa diminye jalouzi manje ak fè dyèt la santi yon efò ekip."},
         {action:"Ede ak swivi glukoz",detail:"Aprann kòman itilize glukometè a. Ede anrejistre rezilta yo. Remake modèl avèk li."},
-        {action:"Janm di 'yon ti jan pa fè mal'",detail:"Li ka fè. Dyèt la preskri medikal. Pa minye li menm ak bon entansyon."},
+        {action:"Pa janm di « Yon ti kras p ap fè w anyen »",detail:"Respekte plan alimantasyon li te etabli ak ekip swen li a."},
         {action:"Asiste randevou konsèy nitrisyon",detail:"Si yo ofri youn, ale. Enfòmasyon an pral fè ou yon pi bon sipò."},
         {action:"Prepare repa apwopriye DG",detail:"Aprann 3-5 repa ki travay nan gid dyetètik li yo."},
       ],
-      after:"DG tipikman rezoud apre akouchman. Li pral teste nan 6-8 semèn apre akouchman. Fanm ki te gen DG gen plis risk pou devlope Dyabèt Tip 2.",
+      after:"DG konn disparèt apre akouchman, men risk pou l gen dyabèt tip 2 rete pi wo. Ofri pou w ede l pran randevou ak ekip swen li a pou l fè yon tès dyabèt ant 4 ak 12 semèn apre akouchman an.",
       discussion:"Kòman DG chanje woutinn jounalyè ou? Ki sa ki pi difisil nan jere sa a? Kisa ki ta fè restriksyon dyetètik yo pi fasil pou viv ak yo?",
     },
     fr:{title:"Diabète Gestationnel: Votre Rôle",
-      what:"Le diabète gestationnel (DG) est une forme de diabète qui se développe pendant la grossesse. Il affecte 6-9% des grossesses. Avec une gestion appropriée, il ne prévient pas un accouchement en bonne santé.",
-      her_experience:["Tests de glycémie 4+ fois par jour","Changements alimentaires significatifs  -  moins de glucides, plus de protéines","Injections d'insuline possibles si le régime seul ne contrôle pas la glycémie","Augmentation des rendez-vous de suivi et des échographies","Induction possible avant 40 semaines"],
+      what:"Le diabète gestationnel (DG) apparaît pendant la grossesse et augmente le taux de sucre dans le sang. Il survient souvent au deuxième ou au troisième trimestre. Sa prise en charge favorise le bon déroulement de la grossesse et de l’accouchement.",
+      her_experience:["Mesurer sa glycémie aux moments recommandés par son équipe soignante","Suivre un plan alimentaire défini avec son équipe soignante","Injections d’insuline si nécessaire","Rendez-vous ou échographies supplémentaires","Inquiétudes sur la taille et la santé du bébé","Discussion possible sur un déclenchement de l’accouchement avant 40 semaines"],
       your_role:[
         {action:"Apprenez le régime avec elle",detail:"Ne mangez pas librement devant elle. Si elle ne peut pas manger de pâtes, ne faites pas de pâtes. Cela réduit l'envie alimentaire et fait du régime un effort d'équipe."},
         {action:"Aidez au suivi de la glycémie",detail:"Apprenez à utiliser le glucomètre. Aidez à enregistrer les résultats. Remarquez les tendances avec elle."},
@@ -62,19 +65,19 @@ const COMPLICATIONS={
         {action:"Assistez au rendez-vous de conseil nutritionnel",detail:"Si un est proposé, allez-y. L'information fera de vous un meilleur soutien."},
         {action:"Préparez des repas adaptés au DG",detail:"Apprenez 3-5 repas qui fonctionnent dans ses directives alimentaires."},
       ],
-      after:"Le DG se résout généralement après l'accouchement. Elle sera testée à 6-8 semaines post-partum. Les femmes qui ont eu un DG ont un risque plus élevé de développer le diabète de type 2.",
+      after:"Le DG disparaît généralement après l’accouchement, mais le risque de diabète de type 2 reste plus élevé. Proposez de l’aider à organiser avec son équipe soignante un dépistage du diabète entre 4 et 12 semaines après l’accouchement.",
       discussion:"Comment le DG a-t-il changé vos routines quotidiennes? Qu'est-ce qui a été le plus difficile à gérer? Qu'est-ce qui rendrait les restrictions alimentaires plus faciles à vivre?",
     },
   },
   preeclampsia:{
     en:{title:"Preeclampsia: Warning Signs You Must Know",
-      what:"Preeclampsia is a serious condition that develops after 20 weeks of pregnancy, characterized by high blood pressure and signs of organ damage  -  most commonly to the liver and kidneys. It affects 5-8% of pregnancies and can progress rapidly. It is one of the leading causes of maternal mortality. It is not caused by anything she did wrong.",
-      warning_signs:["Severe headache that does not respond to acetaminophen","Visual changes: blurring, seeing spots or flashes, sensitivity to light","Severe pain in the upper right abdomen or shoulder  -  this is a critical sign","Sudden significant swelling of face, hands, or feet","Rapid weight gain (more than 2 lbs in a week from fluid)","Difficulty breathing"],
-      critical:"If she develops severe headache, vision changes, or upper right abdominal pain  -  do not wait for a scheduled appointment. Call her provider immediately or take her to the emergency room. These are signs of severe preeclampsia that can progress to seizure (eclampsia) or HELLP syndrome.",
+      what:"Preeclampsia causes high blood pressure and can affect organs such as the liver and kidneys. It usually starts after 20 weeks of pregnancy and can also start after birth. It can worsen quickly. It is not her fault.",
+      warning_signs:["A severe headache, or one that persists or gets worse","Vision changes such as blurring, spots, flashes or sensitivity to light","Severe pain in the upper right abdomen or shoulder","Sudden, marked swelling of the face, hands or feet","Sudden weight gain","Trouble breathing"],
+      critical:"If she has any of these signs, help her get medical care immediately. Do not wait for an appointment or a callback. Severe complications can include seizures (eclampsia) or HELLP syndrome.",
       your_role:[
         "Know the warning signs. Memorize them.",
         "Do not dismiss any of these symptoms as 'just pregnancy'",
-        "Be the one who insists on calling the provider when she tries to wait it out",
+        "Listen to her concerns. Offer to call or go with her as she gets care right away",
         "Know which hospital she will deliver at and the fastest route",
         "If she is admitted for monitoring: be present, take notes, ask questions",
         "Learn to take her blood pressure if home monitoring is prescribed",
@@ -82,13 +85,13 @@ const COMPLICATIONS={
       discussion:"Do you know the warning signs of preeclampsia? Have you memorized them? What would you do if she developed a severe headache in the middle of the night?",
     },
     es:{title:"Preeclampsia: Señales de Advertencia que Debes Conocer",
-      what:"La preeclampsia es una condición seria que se desarrolla después de las 20 semanas de embarazo, caracterizada por presión arterial alta y signos de daño orgánico. Afecta al 5-8% de los embarazos y puede progresar rápidamente. Es una de las principales causas de mortalidad materna.",
-      warning_signs:["Dolor de cabeza severo que no responde al acetaminofén","Cambios visuales: visión borrosa, ver manchas o destellos","Dolor severo en el abdomen superior derecho o hombro  -  señal crítica","Hinchazón repentina significativa de cara, manos o pies","Aumento de peso rápido (más de 1 kg en una semana)","Dificultad para respirar"],
-      critical:"Si desarrolla dolor de cabeza severo, cambios visuales o dolor abdominal superior derecho  -  no esperes una cita programada. Llama a su proveedor inmediatamente o llévala a urgencias.",
+      what:"La preeclampsia eleva la presión arterial y puede afectar órganos como el hígado y los riñones. Suele aparecer después de las 20 semanas de embarazo y también puede aparecer después del parto. Puede empeorar rápidamente. No es culpa de ella.",
+      warning_signs:["Dolor de cabeza intenso o que persiste o empeora","Cambios en la visión, como visión borrosa, manchas, destellos o sensibilidad a la luz","Dolor intenso en la parte superior derecha del abdomen o en el hombro","Hinchazón repentina y marcada de la cara, las manos o los pies","Aumento repentino de peso","Dificultad para respirar"],
+      critical:"Ante cualquiera de estas señales, ayúdala a recibir atención médica de inmediato. No esperes una cita ni a que te devuelvan la llamada. Las complicaciones graves pueden incluir convulsiones (eclampsia) o el síndrome HELLP.",
       your_role:[
         "Conoce las señales de advertencia. Memorízalas.",
         "No desestimes ninguno de estos síntomas como 'solo embarazo'",
-        "Sé quien insiste en llamar al proveedor cuando ella intenta esperar",
+        "Escucha sus inquietudes. Ofrécete a llamar o a acompañarla para que reciba atención de inmediato",
         "Conoce cuál hospital para el parto y la ruta más rápida",
         "Si es ingresada para monitoreo: sé presente, toma notas, haz preguntas",
         "Aprende a tomar su presión arterial si se prescribe monitoreo en casa",
@@ -96,13 +99,13 @@ const COMPLICATIONS={
       discussion:"¿Conoces las señales de advertencia de la preeclampsia? ¿Las has memorizado? ¿Qué harías si desarrollara un dolor de cabeza severo en medio de la noche?",
     },
     ht:{title:"Preyeklampsi: Siy Avètisman Ou Dwe Konnen",
-      what:"Preyeklampsi se yon kondisyon grav ki devlope apre 20 semèn gwosès, karakterize pa tansyon wo ak siy domaj ògàn. Li afekte 5-8% gwosès epi ka pwogresi rapidman. Se youn nan pi gwo kòz mortalite manman.",
-      warning_signs:["Tèt fè mal grav ki pa reponn ak acetaminofèn","Chanjman vizyon: bwouya, wè tach oswa flash","Doulè grav nan vant anlè dwat oswa zepòl  -  siy kritik","Anfle sibit enpòtan nan figi, men, oswa pye","Pran pwa rapid (plis pase 1 kg nan yon semèn)","Difikilte respire"],
-      critical:"Si li devlope tèt fè mal grav, chanjman vizyon, oswa doulè vant anlè dwat  -  pa tann yon randevou planifye. Rele pwofesyonèl li imedyatman oswa pote li nan sal ijans.",
+      what:"Preyeklampsi fè tansyon monte epi li ka afekte ògàn tankou fwa ak ren. Anjeneral li kòmanse apre 20 semèn gwosès, men li ka parèt apre akouchman tou. Li ka vin pi grav byen vit. Se pa fòt li.",
+      warning_signs:["Gwo tèt fè mal oswa tèt fè mal ki pa pase oswa ki vin pi rèd","Chanjman nan vizyon: li wè twoub, li wè tach oswa ekla, oubyen limyè deranje l","Gwo doulè anwo vant lan sou bò dwat oswa nan zepòl","Figi, men oswa pye ki vin anfle anpil bridsoukou","Pran pwa bridsoukou","Difikilte pou respire"],
+      critical:"Si li gen youn nan siy sa yo, ede l jwenn swen medikal tousuit. Pa tann yon randevou ni pa tann yo rele w tounen. Konplikasyon grav yo ka gen ladan yo konvilsyon (eklanpsi) oswa sendwòm HELLP.",
       your_role:[
         "Konnen siy avètisman yo. Memorize yo.",
         "Pa rejte okenn nan sentòm sa yo kòm 'jis gwosès'",
-        "Se ou ki enstike rele pwofesyonèl lè li eseye tann",
+        "Koute sa k ap enkyete l. Ofri pou w rele oswa akonpaye l pou l jwenn swen tousuit",
         "Konnen ki lopital pou akouchman ak wout ki pi rapid",
         "Si yo admèt li pou siveyans: prezan, pran nòt, poze kesyon",
         "Aprann pran tansyon li si siveyans lakay preskri",
@@ -110,13 +113,13 @@ const COMPLICATIONS={
       discussion:"Eske ou konnen siy avètisman preyeklampsi? Eske ou memorize yo? Kisa ou ta fè si li ta devlope yon tèt fè mal grav nan mitan lannuit?",
     },
     fr:{title:"Prééclampsie: Signes d'Alerte que Vous Devez Connaître",
-      what:"La prééclampsie est une condition grave qui se développe après 20 semaines de grossesse, caractérisée par une tension artérielle élevée et des signes de dommages aux organes. Elle affecte 5-8% des grossesses et peut progresser rapidement. C'est l'une des principales causes de mortalité maternelle.",
-      warning_signs:["Maux de tête sévères ne répondant pas au paracétamol","Changements visuels: vision floue, voir des points ou des éclairs","Douleur sévère dans l'abdomen supérieur droit ou l'épaule  -  signe critique","Gonflement soudain et significatif du visage, des mains ou des pieds","Prise de poids rapide (plus de 1 kg en une semaine)","Difficulté à respirer"],
-      critical:"Si elle développe des maux de tête sévères, des changements visuels ou des douleurs abdominales supérieures droites  -  n'attendez pas un rendez-vous prévu. Appelez immédiatement son prestataire ou amenez-la aux urgences.",
+      what:"La prééclampsie entraîne une hypertension et peut toucher des organes comme le foie et les reins. Elle apparaît généralement après 20 semaines de grossesse, mais peut aussi survenir après l’accouchement. Elle peut s’aggraver rapidement. Ce n’est pas sa faute.",
+      warning_signs:["Mal de tête intense, persistant ou qui s’aggrave","Troubles de la vue : vision floue, taches, éclairs ou sensibilité à la lumière","Douleur intense en haut à droite du ventre ou à l’épaule","Gonflement soudain et marqué du visage, des mains ou des pieds","Prise de poids soudaine","Difficulté à respirer"],
+      critical:"Si l’un de ces signes apparaît, aidez-la à obtenir des soins médicaux immédiatement. N’attendez ni un rendez-vous ni un rappel. Les complications graves peuvent inclure des convulsions (éclampsie) ou le syndrome HELLP.",
       your_role:[
         "Connaissez les signes d'alerte. Mémorisez-les.",
         "Ne minimisez aucun de ces symptômes comme 'juste la grossesse'",
-        "Soyez celui qui insiste pour appeler le prestataire quand elle essaie d'attendre",
+        "Écoutez ses préoccupations. Proposez de téléphoner ou de l’accompagner pour qu’elle reçoive des soins sans attendre",
         "Connaissez quel hôpital pour l'accouchement et le chemin le plus rapide",
         "Si elle est admise pour surveillance: soyez présent, prenez des notes, posez des questions",
         "Apprenez à prendre sa tension artérielle si une surveillance à domicile est prescrite",
@@ -124,9 +127,11 @@ const COMPLICATIONS={
       discussion:"Connaissez-vous les signes d'alerte de la prééclampsie? Les avez-vous mémorisés? Que feriez-vous si elle développait des maux de tête sévères au milieu de la nuit?",
     },
   },
+  // https://medlineplus.gov/ency/article/001488.htm
+  // https://www.cdc.gov/stillbirth/data-research/index.html
   loss:{
     en:{title:"Pregnancy Loss: How to Walk Alongside Her",
-      what:"Approximately 1 in 4 known pregnancies ends in miscarriage. Stillbirth affects approximately 1 in 100 pregnancies. These are not rare events. They are not talked about enough, and partners are frequently the most isolated people in the room  -  expected to be strong while experiencing their own profound grief.",
+      what:"Among women who know they are pregnant, about 10% to 25% experience a miscarriage. In the U.S., about 1 in 175 births is a stillbirth. People often struggle to talk about loss. Partners may feel alone, expected to be strong while grieving too.",
       her_grief:["She may feel her body failed her  -  this is almost never true, and rarely something that could have been prevented","She may feel guilt, even without logical cause","She may feel angry  -  at you, at pregnant people, at the world","She may not want comfort, information, or silver linings","She may need to talk about the baby as a baby  -  not a pregnancy, not a loss","Her grief does not have a timeline. Yours does not either."],
       your_grief:["Your grief is real even if it is less visible","You may feel pressure to be strong for her while having no one to be strong for you","You may have processed differently  -  faster or slower  -  and this can create distance","Finding someone to talk to  -  a therapist, a trusted friend, a loss support group  -  is not betrayal","Your grief does not have to look like hers to be valid"],
       what_to_say:[
@@ -136,53 +141,53 @@ const COMPLICATIONS={
         {say:"I loved them too.",why:"Acknowledges that the loss is shared."},
         {say:"I do not know what to say but I am not going anywhere.",why:"Honesty about helplessness without abandonment."},
       ],
-      avoid:["At least you know you can get pregnant","Everything happens for a reason","You can always try again","It was so early","At least it happened now and not later","She is in a better place","Try to stay positive"],
-      practical:["Handle the paperwork and calls she cannot make","Research whether they want any remembrance items  -  some hospitals offer footprints, photos, or a memory box","Ask about a memorial or ritual if that would be meaningful","Check in consistently in the weeks after  -  the world moves on faster than she does","Mark the due date in your calendar and acknowledge it"],
+      avoid:["At least you know you can get pregnant","Everything happens for a reason","You can always try again","It was so early","At least it happened now and not later","The baby is in a better place","Try to stay positive"],
+      practical:["Offer to handle paperwork and calls if she wants","Ask whether she wants a keepsake such as footprints, photos or a memory box, and what the hospital can offer","Ask if a memorial or ritual would be meaningful to her","Keep checking in during the weeks that follow","Note the due date and ask how she would like to acknowledge it"],
       discussion:"How did you experience the loss differently from her? What did you need that you did not get? What can you do to make sure both of your grief is acknowledged?",
     },
     es:{title:"Pérdida del Embarazo: Cómo Caminar a Su Lado",
-      what:"Aproximadamente 1 de cada 4 embarazos conocidos termina en aborto espontáneo. Los mortinatos afectan aproximadamente a 1 de cada 100 embarazos. Los compañeros son frecuentemente las personas más aisladas  -  se espera que sean fuertes mientras experimentan su propio dolor.",
-      her_grief:["Puede sentir que su cuerpo la falló  -  esto casi nunca es verdad","Puede sentir culpa, incluso sin causa lógica","Puede sentir ira  -  contigo, con personas embarazadas, con el mundo","Puede necesitar hablar del bebé como un bebé  -  no una pérdida","Su duelo no tiene cronograma. El tuyo tampoco."],
-      your_grief:["Tu duelo es real incluso si es menos visible","Puedes sentir presión de ser fuerte para ella sin nadie para ser fuerte para ti","Encontrar alguien con quien hablar no es traición","Tu duelo no tiene que verse como el de ella para ser válido"],
+      what:"Entre las mujeres que saben que están embarazadas, entre el 10 % y el 25 % tienen un aborto espontáneo. En Estados Unidos, aproximadamente 1 de cada 175 bebés nace sin vida. A menudo cuesta hablar de la pérdida. Como pareja, puedes sentirte a solas con tu duelo mientras los demás esperan que seas fuerte.",
+      her_grief:["Puede sentir que su cuerpo le falló. Recuérdale que no tiene la culpa","Puede sentir culpa sin motivo","Puede sentir enojo contigo, con las personas embarazadas o con el mundo","Tal vez no quiera consuelo, explicaciones ni que le busquen el lado positivo","Quizá necesite hablar de su bebé como un bebé, no solo de un embarazo o de una pérdida","Su duelo no tiene un plazo. El tuyo tampoco."],
+      your_grief:["Tu duelo es real aunque se note menos","Puedes sentir presión para ser fuerte sin tener quién te apoye","Pueden vivir el duelo a ritmos distintos y eso puede distanciarlos","Hablar con un terapeuta, una amistad de confianza o un grupo de apoyo al duelo no es una traición","Tu duelo no tiene que parecerse al de ella para ser válido"],
       what_to_say:[
         {say:"Lo siento mucho.",why:"Simple. Verdadero. No le pide nada."},
         {say:"No tienes que decir nada. Estoy aquí.",why:"Elimina la presión de expresar el duelo como otros esperan."},
-        {say:"Cuéntame sobre ellos.",why:"Trata al bebé como una persona digna de ser nombrada."},
-        {say:"Yo también los amaba.",why:"Reconoce que la pérdida es compartida."},
+        {say:"Háblame de tu bebé.",why:"Reconoce al bebé como una persona a quien se puede nombrar y conocer."},
+        {say:"Yo también quería a nuestro bebé.",why:"Reconoce que la pérdida es compartida."},
         {say:"No sé qué decir pero no me voy a ningún lado.",why:"Honestidad sobre la impotencia sin abandono."},
       ],
-      avoid:["Al menos sabes que puedes quedar embarazada","Todo pasa por una razón","Siempre pueden intentarlo de nuevo","Era tan temprano","Trata de mantenerte positiva"],
-      practical:["Maneja el papeleo y las llamadas que ella no puede hacer","Pregunta sobre artículos de recuerdo que el hospital puede ofrecer","Señala la fecha prevista de parto en tu calendario y reconócela"],
+      avoid:["Al menos sabes que puedes quedar embarazada","Todo pasa por una razón","Siempre pueden intentarlo de nuevo","Era muy pronto","Por lo menos pasó ahora y no más adelante","El bebé está en un lugar mejor","Trata de mantenerte positiva"],
+      practical:["Ofrécete a ocuparte de los trámites y las llamadas si ella quiere","Pregunta si desea un recuerdo, como huellas, fotos o una caja de recuerdos, y qué puede ofrecer el hospital","Pregúntale si le gustaría una ceremonia o un ritual en memoria del bebé","Sigue preguntándole cómo está durante las semanas siguientes","Anota la fecha prevista del parto y pregúntale cómo le gustaría recordarla"],
       discussion:"¿Cómo experimentaste la pérdida de manera diferente a ella? ¿Qué necesitabas que no obtuviste? ¿Qué puedes hacer para asegurarte de que el duelo de ambos sea reconocido?",
     },
     ht:{title:"Pèt Gwosès: Kòman Mache Bò Li",
-      what:"Anviwon 1 nan 4 gwosès konni fini nan foskouch. Tibebe ki fèt mouri afekte anviwon 1 nan 100 gwosès. Patnè yo souvan moun ki pli izole  -  yo atann yo dwe fò pandan yo eksperyanse pwòp chagren yo.",
-      her_grief:["Li ka santi kò li echwe li  -  sa a prèske janm vre","Li ka santi koulpabilite, menm san kòz lojik","Li ka santi kòlè  -  kont ou, kont moun ansent, kont mond lan","Li ka bezwen pale sou bebe a kòm yon bebe  -  pa yon pèt","Chagren li pa gen yon kronoloji. Pa ou tou."],
-      your_grief:["Chagren ou reyèl menm si li mwens vizib","Ou ka santi presyon pou dwe fò pou li san pèsòn pou dwe fò pou ou","Jwenn yon moun pou pale avèk yo pa trayi","Chagren ou pa bezwen sanble pa li pou valab"],
+      what:"Pami fanm ki konnen yo ansent, anviwon 10 % rive 25 % fè foskouch. Ozetazini, anviwon 1 sou 175 tibebe fèt san lavi. Moun souvan twouve li difisil pou yo pale de pèt sa a. Kòm patnè, ou ka santi w poukont ou pandan lòt moun ap tann pou w rete djanm malgre chagren pa w.",
+      her_grief:["Li ka santi kò l trayi l. Fè l sonje se pa fòt li","Li ka santi l koupab menm lè pa gen rezon","Li ka fache kont ou, kont moun ki ansent oswa kont lemonn antye","Li gendwa pa vle konsolasyon, esplikasyon oswa moun k ap chèche bon kote nan sa k rive a","Li ka bezwen pale de tibebe a kòm yon tibebe, pa sèlman de yon gwosès oswa yon pèt","Pa gen delè pou chagren li. Pa gen delè pou pa w nonplis."],
+      your_grief:["Chagren pa w la reyèl menm si li parèt mwens","Ou ka santi ou oblije rete djanm pou li san w pa gen pèsonn pou soutni w","Nou ka viv chagren an nan rit pa nou chak. Sa ka mete distans ant nou","Pale ak yon terapis, yon zanmi ou fè konfyans oswa yon gwoup sipò pou moun ki nan dèy se pa yon trayizon","Chagren w pa oblije sanble ak pa l pou l gen valè"],
       what_to_say:[
         {say:"Mwen trè dezole.",why:"Senp. Vre. Pa mande anyen nan li."},
         {say:"Ou pa bezwen di anyen. Mwen la.",why:"Retire presyon pou eksprime chagren jan lòt moun atann."},
-        {say:"Di mwen sou yo.",why:"Trete bebe a kòm yon moun ki merite nonmen ak konnen."},
-        {say:"Mwen te renmen yo tou.",why:"Rekonèt ke pèt la pataje."},
+        {say:"Pale m de tibebe w la.",why:"Sa montre tibebe a se yon moun ki merite pou yo site non l epi konnen l."},
+        {say:"Mwen te renmen tibebe nou an tou.",why:"Sa rekonèt se nou toude ki viv pèt sa a."},
         {say:"Mwen pa konnen kisa pou di men mwen pa prale.",why:"Onèstete sou enpotans san abandone."},
       ],
-      avoid:["Omwen ou konnen ou ka ansent","Tout bagay rive pou yon rezon","Ou ka toujou eseye ankò","Li te tèlman bonè","Eseye rete pozitif"],
-      practical:["Jere papye ak apèl li pa ka fè","Mande sou atik souvni lopital ka ofri","Mete dat pwevi nan kalandriye ou epi rekonèt li"],
+      avoid:["Omwen ou konnen ou ka ansent","Tout bagay rive pou yon rezon","Nou ka toujou eseye ankò","Li te bonè anpil toujou","Omwen sa rive kounye a, pa pita","Tibebe a yon kote ki pi bon","Eseye rete pozitif"],
+      practical:["Ofri pou w okipe papye ak apèl yo si li vle","Mande si li vle yon souvni tankou anprent pye, foto oswa yon bwat souvni, epi mande sa lopital la ka ofri","Mande l si li ta renmen yon seremoni oswa yon rit pou sonje tibebe a","Kontinye mande l kijan l ye pandan semèn k ap vini yo","Note dat akouchman an te prevwa a epi mande l kijan li ta renmen sonje dat sa a"],
       discussion:"Kòman ou eksperyanse pèt la diferaman pase li? Kisa ou te bezwen ou pa te jwenn? Kisa ou ka fè pou asire chagren tou de nou rekonèt?",
     },
     fr:{title:"Perte de Grossesse: Comment Marcher à Ses Côtés",
-      what:"Environ 1 grossesse connue sur 4 se termine par une fausse couche. Les mortinatalités affectent environ 1 grossesse sur 100. Les partenaires sont fréquemment les personnes les plus isolées  -  attendus d'être forts tout en vivant leur propre deuil profond.",
-      her_grief:["Elle peut sentir que son corps l'a trahie  -  c'est presque jamais vrai","Elle peut ressentir de la culpabilité, même sans raison logique","Elle peut ressentir de la colère  -  contre vous, contre les personnes enceintes, contre le monde","Elle peut avoir besoin de parler du bébé comme d'un bébé  -  pas d'une perte","Son deuil n'a pas de calendrier. Le vôtre non plus."],
-      your_grief:["Votre deuil est réel même s'il est moins visible","Vous pouvez ressentir la pression d'être fort pour elle sans personne pour être fort pour vous","Trouver quelqu'un à qui parler n'est pas une trahison","Votre deuil n'a pas à ressembler au sien pour être valide"],
+      what:"Parmi les femmes qui se savent enceintes, environ 10 % à 25 % font une fausse couche. Aux États-Unis, environ 1 bébé sur 175 naît sans vie. Il est souvent difficile de parler de cette perte. Les partenaires peuvent se sentir seuls face à leur deuil si l’entourage attend d’eux qu’ils restent forts.",
+      her_grief:["Elle peut avoir l’impression que son corps l’a trahie. Rappelez-lui qu’elle n’est pas responsable","Elle peut se sentir coupable, même sans raison","Elle peut être en colère contre vous, les personnes enceintes ou le monde entier","Elle ne veut peut-être ni réconfort ni explications, ni qu’on cherche un côté positif","Elle peut avoir besoin de parler de son bébé comme d’un bébé, pas seulement d’une grossesse ou d’une perte","Son deuil n’a pas de calendrier. Le vôtre non plus."],
+      your_grief:["Votre deuil est réel même s’il se voit moins","Vous pouvez vous sentir obligé de tenir bon pour elle sans avoir de soutien vous-même","Vous pouvez vivre votre deuil à des rythmes différents et cela peut vous éloigner","Parler à un thérapeute, à un proche de confiance ou à un groupe de soutien au deuil n’est pas une trahison","Votre deuil n’a pas à ressembler au sien pour être légitime"],
       what_to_say:[
         {say:"Je suis tellement désolé.",why:"Simple. Vrai. Ne lui demande rien."},
         {say:"Tu n'as pas à dire quoi que ce soit. Je suis là.",why:"Enlève la pression d'exprimer le deuil comme les autres s'y attendent."},
-        {say:"Parle-moi d'eux.",why:"Traite le bébé comme une personne méritant d'être nommée."},
-        {say:"Je les aimais aussi.",why:"Reconnaît que la perte est partagée."},
+        {say:"Parle-moi de ton bébé.",why:"Le bébé est reconnu comme une personne qu’on peut nommer et apprendre à connaître."},
+        {say:"Moi aussi, j’aimais notre bébé.",why:"Ces mots reconnaissent que la perte est partagée."},
         {say:"Je ne sais pas quoi dire mais je ne vais nulle part.",why:"Honnêteté sur l'impuissance sans abandon."},
       ],
-      avoid:["Au moins tu sais que tu peux tomber enceinte","Tout arrive pour une raison","Vous pourrez toujours réessayer","C'était si tôt","Essaie de rester positive"],
-      practical:["Gérez les paperasses et appels qu'elle ne peut pas faire","Renseignez-vous sur les objets de souvenir que l'hôpital peut offrir","Marquez la date prévue d'accouchement dans votre calendrier et reconnaissez-la"],
+      avoid:["Au moins tu sais que tu peux tomber enceinte","Tout arrive pour une raison","Vous pourrez toujours réessayer","C’était si tôt","Au moins c’est arrivé maintenant et pas plus tard","Le bébé est dans un monde meilleur","Essaie de rester positive"],
+      practical:["Proposez de vous occuper des démarches et des appels si elle le souhaite","Demandez-lui si elle souhaite un souvenir, comme des empreintes de pieds, des photos ou une boîte à souvenirs, puis renseignez-vous auprès de l’hôpital","Demandez-lui si une cérémonie ou un rituel en mémoire du bébé lui ferait du bien","Continuez à prendre de ses nouvelles dans les semaines qui suivent","Notez la date prévue de l’accouchement et demandez-lui comment elle aimerait la marquer"],
       discussion:"Comment avez-vous vécu la perte différemment d'elle? De quoi aviez-vous besoin que vous n'avez pas reçu? Que pouvez-vous faire pour vous assurer que le deuil de vous deux est reconnu?",
     },
   },
@@ -190,78 +195,84 @@ const COMPLICATIONS={
 
 const BEDREST={
   en:{title:"Bedrest Support: When She Cannot Get Up",
-    intro:"Prescribed bedrest  -  whether partial or complete  -  is one of the most emotionally and practically challenging complications a pregnant person can face. It removes independence, career, social life, and the ability to prepare for the baby. Your role during bedrest is the most concrete care role of the entire pregnancy.",
+    intro:"If her care team has advised limiting activity, ask her what that means for daily life. Changes to work, independence, time with friends and preparations for the baby can be hard. Follow her lead and the care team’s instructions.",
     practical:[
       "Handle all cooking, cleaning, laundry, and household management",
       "Set up her bedrest station: water, snacks, remote, phone charger, medications, comfort items all in reach",
       "Coordinate visitors so she has company without being drained",
-      "Handle all communications with family who want updates",
-      "Research and order any equipment she may need: bed tray, pregnancy pillow, streaming services",
-      "Attend all appointments  -  she may need assistance getting there",
+      "Ask which updates she wants you to share with family",
+      "Help her find things she wants within reach, such as a bed tray, a pregnancy pillow or something to watch",
+      "Offer to help her get to appointments and come along if she wants",
     ],
     emotional:[
-      "She may feel guilty for 'doing nothing'  -  remind her that keeping the baby safe IS doing something",
+      "If she feels guilty for resting, remind her that she does not need to earn your support",
       "She may be bored, frustrated, anxious, or all three simultaneously",
       "Ask what she needs emotionally each day  -  it changes",
-      "Do not make her feel like a burden by performing martyrdom about how much you are doing",
-      "Find activities you can do together from her bedrest location",
+      "Avoid making her feel like a burden when you talk about the tasks you have taken on",
+      "Find activities you can do together where she rests that fit her care plan",
     ],
     discussion:"What has been the hardest part of bedrest for each of you? What has helped? What is still missing?",
   },
   es:{title:"Apoyo en Reposo: Cuando Ella No Puede Levantarse",
-    intro:"El reposo prescrito es uno de los desafíos más emocionalmente y prácticamente difíciles que una persona embarazada puede enfrentar. Tu rol durante el reposo es el rol de cuidado más concreto de todo el embarazo.",
+    intro:"Si su equipo de salud le ha indicado limitar la actividad, pregúntale qué implica para su día a día. Los cambios en su trabajo, su autonomía, su vida social y los preparativos para el bebé pueden ser difíciles. Sigue sus preferencias y las indicaciones de su equipo de salud.",
     practical:[
       "Maneja toda la cocina, limpieza, lavandería y gestión del hogar",
       "Configura su estación de reposo: agua, bocadillos, control remoto, cargador de teléfono, medicamentos al alcance",
       "Coordina visitantes para que tenga compañía sin agotarse",
-      "Maneja todas las comunicaciones con la familia que quiere actualizaciones",
-      "Asiste a todas las citas  -  puede necesitar asistencia para llegar",
+      "Pregúntale qué noticias quiere que compartas con la familia",
+      "Ayúdala a conseguir lo que quiera tener a mano, como una bandeja de cama, una almohada de embarazo o algo para ver",
+      "Ofrécete a ayudarla a llegar a las citas y a acompañarla si quiere",
     ],
     emotional:[
-      "Puede sentirse culpable por 'no hacer nada'  -  recuérdale que mantener al bebé seguro ES hacer algo",
+      "Si se siente culpable por descansar, recuérdale que no tiene que ganarse tu apoyo",
       "Puede estar aburrida, frustrada, ansiosa, o las tres simultáneamente",
       "Pregunta qué necesita emocionalmente cada día  -  cambia",
-      "No la hagas sentir como una carga realizando martirio sobre cuánto estás haciendo",
+      "Al hablar de las tareas que has asumido, evita hacerla sentir como una carga",
+      "Busquen actividades para hacer juntos donde ella descansa y que se ajusten a su plan de cuidados",
     ],
     discussion:"¿Qué ha sido lo más difícil del reposo para cada uno? ¿Qué ha ayudado? ¿Qué todavía falta?",
   },
   ht:{title:"Sipò Repo: Lè Li Pa Ka Leve",
-    intro:"Repo preskri se youn nan konplikasyon ki plis defi emosyonèlman ak pratikman yon moun ansent ka fè fas. Wòl ou pandan repo se wòl swen ki plis konkrè nan tout gwosès la.",
+    intro:"Si ekip swen li a mande l limite aktivite l, mande l ki sa sa chanje nan lavi li chak jou. Chanjman nan travay, nan endepandans li, nan tan pou zanmi ak nan preparasyon pou tibebe a ka difisil. Respekte chwa li ak konsèy ekip swen li a.",
     practical:[
       "Jere tout kwizin, netwayaj, lesiv, ak jestyon kay",
       "Mete estasyon repo li: dlo, goute, telekomand, chajè telefòn, medikaman touche",
       "Kòdone vizitè pou li gen konpayi san epwize",
-      "Jere tout kominikasyon ak fanmiy ki vle nouvo",
-      "Asiste tout randevou  -  li ka bezwen asistans pou rive la",
+      "Mande l ki nouvèl li vle w bay fanmi an",
+      "Ede l jwenn sa li vle gen toupre li, tankou yon plato pou kabann, yon zòrye pou gwosès oswa yon bagay pou gade",
+      "Ofri pou w ede l rive nan randevou li yo epi akonpaye l si li vle",
     ],
     emotional:[
-      "Li ka santi koulpabilite pou 'pa fè anyen'  -  raple li kenbe bebe a an sekirite SE fè yon bagay",
+      "Si l santi l koupab paske l ap repoze l, fè l sonje li pa bezwen fè anyen pou l merite sipò w",
       "Li ka annwi, fristire, enkyete, oswa twa an menm tan",
       "Mande kisa li bezwen emosyonèlman chak jou  -  li chanje",
-      "Pa fè li santi kòm yon chaj lè ou pèfòme martirizasyon sou konbyen ou ap fè",
+      "Lè w ap pale sou travay ou pran sou do w, evite fè l santi li se yon chay",
+      "Chèche aktivite nou ka fè ansanm kote l ap repoze a ki respekte plan swen li a",
     ],
     discussion:"Ki sa ki te pi difisil pou chak youn sou repo? Ki sa ki te ede? Ki sa ki toujou manke?",
   },
   fr:{title:"Soutien au Repos: Quand Elle Ne Peut Pas Se Lever",
-    intro:"Le repos prescrit est l'un des défis les plus émotionnellement et pratiquement difficiles qu'une personne enceinte puisse rencontrer. Votre rôle pendant le repos est le rôle de soins le plus concret de toute la grossesse.",
+    intro:"Si son équipe soignante lui a conseillé de limiter ses activités, demandez-lui ce que cela change au quotidien. Le travail, l’autonomie, la vie sociale et les préparatifs pour le bébé peuvent s’en trouver bouleversés. Respectez ses choix et les consignes de son équipe soignante.",
     practical:[
       "Gérez toute la cuisine, le nettoyage, la lessive et la gestion du foyer",
       "Installez sa station de repos: eau, collations, télécommande, chargeur, médicaments à portée",
       "Coordonnez les visiteurs pour qu'elle ait de la compagnie sans être épuisée",
-      "Gérez toutes les communications avec la famille qui veut des nouvelles",
-      "Assistez à tous les rendez-vous  -  elle peut avoir besoin d'aide pour y arriver",
+      "Demandez-lui quelles nouvelles elle souhaite que vous transmettiez à la famille",
+      "Aidez-la à trouver ce qu’elle veut garder à portée de main, par exemple un plateau de lit, un coussin de grossesse ou de quoi regarder un film",
+      "Proposez de l’aider à se rendre à ses rendez-vous et de l’accompagner si elle le souhaite",
     ],
     emotional:[
-      "Elle peut se sentir coupable de 'ne rien faire'  -  rappelez-lui que garder le bébé en sécurité EST faire quelque chose",
+      "Si elle se sent coupable de se reposer, rappelez-lui qu’elle n’a pas à mériter votre soutien",
       "Elle peut s'ennuyer, être frustrée, anxieuse, ou les trois simultanément",
       "Demandez ce dont elle a besoin émotionnellement chaque jour  -  cela change",
-      "Ne la faites pas se sentir comme un fardeau en performant le martyre de tout ce que vous faites",
+      "Évitez de lui donner l’impression d’être un fardeau en évoquant les tâches que vous avez prises en charge",
+      "Cherchez des activités à faire ensemble là où elle se repose, dans le respect de son plan de soins",
     ],
     discussion:"Qu'est-ce qui a été le plus difficile pour chacun de vous pendant le repos? Qu'est-ce qui a aidé? Qu'est-ce qui manque encore?",
   },
 };
 
-// Non-clinical interface labels. Clinical paragraphs and examples above are the existing guide copy.
+// Non-clinical interface labels.
 const UI = {
   en: ["What she is experiencing","Your role","After birth","Reflect together","Warning signs - memorize these","Practical care","Emotional care","What to Say","What to Avoid","Her Grief","Your Grief","Background figures","Select language","Section","Light mode","Dark mode","Complications and Warning Signs Guide"],
   es: ["Lo que ella está viviendo","Tu papel","Después del parto","Reflexionen juntos","Señales de advertencia - memoriza estas","Cuidados prácticos","Apoyo emocional","Qué Decir","Qué Evitar","Su Duelo","Tu Duelo","Cifras de contexto","Seleccionar idioma","Sección","Modo claro","Modo oscuro","Guía de complicaciones y señales de advertencia"],
@@ -312,31 +323,60 @@ function Loss({d, ui}) {
   </>;
 }
 
+// https://www.cdc.gov/maternal-infant-health/preterm-birth/index.html
+// https://www.nichd.nih.gov/health/topics/preterm/conditioninfo/symptoms
 const GENERIC_G8={
   en:{
     0:{text:"Most partner education assumes a smooth, uncomplicated pregnancy. But gestational diabetes, preeclampsia, preterm labor, bedrest, and pregnancy loss are far more common than most people know. This guide addresses the complications nobody wants to talk about  -  because knowing how to show up when things go wrong is one of the most important things a partner can do."},
-    3:{title:"Preterm Labor and NICU Preparation",parts:["Preterm birth (before 37 weeks) affects approximately 1 in 10 pregnancies in the United States. A NICU stay is one of the most emotionally intense experiences new parents face.","Partners should know the signs of preterm labor  -  regular contractions before 37 weeks, pelvic pressure, low back pain, discharge changes, fluid leaking  -  and take them seriously.","If a NICU stay occurs: learn the staff names, ask questions at rounds, advocate for skin-to-skin as early as medically possible, take notes, and do not underestimate how much her mental health needs protecting in this period."]},
+    3:{title:"Preterm Labor and NICU Preparation",parts:["In 2022, about 1 in 10 babies born in the U.S. arrived before 37 weeks of pregnancy. A stay in the neonatal intensive care unit (NICU) can be hard on parents.","Before 37 weeks, regular contractions, pelvic pressure, low back pain, a change in vaginal discharge or leaking fluid can signal preterm labor. If she has any of these signs, help her get medical care immediately. Do not wait for a callback.","In the NICU, learn the team’s names, ask questions during rounds and take notes. Ask when skin-to-skin contact is safe. Check how she is feeling and help her find mental health support if she wants it."]},
     6:{title:"High-Risk Mindset",text:"A high-risk pregnancy requires a partner who can stay calm when information is scary, advocate consistently, absorb information on behalf of both of you, and maintain hope without denying the reality. This is one of the most demanding emotional roles in parenthood. Give yourself permission to struggle. Get support for yourself. You cannot be her rock if you are drowning. The goal is not to be fearless. The goal is to be present and functional despite the fear."},
     7:{title:"Finding Support",text:"High-risk pregnancy and pregnancy loss both come with inadequate support systems. For complications: ask your provider specifically for a social worker referral, a maternal-fetal medicine specialist if not already involved, and support resources for partners. For pregnancy loss: The National Share Office (nationalshare.org), Still Standing Magazine, and local hospital grief programs serve both parents. You are not expected to navigate this without support. Finding it is not weakness. It is wisdom."},
   },
   es:{
     0:{text:"La mayoría de la educación para parejas asume un embarazo sin complicaciones. Pero la diabetes gestacional, la preeclampsia, el parto prematuro, el reposo y la pérdida del embarazo son mucho más comunes de lo que la mayoría de la gente sabe. Esta guía aborda las complicaciones de las que nadie quiere hablar."},
-    3:{title:"Parto Prematuro y Preparación para la UCIN",parts:["El parto prematuro afecta aproximadamente a 1 de cada 10 embarazos.","Los signos de trabajo de parto prematuro incluyen contracciones regulares antes de las 37 semanas, presión pélvica, dolor de espalda baja y cambios en las secreciones.","Si ocurre una estadía en la UCIN: aprende los nombres del personal, haz preguntas en las rondas, aboga por el método canguro lo antes posible médicamente."]},
+    3:{title:"Parto Prematuro y Preparación para la UCIN",parts:["En 2022, aproximadamente 1 de cada 10 bebés nacidos en Estados Unidos nació antes de las 37 semanas de embarazo. Una estancia en la unidad de cuidados intensivos neonatales (UCIN) puede ser difícil para la familia.","Antes de las 37 semanas, las contracciones regulares, la presión en la pelvis, el dolor en la parte baja de la espalda, los cambios en el flujo vaginal o la pérdida de líquido pueden indicar un parto prematuro. Ante cualquiera de estas señales, ayúdala a recibir atención médica de inmediato. No esperes a que te devuelvan la llamada.","En la UCIN, aprende los nombres del personal, haz preguntas durante las rondas y toma notas. Pregunta cuándo es seguro el contacto piel con piel. Pregúntale cómo se siente y ayúdala a buscar apoyo para su salud mental si lo desea."]},
     6:{title:"Mentalidad de Alto Riesgo",text:"Un embarazo de alto riesgo requiere una pareja que pueda mantenerse tranquila cuando la información es aterradora, abogar consistentemente y mantener la esperanza sin negar la realidad. El objetivo no es ser valiente. El objetivo es estar presente y funcional a pesar del miedo."},
     7:{title:"Encontrar Apoyo",text:"El embarazo de alto riesgo y la pérdida del embarazo vienen con sistemas de apoyo inadecuados. Para complicaciones: pide a tu proveedor una derivación a trabajo social. Para la pérdida del embarazo: The National Share Office (nationalshare.org) sirve a ambos padres. Encontrar apoyo no es debilidad. Es sabiduría."},
   },
   ht:{
     0:{text:"Pifò edikasyon patnè sipoze yon gwosès san konplikasyon. Men dyabèt gwosès, preyeklampsi, travay prematire, repo, ak pèt gwosès pi kouran pase pifò moun konnen. Gid sa a adrese konplikasyon pèsòn pa vle pale sou yo."},
-    3:{title:"Travay Prematire ak Preparasyon UCIN",parts:["Akouchman prematire afekte anviwon 1 nan 10 gwosès.","Siy travay prematire enkli kontraksiyon regilye anvan 37 semèn, presyon pelvik, doulè do ba, ak chanjman secresyon.","Si yon séjou UCIN rive: aprann non anplwaye yo, poze kesyon nan wòn, defann metòd kangourou pi bonè posib medikal."]},
+    3:{title:"Travay Prematire ak Preparasyon UCIN",parts:["An 2022, anviwon 1 sou 10 tibebe ki te fèt Ozetazini te fèt anvan 37 semèn gwosès. Li ka difisil pou paran yo lè tibebe a rete nan inite swen entansif pou tibebe ki fèk fèt (UCIN).","Anvan 37 semèn, kontraksyon regilye, presyon nan basen, doulè anba do, chanjman nan sekresyon vajinal oswa likid k ap koule nan vajen ka vle di tranche a kòmanse twò bonè. Si li gen youn nan siy sa yo, ede l jwenn swen medikal tousuit. Pa tann yo rele w tounen.","Nan UCIN, aprann non moun nan ekip la, poze kesyon pandan vizit yo epi pran nòt. Mande ki lè yo ka mete tibebe a po sou po san danje. Mande l kijan l santi l epi ede l jwenn sipò pou sante mantal li si li vle."]},
     6:{title:"Mantal Gwo Risk",text:"Yon gwosès gwo risk mande yon patnè ki ka rete trankil lè enfòmasyon pè, defann konsistaman, epi kenbe espwa san nye reyalite. Objektif la pa pou san pè. Objektif la se prezan ak fonksyonèl malgre pè a."},
     7:{title:"Jwenn Sipò",text:"Gwosès gwo risk ak pèt gwosès vini ak sistèm sipò ki pa ase. Pou konplikasyon: mande pwofesyonèl ou yon referans travay sosyal. Pou pèt gwosès: The National Share Office (nationalshare.org) sèvi tou de paran. Jwenn sipò pa feblès. Se sajès."},
   },
   fr:{
     0:{text:"La plupart de l'éducation des partenaires suppose une grossesse sans complications. Mais le diabète gestationnel, la prééclampsie, le travail prématuré, le repos au lit et la perte de grossesse sont beaucoup plus courants que la plupart des gens ne le savent. Ce guide aborde les complications dont personne ne veut parler."},
-    3:{title:"Travail Prématuré et Préparation à l'USIN",parts:["La naissance prématurée affecte environ 1 grossesse sur 10.","Les signes de travail prématuré comprennent des contractions régulières avant 37 semaines, une pression pelvienne, des douleurs lombaires et des changements de pertes.","Si un séjour en USIN survient: apprenez les noms du personnel, posez des questions lors des visites, défendez le peau-à-peau dès que médicalement possible."]},
+    3:{title:"Travail Prématuré et Préparation à l'USIN",parts:["En 2022, environ 1 bébé sur 10 né aux États-Unis est né avant 37 semaines de grossesse. Un séjour en unité de soins intensifs néonatals (USIN) peut être éprouvant pour les parents.","Avant 37 semaines, des contractions régulières, une pression dans le bassin, une douleur au bas du dos, une modification des pertes vaginales ou une fuite de liquide peuvent annoncer un travail prématuré. Si l’un de ces signes apparaît, aidez-la à obtenir des soins médicaux immédiatement. N’attendez pas qu’on vous rappelle.","En USIN, apprenez les noms des soignants, posez des questions pendant les visites et prenez des notes. Demandez quand le peau à peau est possible en toute sécurité. Demandez-lui comment elle se sent et aidez-la à trouver un soutien psychologique si elle le souhaite."]},
     6:{title:"État d'Esprit Haut Risque",text:"Une grossesse à haut risque nécessite un partenaire capable de rester calme quand l'information fait peur, de défendre constamment et de maintenir l'espoir sans nier la réalité. L'objectif n'est pas d'être sans peur. L'objectif est d'être présent et fonctionnel malgré la peur."},
     7:{title:"Trouver du Soutien",text:"La grossesse à haut risque et la perte de grossesse viennent avec des systèmes de soutien inadéquats. Pour les complications: demandez à votre prestataire une référence en travail social. Pour la perte de grossesse: The National Share Office (nationalshare.org) sert les deux parents. Trouver du soutien n'est pas une faiblesse. C'est de la sagesse."},
   },
+};
+
+const BACKGROUND = {
+  en:[
+    {value:"About 8%",label:"Gestational diabetes among U.S. women with a live birth (CDC, 2021)"},
+    {value:"About 1 in 25",label:"U.S. pregnancies affected by preeclampsia (HHS)"},
+    {value:"About 10% to 25%",label:"Miscarriage among women who know they are pregnant (MedlinePlus)"},
+    {value:"4",label:"Languages"},
+  ],
+  es:[
+    {value:"Aproximadamente el 8 %",label:"Diabetes gestacional en mujeres que dieron a luz a un bebé vivo en Estados Unidos (CDC, 2021)"},
+    {value:"Aproximadamente 1 de cada 25",label:"Embarazos con preeclampsia en Estados Unidos (HHS)"},
+    {value:"Alrededor del 10 % al 25 %",label:"Aborto espontáneo en mujeres que saben que están embarazadas (MedlinePlus)"},
+    {value:"4",label:"Idiomas"},
+  ],
+  ht:[
+    {value:"Anviwon 8 %",label:"Dyabèt gwosès pami fanm ki te akouche yon tibebe vivan Ozetazini (CDC, 2021)"},
+    {value:"Anviwon 1 sou 25",label:"Gwosès kote manman an gen preyeklampsi Ozetazini (HHS)"},
+    {value:"Anviwon 10 % rive 25 %",label:"Foskouch pami fanm ki konnen yo ansent (MedlinePlus)"},
+    {value:"4",label:"Lang"},
+  ],
+  fr:[
+    {value:"Environ 8 %",label:"Diabète gestationnel chez les femmes ayant donné naissance à un enfant vivant aux États-Unis (CDC, 2021)"},
+    {value:"Environ 1 sur 25",label:"Grossesses touchées par la prééclampsie aux États-Unis (HHS)"},
+    {value:"Environ 10 % à 25 %",label:"Fausses couches chez les femmes qui se savent enceintes (MedlinePlus)"},
+    {value:"4",label:"Langues"},
+  ],
 };
 
 export default function PartnerComplicationsGuide({ darkMode, onToggleTheme, language = "en", onLanguageChange = () => {}, activeSection = 0, embedded = false, onSectionLabelsChange }){
@@ -354,19 +394,14 @@ export default function PartnerComplicationsGuide({ darkMode, onToggleTheme, lan
   useEffect(()=>onSectionLabelsChange?.(navLabels),[navLabels,onSectionLabelsChange]);
   const ui=UI[lang];
   const g=GENERIC_G8[lang];
-  const kpis=[
-    {value:"6-9%",label:lang==="en"?"PREGNANCIES GET GD":lang==="es"?"EMBARAZOS CON DG":lang==="ht"?"GWOSÈS GEN DG":"GROSSESSES ONT DG"},
-    {value:"5-8%",label:lang==="en"?"PREECLAMPSIA RATE":lang==="es"?"TASA DE PREECLAMPSIA":lang==="ht"?"TO PREYEKLAMPSI":"TAUX DE PRÉÉCLAMPSIE"},
-    {value:({en:"1 in 4",es:"1 de cada 4",fr:"1 sur 4",ht:"1 sou 4"})[lang],label:lang==="en"?"PREGNANCIES END IN LOSS":lang==="es"?"EMBARAZOS TERMINAN EN PÉRDIDA":lang==="ht"?"GWOSÈS FIN NAN PÈT":"GROSSESSES FINISSENT EN PERTE"},
-    {value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES"},
-  ];
+  const kpis=BACKGROUND[lang];
   function renderChapter() {
     if (section === 3) {
     const labels = {
-      en: ["What to know", "Signs to take seriously", "How you can help", "Ask the care team", "When can we join rounds and ask our questions?", "Background figures", "1 in 4"],
-      es: ["Qué saber", "Señales que hay que tomar en serio", "Cómo puedes ayudar", "Pregunta al equipo de atención", "¿Cuándo podemos participar en las rondas y hacer nuestras preguntas?", "Cifras de contexto", "1 de cada 4"],
-      fr: ["À savoir", "Signes à prendre au sérieux", "Comment aider", "À demander à l’équipe soignante", "Quand pouvons-nous assister à la visite et poser nos questions ?", "Chiffres de contexte", "1 sur 4"],
-      ht: ["Sa pou w konnen", "Siy pou w pran oserye", "Kijan ou ka ede", "Mande ekip swen an", "Kilè nou ka patisipe nan vizit ekip la epi poze kesyon nou yo?", "Chif pou bay kontèks", "1 sou 4"],
+      en: ["What to know", "Signs to take seriously", "How you can help", "Ask the care team", "When can we join rounds and ask our questions?", "Background figures"],
+      es: ["Qué saber", "Señales que hay que tomar en serio", "Cómo puedes ayudar", "Pregunta al equipo de atención", "¿Cuándo podemos participar en las rondas y hacer nuestras preguntas?", "Cifras de contexto"],
+      fr: ["À savoir", "Signes à prendre au sérieux", "Comment aider", "À demander à l’équipe soignante", "Quand pouvons-nous assister à la visite et poser nos questions ?", "Chiffres de contexte"],
+      ht: ["Sa pou w konnen", "Siy pou w pran oserye", "Kijan ou ka ede", "Mande ekip swen an", "Kilè nou ka patisipe nan vizit ekip la epi poze kesyon nou yo?", "Chif pou bay kontèks"],
     }[lang];
     return <article lang={lang} data-complication-section={section} data-nicu-chapter="" className={surface}>
       <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(9rem,32%)]">
@@ -382,7 +417,7 @@ export default function PartnerComplicationsGuide({ darkMode, onToggleTheme, lan
       })}
       <section><h4 className="flex items-center gap-2 font-bold"><MessageCircle aria-hidden="true" size={18}/>{labels[3]}</h4><p className="mt-1 max-w-prose leading-relaxed">{labels[4]}</p></section>
       <details className="border-t border-slate-300 dark:border-slate-600"><summary className="min-h-12 scroll-mb-64 cursor-pointer py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">{labels[5]}</summary>
-        <dl className="space-y-1 pb-2">{kpis.slice(0,3).map((k,i)=><div key={k.label} className="flex flex-wrap items-baseline gap-2"><dt className="text-sm">{k.label}</dt><dd className="font-semibold">{i===2?labels[6]:k.value}</dd></div>)}</dl>
+        <dl className="space-y-1 pb-2">{kpis.slice(0,3).map(k=><div key={k.label} className="flex flex-wrap items-baseline gap-2"><dt className="text-sm">{k.label}</dt><dd className="font-semibold">{k.value}</dd></div>)}</dl>
       </details>
     </article>;
   }

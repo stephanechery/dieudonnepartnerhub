@@ -162,7 +162,7 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
         </span>
         <span className="evidence-stat flex items-end justify-between gap-4">
           <span className="min-w-0">
-            {comparison ? <span className="grid grid-cols-2 gap-5">
+            {comparison ? <span className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.25rem),1fr))] gap-3">
               <span><span className="block text-3xl font-bold tabular-nums tracking-tight text-slate-950 dark:text-white">{comparison[0]}</span><span className="mt-1 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tx("Share of live births")}</span></span>
               <span><span className="block text-3xl font-bold tabular-nums tracking-tight text-slate-950 dark:text-white">{comparison[1]}</span><span className="mt-1 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">{highlight.id === "indiana-medicaid-disparity" ? tx("Share of reviewed deaths with a recorded delivery") : tx("Share of pregnancy-associated deaths")}</span></span>
             </span> : <>
@@ -356,7 +356,7 @@ export default function MaternalDataPage({
 
       <FacilitatorPacks translateText={translateText} />
 
-      <nav aria-label={tx("Guide Map")} className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+      <nav aria-label={tx("Guide Map")} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
         <button
           type="button"
           disabled={!previousOption}

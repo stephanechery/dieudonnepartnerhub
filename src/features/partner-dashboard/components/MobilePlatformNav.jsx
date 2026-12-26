@@ -18,14 +18,15 @@ export default function MobilePlatformNav({
   return (
     <nav
       aria-label={translateText("Partner Platform navigation")}
-      className={`fixed inset-x-4 z-40 mx-auto max-w-md transform-gpu rounded-[2.125rem] border px-2 py-[9px] shadow-[0_18px_45px_-18px_rgba(2,6,23,0.3)] will-change-transform md:hidden ${
+      data-platform-dock=""
+      className={`fixed inset-x-[16px] max-[360px]:inset-x-[6px] max-[360px]:px-[4px] z-40 mx-auto max-w-md transform-gpu rounded-[2.125rem] border px-[8px] py-[9px] shadow-[0_18px_45px_-18px_rgba(2,6,23,0.3)] will-change-transform md:hidden ${
         darkMode
           ? "border-slate-700/70 bg-slate-900"
           : "border-slate-200 bg-white"
       }`}
       style={{ bottom: "max(env(safe-area-inset-bottom), 1rem)" }}
     >
-      <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
+      <div className="mx-auto grid max-w-md grid-cols-[minmax(44px,1.3fr)_minmax(44px,1.22fr)_repeat(3,minmax(44px,1fr))] gap-0.5 max-[360px]:gap-0">
         {navItems.map(({ id, label, Icon }) => {
           const active = activeItem === id;
 
@@ -36,7 +37,7 @@ export default function MobilePlatformNav({
               aria-current={active ? "page" : undefined}
               aria-label={translateText(label)}
               onClick={() => onNavigate(id)}
-              className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-[3px] rounded-[1.625rem] border px-1 py-2 text-[11px] font-black leading-[14px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 ${
+              className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-[3px] rounded-[1.625rem] border px-0.5 py-2 text-[11px] font-black leading-[14px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 ${
                 active
                   ? darkMode
                     ? "border-cyan-400/50 bg-cyan-950/70 text-cyan-200 shadow-sm focus-visible:ring-offset-slate-950"
@@ -47,7 +48,7 @@ export default function MobilePlatformNav({
               }`}
             >
               <Icon className="h-[25px] w-[25px]" aria-hidden="true" />
-              <span className="truncate">{translateText(label)}</span>
+              <span className="max-w-full [overflow-wrap:anywhere]">{translateText(label)}</span>
             </button>
           );
         })}

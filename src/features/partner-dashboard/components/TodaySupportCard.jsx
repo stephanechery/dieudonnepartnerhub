@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import { preparationForContext } from "../data/supportPathways";
 import {
   Activity,
   ArrowRight,
@@ -40,6 +41,7 @@ const isSameLocalDay = (first, second = new Date()) => {
 };
 
 export default function TodaySupportCard({
+  children,
   profile,
   onSelectContext = () => Promise.resolve(),
   onMarkDone = () => Promise.resolve(),
@@ -53,8 +55,10 @@ export default function TodaySupportCard({
   const [showPicker, setShowPicker] = useState(true);
   const [pendingAction, setPendingAction] = useState("");
   const [error, setError] = useState("");
+  const heading = useRef(null);
   const plan = previewPlan || storedPlan;
   const selectedContext = plan ? getTodaySupportContext(plan.context) : null;
+  const preparation = !showPicker && plan && preparationForContext(plan.context);
   const completedToday = useMemo(
     () =>
       Boolean(plan) &&
@@ -69,10 +73,12 @@ export default function TodaySupportCard({
     const nextPlan = selectTodaySupportPlan(contextId, profile);
     setPendingAction(contextId);
     setError("");
+    // A slow or failed profile save must never hide the urgent action or guide.
+    setPreviewPlan(nextPlan);
+    setShowPicker(false);
+    heading.current?.focus();
     try {
       await onSelectContext(contextId);
-      setPreviewPlan(nextPlan);
-      setShowPicker(false);
     } catch {
       setError(tx("We could not save that choice. Please try again."));
     } finally {
@@ -100,13 +106,14 @@ export default function TodaySupportCard({
     : "border-slate-200 bg-white/90";
 
   return (
+    <>
     <section data-topic-theme={darkMode ? "dark" : "light"} className={`overflow-hidden rounded-[1.75rem] border p-4 shadow-sm sm:p-5 ${cardTone}`}>
       <div className={showPicker || !plan ? "today-support-intro" : "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"}>
         <div className="min-w-0">
           <p className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
             <Sparkles className="h-4 w-4" aria-hidden="true" /> {tx("Today")}
           </p>
-          <h2 className={`mt-2 text-2xl font-black tracking-tight sm:text-3xl ${darkMode ? "text-white" : "text-slate-950"}`}>
+          <h2 ref={heading} tabIndex={-1} className={`mt-2 scroll-mt-6 text-2xl font-black tracking-tight sm:text-3xl ${darkMode ? "text-white" : "text-slate-950"}`}>
             {tx(showPicker || !plan ? "What kind of support is needed today?" : plan.title)}
           </h2>
           <p className={`mt-2 max-w-3xl text-sm leading-relaxed sm:text-base ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
@@ -124,7 +131,11 @@ export default function TodaySupportCard({
         {plan && !showPicker && (
           <button
             type="button"
-            onClick={() => setShowPicker(true)}
+            onClick={() => {
+              setShowPicker(true);
+              setError("");
+              heading.current?.focus();
+            }}
             className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 ${
               darkMode
                 ? "border-cyan-300/25 bg-cyan-300/10 text-cyan-100 hover:bg-cyan-300/15 focus-visible:ring-offset-slate-900"
@@ -139,7 +150,7 @@ export default function TodaySupportCard({
 
       {showPicker || !plan ? (
         <div className="mt-5">
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+          <div className="today-topic-grid grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
             {todaySupportContexts.map((context) => {
               const Icon = contextIcons[context.icon] || Heart;
               const isPending = pendingAction === context.id;
@@ -215,7 +226,7 @@ export default function TodaySupportCard({
             </button>
             <button
               type="button"
-              disabled={pendingAction === "done" || completedToday}
+              disabled={Boolean(pendingAction) || storedPlan?.id !== plan.id || completedToday}
               onClick={markDone}
               className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-default ${
                 darkMode
@@ -234,9 +245,22 @@ export default function TodaySupportCard({
         </div>
       )}
 
-      <p className={`mt-3 min-h-5 text-sm font-bold ${darkMode ? "text-rose-200" : "text-rose-700"}`} role="status" aria-live="polite">
+      <p className={`mt-3 text-sm font-bold empty:mt-0 ${darkMode ? "text-rose-200" : "text-rose-700"}`} role="status" aria-live="polite">
         {error}
       </p>
     </section>
+    {showPicker && children}
+    {preparation && (
+      <div className="flex flex-wrap items-center justify-between gap-x-4 px-2 text-sm font-bold text-cyan-800 dark:text-cyan-200">
+        <a href={`/partner-dashboard/resources/path-${preparation.id}`} className="flex min-h-12 items-center gap-3 rounded-lg py-2 hover:underline focus-visible:outline-2">
+          <span>{tx("Prepare for what comes next")}: {tx(preparation.title)}</span>
+          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </a>
+        {plan.context === "prenatal" && (
+          <a className="inline-flex min-h-11 items-center rounded-lg hover:underline" href="/partner-dashboard/module/prenatal/lesson/prenatal-foundations">{tx("Open Prenatal Foundations")}</a>
+        )}
+      </div>
+    )}
+    </>
   );
 }

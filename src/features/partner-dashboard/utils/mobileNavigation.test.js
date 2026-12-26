@@ -19,7 +19,10 @@ test("mobile navigation exposes the five approved destinations", async () => {
 
   assert.match(nav, /aria-current=\{active \? "page" : undefined\}/);
   assert.match(nav, /env\(safe-area-inset-bottom\)/);
-  assert.match(nav, /inset-x-4/);
+  // The dock keeps its 16px gutter at 200% text size, with extra room on 320px phones.
+  assert.match(nav, /inset-x-\[16px\]/);
+  assert.match(nav, /max-\[360px\]:inset-x-\[6px\]/);
+  assert.match(nav, /minmax\(44px,1\.3fr\)/);
   assert.match(nav, /rounded-\[2\.125rem\]/);
   assert.match(nav, /min-h-16/);
   assert.match(nav, /h-\[25px\] w-\[25px\]/);

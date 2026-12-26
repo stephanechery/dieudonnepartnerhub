@@ -53,7 +53,7 @@ export default function DesktopPlatformNav({
   return (
     <aside
       id="partner-platform-sidebar"
-      className={`sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col border-r px-5 py-7 md:flex ${
+      className={`sticky top-0 hidden h-screen w-[272px] min-w-[min(17rem,30vw)] shrink-0 flex-col overflow-y-auto border-r px-[20px] [overflow-wrap:anywhere] py-7 md:flex ${
         darkMode
           ? "border-slate-700 bg-slate-900 text-slate-100"
           : "border-slate-200 bg-white text-slate-950"
@@ -63,22 +63,22 @@ export default function DesktopPlatformNav({
         <img
           src={dieudonneDarkLogo}
           alt="Dieudonne logo"
-          className={`h-11 w-11 rounded-2xl border object-contain p-1 ${
+          className={`h-11 w-11 max-h-[54px] max-w-[54px] rounded-2xl border object-contain p-1 ${
             darkMode
               ? "border-slate-700 bg-slate-900"
               : "border-slate-200 bg-slate-50"
           }`}
         />
         <div className="min-w-0">
-          <p className="truncate text-sm font-black">{tx("Partner Platform")}</p>
-          <p className={`mt-0.5 truncate text-[9px] font-black uppercase tracking-[0.16em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
+          <p className="break-words text-sm font-black">{tx("Partner Platform")}</p>
+          <p className={`mt-0.5 break-words text-[9px] font-black uppercase tracking-[0.16em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
             {tx("Dieudonne Partner Hub")}
           </p>
         </div>
       </div>
 
-      <div className="mt-7 flex items-center justify-between gap-2">
-        <p className={`text-[10px] font-black uppercase tracking-[0.18em] ${darkMode ? "text-slate-500" : "text-slate-500"}`}>
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-2">
+        <p className={`text-[10px] font-black uppercase tracking-[0.18em] ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
           {tx("Workspace")}
         </p>
         <button
@@ -116,7 +116,7 @@ export default function DesktopPlatformNav({
                     : "text-slate-700 hover:bg-slate-100 hover:text-slate-950 focus-visible:ring-offset-white"
               }`}
             >
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+              <span className={`flex h-8 w-8 max-h-[40px] max-w-[40px] shrink-0 items-center justify-center rounded-full ${
                 active
                   ? darkMode
                     ? "bg-cyan-300 text-slate-950"
@@ -138,9 +138,9 @@ export default function DesktopPlatformNav({
           <p className={`text-[10px] font-black uppercase tracking-[0.18em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
             {tx("Your progress")}
           </p>
-          <div className="mt-2 flex items-baseline gap-2">
+          <div className="mt-2 flex flex-wrap items-baseline gap-2">
             <span className="text-2xl font-black">{metrics?.overallProgress || 0}%</span>
-            <span className={`truncate text-xs font-bold ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
+            <span className={`break-words text-xs font-bold ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
               {tx(metrics?.currentModule?.title || "Training")}
             </span>
           </div>
@@ -167,8 +167,8 @@ export default function DesktopPlatformNav({
             {getInitials(displayName)}
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-sm font-black">{displayName}</span>
-            <span className={`block truncate text-xs font-semibold ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
+            <span className="block break-words text-sm font-black">{displayName}</span>
+            <span className={`block break-words text-xs font-semibold ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
               {tx("Profile and settings")}
             </span>
           </span>

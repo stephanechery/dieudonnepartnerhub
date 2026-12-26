@@ -1,0 +1,30 @@
+@media print {
+  /* A modal sits in the top layer. Name the page on the document too so
+     Chrome applies the existing 16 mm margins to the printed dialog. */
+  html:has(.preparation-print-root) { page: partner-preparation; }
+  .preparation-print-root .preparation-sheet[open] { display: block; }
+  .preparation-sheet .preparation-content {
+    padding: 0;
+    overflow: visible;
+    outline: none;
+    font-size: 11pt;
+    line-height: 1.35;
+  }
+  .preparation-content section { margin-top: 10pt; }
+  .preparation-content section.border-t { padding-top: 6pt; }
+  .preparation-content li { padding-block: 1pt; }
+  .preparation-content .preparation-help li {
+    display: grid;
+    grid-template-columns: 32% minmax(0, 1fr);
+    gap: 10pt;
+    font-size: 9.5pt;
+    margin-top: 4pt;
+  }
+  .preparation-content a {
+    display: block;
+    min-height: 0;
+    font-size: 9.5pt;
+    outline: none;
+  }
+  .preparation-content > p:last-child { margin-top: 8pt; }
+}

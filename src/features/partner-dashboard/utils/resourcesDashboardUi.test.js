@@ -96,7 +96,7 @@ test("resource contact paths are source-bound and limited to approved destinatio
           if (item.id === "indiana-211") {
             assert.equal(action.href, "tel:8662119966");
             assert.equal(item.source, resourceSources.indiana211);
-            assert.equal(item.source.checkedOn, "2026-10-02");
+            assert.equal(item.source.checkedOn, "2026-12-25");
             continue;
           }
           assert.match(action.href, /^(?:tel|sms):(911|988)$/);

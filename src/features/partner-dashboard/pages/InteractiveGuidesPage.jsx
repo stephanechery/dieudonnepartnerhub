@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpenCheck, Library } from "lucide-react";
 import {
   getPartnerInteractiveGuide,
@@ -6,6 +6,8 @@ import {
 } from "../data/interactiveGuides";
 import useDeviceGuideProgress from "../hooks/useDeviceGuideProgress";
 import GuideShell from "../components/GuideShell";
+import GuideConnections from "../components/GuideConnections";
+import { guideBookmarks } from "../utils/guideProgress";
 
 const guideComponents = {
   "partner-trimester-guide": lazy(() =>
@@ -111,12 +113,11 @@ function GuideExperience({
   translateText,
   progressScope,
 }) {
-  const fallbackLabels = useMemo(
-    () => guide.sectionIds.map((sectionId) => sectionId.split("-").map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`).join(" ")),
-    [guide.sectionIds]
+  // This reader is keyed by guide and scope. Do not replace its localized labels
+  // with English route slugs after a cached chapter mounts.
+  const [sectionLabels, setSectionLabels] = useState(() =>
+    guide.sectionIds.map((_, index) => translateText("Section") + " " + (index + 1))
   );
-  const [sectionLabels, setSectionLabels] = useState(fallbackLabels);
-  useEffect(() => setSectionLabels(fallbackLabels), [fallbackLabels]);
   const navigateSection = useCallback(
     (sectionId, options = {}) => onNavigateSection(guide.id, sectionId, options),
     [guide.id, onNavigateSection]
@@ -143,6 +144,7 @@ function GuideExperience({
         sectionIds={guide.sectionIds}
         sectionLabels={sectionLabels}
         completedSections={progress.completedSections}
+        canSave={progress.canSave}
         completionPercent={progress.completionPercent}
         onSelectSection={progress.selectSection}
         onToggleComplete={progress.toggleActiveSectionComplete}
@@ -152,6 +154,11 @@ function GuideExperience({
         onLanguageChange={onLanguageChange}
         translateText={translateText}
       >
+        <GuideConnections
+          guideId={guide.id}
+          sectionId={progress.activeSectionId}
+          translateText={translateText}
+        >
         <GuideComponent
           activeSection={progress.activeSection}
           embedded
@@ -161,19 +168,20 @@ function GuideExperience({
           language={language}
           onLanguageChange={onLanguageChange}
         />
+        </GuideConnections>
       </GuideShell>
     </Suspense>
   );
 }
 
-function GuideCard({ guide, onOpen, darkMode, translateText }) {
+function GuideCard({ guide, bookmark, onOpen, darkMode, translateText }) {
   const tx = translateText;
   const Icon = guide.Icon;
   const accents = darkMode ? darkAccentClasses : lightAccentClasses;
   const accent = accents[guide.accent] || accents.cyan;
 
   return (
-    <article className={`group flex h-full flex-col rounded-[1.5rem] border p-4 transition hover:-translate-y-0.5 ${
+    <article className={`group flex h-full flex-col rounded-[1.5rem] border p-4 motion-safe:transition motion-safe:hover:-translate-y-0.5 ${
       darkMode
         ? "border-slate-800 bg-slate-900/80 shadow-xl shadow-black/10 hover:border-slate-700 hover:bg-slate-900"
         : "border-slate-200 bg-white shadow-sm hover:border-slate-300 hover:bg-slate-50"
@@ -194,12 +202,19 @@ function GuideCard({ guide, onOpen, darkMode, translateText }) {
       <p className={`mt-2 flex-1 text-sm leading-relaxed ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
         {tx(guide.summary)}
       </p>
+      {bookmark && (
+        <p className="mt-3 text-sm font-semibold text-cyan-800 dark:text-cyan-200">
+          {tx("Section")} {bookmark.position}/{guide.sectionIds.length}
+          {" · "}{tx("Completed")}: {bookmark.completed}/{guide.sectionIds.length}
+        </p>
+      )}
       <button
         type="button"
         onClick={() => onOpen(guide.id)}
+        aria-label={`${tx(bookmark ? "Resume" : "Open Guide")}: ${tx(guide.title)}`}
         className={`mt-5 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-4 py-2 text-sm font-black text-white shadow-lg shadow-black/20 transition ${accent.button}`}
       >
-        {tx("Open Guide")} <ArrowRight className="h-4 w-4" />
+        {tx(bookmark ? "Resume" : "Open Guide")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </button>
     </article>
   );
@@ -249,6 +264,7 @@ export default function InteractiveGuidesPage({
   if (selectedGuide && SelectedGuideComponent) {
     return (
       <GuideExperience
+        key={progressScope + ":" + selectedGuide.id}
         guide={selectedGuide}
         GuideComponent={SelectedGuideComponent}
         routeSectionId={sectionId}
@@ -264,6 +280,7 @@ export default function InteractiveGuidesPage({
     );
   }
 
+  const bookmarks = guideBookmarks(progressScope, partnerInteractiveGuides);
   return (
     <div className="space-y-5 pb-20 sm:pb-0">
       <section className={`overflow-hidden rounded-[1.75rem] border p-4 shadow-sm sm:p-5 ${darkMode ? "border-slate-700 bg-gradient-to-br from-slate-800 via-slate-800 to-cyan-900/35" : "border-slate-200 bg-gradient-to-br from-white via-cyan-50/55 to-indigo-50/55"}`}>
@@ -295,6 +312,7 @@ export default function InteractiveGuidesPage({
         {partnerInteractiveGuides.map((guide) => (
           <GuideCard
             key={guide.id}
+            bookmark={bookmarks.find(item => item.guide.id === guide.id)}
             guide={guide}
             onOpen={onOpenGuide}
             darkMode={darkMode}

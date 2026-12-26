@@ -46,7 +46,7 @@ function ResourceCard({ resource, translateText, saved, onToggleSave, savingAvai
   </article>;
 }
 
-export default function ResourcesDashboardPage({ routeSectionId = "", initialResourceId = "", savedScope = "device", onNavigateSection = () => {}, translateText = value => value }) {
+export default function ResourcesDashboardPage({ routeSectionId = "", initialResourceId = "", savedScope = "device", onNavigateSection = () => {}, translateText = value => value, language = "en" }) {
   const tx = translateText;
   const activeSection = resourceSections.find(({ id }) => id === routeSectionId);
   const saved = useSavedResources(savedScope);
@@ -81,7 +81,7 @@ export default function ResourcesDashboardPage({ routeSectionId = "", initialRes
       <button onClick={() => selectSection("saved")} aria-current={savedView ? "page" : undefined} className={`min-h-11 rounded-lg text-sm font-bold text-cyan-800 aria-[current=page]:underline aria-[current=page]:underline-offset-8 dark:text-cyan-200 ${focus}`}>{tx("Saved help")} ({saved.ids.length})</button>
     </nav>
     {!saved.available && <p role="status" className="text-sm text-amber-800 dark:text-amber-200">{tx("Saving is unavailable in this browser. You can still open every resource.")}</p>}
-    {pathView && <SupportPathways routeSectionId={routeSectionId} onNavigateSection={selectSection} translateText={tx} />}
+    {pathView && <SupportPathways language={language} routeSectionId={routeSectionId} onNavigateSection={selectSection} translateText={tx} />}
     {savedView && <section aria-label={tx("Saved help")}>
       <h3 className="text-xl font-black text-slate-950 dark:text-white">{tx("Saved help")}</h3>
       <p className="my-3 max-w-prose text-sm text-slate-600 dark:text-slate-300">{tx(savedScope === "demo" ? "Demo saves stay separate from your saved resources." : "Saved in this browser only, not your account. Other people using this browser can see them. Clearing browser data removes them.")}</p>

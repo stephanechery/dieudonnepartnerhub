@@ -1,18 +1,18 @@
 export const resourceSources = {
-  psiLoss: { label: "PSI · Loss and grief support", href: "https://postpartum.net/get-help/loss-grief-in-pregnancy-postpartum/", kind: "external", checkedOn: "2026-11-01" },
-  fatherEducation: { label: "4Kira4Dads · Father education", href: "https://www.4kira4dads.com/news/quarter-2", kind: "external", checkedOn: "2026-11-01" },
-  foodBank: { label: "Feeding America · Find a food bank", href: "https://www.feedingamerica.org/find-your-local-foodbank", kind: "external", checkedOn: "2026-10-02", region: "United States" },
-  healthCenter: { label: "HRSA · Find a Health Center", href: "https://findahealthcenter.hrsa.gov/", kind: "external", checkedOn: "2026-10-02", region: "United States" },
-  transportation: { label: "Indiana Medicaid · Member resources", href: "https://www.in.gov/medicaid/members/member-resources/", kind: "external", checkedOn: "2026-10-02", region: "Indiana" },
+  psiLoss: { label: "PSI · Loss and grief support", href: "https://postpartum.net/get-help/loss-grief-in-pregnancy-postpartum/", kind: "external", checkedOn: "2026-12-25" },
+  fatherEducation: { label: "4Kira4Dads · Father education", href: "https://www.4kira4dads.com/news/quarter-2", kind: "external", checkedOn: "2026-12-25" },
+  foodBank: { label: "Feeding America · Find a food bank", href: "https://www.feedingamerica.org/find-your-local-foodbank", kind: "external", checkedOn: "2026-12-25", region: "United States" },
+  healthCenter: { label: "HRSA · Find a Health Center", href: "https://findahealthcenter.hrsa.gov/", kind: "external", checkedOn: "2026-12-25", region: "United States" },
+  transportation: { label: "Indiana Medicaid · Member resources", href: "https://www.in.gov/medicaid/members/member-resources/", kind: "external", checkedOn: "2026-12-25", region: "Indiana" },
   psiDads: {
     label: "Postpartum Support International · Help for Dads",
     href: "https://postpartum.net/get-help/help-for-dads/",
-    kind: "external", checkedOn: "2026-10-02", region: "United States",
+    kind: "external", checkedOn: "2026-12-25", region: "United States",
   },
   cdcSupport: {
     label: "CDC Hear Her · Providing support",
     href: "https://www.cdc.gov/hearher/caring/index.html",
-    kind: "external", checkedOn: "2026-10-02", region: "United States",
+    kind: "external", checkedOn: "2026-12-25", region: "United States",
   },
   partnerFeeding: {
     label: "Feeding Support Guide",
@@ -27,26 +27,26 @@ export const resourceSources = {
   maternalMentalHealth: {
     label: "HRSA · National Maternal Mental Health Hotline",
     href: "https://mchb.hrsa.gov/programs-impact/national-maternal-mental-health-hotline",
-    kind: "external", checkedOn: "2026-10-02", region: "United States",
+    kind: "external", checkedOn: "2026-12-25", region: "United States",
     serviceLanguages: "English and Spanish; interpreters available for other languages.",
   },
   indianaMoms: {
     label: "Indiana Department of Health · Moms Helpline",
     href: "https://www.in.gov/health/mch/moms-helpline/",
-    kind: "external", checkedOn: "2026-10-02", region: "Indiana",
+    kind: "external", checkedOn: "2026-12-25", region: "Indiana",
     serviceLanguages: "English and Spanish; interpreters available for other languages.",
   },
   indiana211: {
     label: "Indiana FSSA · Indiana 211",
     href: "https://www.in.gov/fssa/indiana-211/",
     kind: "external",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
   },
   indianaWic: {
     label: "Indiana Department of Health · WIC applications",
     href: "https://www.in.gov/health/wic/how-do-i-apply-for-wic",
     kind: "external",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
   },
   partnerSafetyGuide: {
     label: "Partner Hub · Complications and Warning Signs Guide",
@@ -86,11 +86,13 @@ export const resourceSources = {
   cdcHearHer: {
     label: "CDC Hear Her · Warning signs and support people",
     href: "https://www.cdc.gov/hearher/index.html",
+    checkedOn: "2026-12-25",
     kind: "external",
   },
   dieudonneMatch: {
     label: "DieudonneMatch · Doula support intake",
     href: "https://dieudonnematch.org",
+    checkedOn: "2026-12-25",
     kind: "external",
   },
 };
@@ -146,7 +148,7 @@ export const resourceSections = [
     label: "Warning signs",
     title: "Know what needs a fast call to the care team",
     description:
-      "Use verified warning-sign guidance, then contact the care team promptly when symptoms are concerning or changing quickly.",
+      "Get medical care immediately for urgent warning signs. In the U.S., call 911 if anyone is in immediate danger.",
     tone: "warning",
     resources: [
       resource({

@@ -10,73 +10,91 @@ const NAV={
   fr:["Qu'est-ce que le Post-partum","Son Corps Guérit","Humeur Post-partum","Protéger Son Sommeil","Bases des Soins du Bébé","Soutenir l'Allaitement","Quand Chercher de l'Aide","Résumé de Votre Rôle"],
 };
 
+// https://www.cdc.gov/hearher/maternal-warning-signs/index.html
+// https://medlineplus.gov/ency/patientinstructions/000628.htm
 const HEALING = {
   en:{
     title:"Her Body Is Healing  -  What You Need to Know",
     intro:"Birth is a major physical event. Whether vaginal or cesarean, her body has done something extraordinary and needs significant time to recover. Understanding what she is going through helps you show up with appropriate support instead of unintentional pressure.",
     physical:[
-      {item:"Bleeding (lochia) for 4-6 weeks",detail:"Normal postpartum bleeding. It should gradually lighten. If it becomes heavier or has large clots, call the provider."},
+      {item:"Bleeding after birth (lochia)",detail:"Bleeding should gradually ease. If it increases, contact her care team right away. For heavy bleeding or large blood clots, help her get medical care immediately. Do not wait for a callback."},
       {item:"Perineal soreness and swelling",detail:"Especially after vaginal birth. Ice packs, sitz baths, witch hazel pads, and the peri bottle are her friends. Keep them stocked."},
-      {item:"C-section recovery",detail:"A cesarean is major abdominal surgery. No lifting over 10 lbs, no driving, incision care required. She needs even more physical help and time."},
+      {item:"C-section recovery",detail:"A cesarean is major surgery. Offer help with lifting and transportation. Follow her discharge instructions for lifting, driving and incision care."},
       {item:"Breast engorgement and nipple pain",detail:"Whether breastfeeding or not, her milk comes in around day 3-5. This is uncomfortable. Offer cold compresses if not breastfeeding."},
-      {item:"Night sweats and hormone shifts",detail:"Her hormones are crashing from pregnancy levels. Night sweats, hair loss (weeks 3-6), and mood swings are all normal physical responses."},
-      {item:"Exhaustion unlike anything before",detail:"Interrupted sleep plus physical recovery plus feeding a newborn is uniquely depleting. This is not adjustable effort  -  it is physiological depletion."},
+      {item:"Night sweats and hormone shifts",detail:"Changes in hormones after birth can bring night sweats, hair shedding or mood changes. Take her concerns seriously."},
+      {item:"Fatigue during recovery",detail:"Broken sleep and caring for a newborn can be tiring. If she suddenly feels very weak or is too exhausted to manage daily tasks, help her get medical care immediately."},
     ],
-    your_job:["Keep the peri bottle filled and near the toilet","Stock the medicine basket: ibuprofen, Dermoplast, witch hazel pads, stool softeners","Help her position safely for breastfeeding  -  pillows, height, angle","Handle all heavy lifting, especially if c-section","Bring food and water to wherever she is","Do not expect her to host, explain herself, or be available to visitors"],
+    your_job:["Keep the peri bottle filled and near the toilet","Keep the medicines and supplies recommended by her care team within reach","Help her position safely for breastfeeding  -  pillows, height, angle","Handle all heavy lifting, especially if c-section","Bring food and water to wherever she is","Do not expect her to host, explain herself, or be available to visitors"],
     discussion:"What surprised you most about her physical recovery? What have you done that helped? What do you wish you had known sooner?",
   },
   es:{
     title:"Su Cuerpo Está Sanando  -  Lo Que Necesitas Saber",
     intro:"El parto es un evento físico importante. Ya sea vaginal o por cesárea, su cuerpo ha hecho algo extraordinario y necesita tiempo significativo para recuperarse.",
     physical:[
-      {item:"Sangrado (loquios) durante 4-6 semanas",detail:"Sangrado postparto normal. Debe aligerarse gradualmente. Si se vuelve más abundante, llama al proveedor."},
+      {item:"Sangrado después del parto (loquios)",detail:"El sangrado debería disminuir poco a poco. Si aumenta, comuníquense enseguida con su equipo de salud. Si tiene sangrado abundante o expulsa coágulos grandes, ayúdala a recibir atención médica de inmediato. No esperes a que te devuelvan la llamada."},
       {item:"Dolor e hinchazón perineal",detail:"Especialmente después del parto vaginal. Bolsas de hielo, baños de asiento, almohadillas de hamamelis son sus amigas."},
-      {item:"Recuperación de cesárea",detail:"Una cesárea es cirugía abdominal mayor. No levantar más de 4-5 kg, sin conducir, cuidado de la incisión requerido."},
+      {item:"Recuperación de cesárea",detail:"La cesárea es una cirugía mayor. Ofrécele ayuda para levantar peso y trasladarse. Sigan las indicaciones del alta sobre levantar peso, conducir y cuidar la incisión."},
       {item:"Congestión mamaria y dolor en los pezones",detail:"Ya sea que amamante o no, la leche llega alrededor del día 3-5. Ofrece compresas frías si no amamanta."},
-      {item:"Sudores nocturnos y cambios hormonales",detail:"Sus hormonas están cayendo desde los niveles del embarazo. Los sudores nocturnos, la caída del cabello y los cambios de humor son respuestas físicas normales."},
-      {item:"Agotamiento como nunca antes",detail:"El sueño interrumpido más la recuperación física más alimentar a un recién nacido es uniquamente agotador."},
+      {item:"Sudores nocturnos y cambios hormonales",detail:"Los cambios hormonales después del parto pueden causar sudores nocturnos, caída del cabello o cambios de ánimo. Toma en serio lo que le preocupa."},
+      {item:"Cansancio durante la recuperación",detail:"Dormir a ratos y cuidar a un recién nacido puede agotar. Si de repente se siente muy débil o el cansancio le impide realizar sus tareas diarias, ayúdala a recibir atención médica de inmediato."},
     ],
-    your_job:["Mantén el frasco perineobottle lleno cerca del inodoro","Abastece la canasta de medicamentos: ibuprofeno, almohadillas de hamamelis, ablandadores de heces","Ayúdala a posicionarse de forma segura para amamantar","Maneja todo el levantamiento pesado","Lleva comida y agua a donde sea que esté","No esperes que reciba visitas o esté disponible"],
+    your_job:["Mantén el frasco perineobottle lleno cerca del inodoro","Mantén a mano los medicamentos y materiales que le recomendó su equipo de salud","Ayúdala a posicionarse de forma segura para amamantar","Maneja todo el levantamiento pesado","Lleva comida y agua a donde sea que esté","No esperes que reciba visitas o esté disponible"],
     discussion:"¿Qué te sorprendió más de su recuperación física? ¿Qué has hecho que ayudó? ¿Qué desearías haber sabido antes?",
   },
   ht:{
     title:"Kò Li Ap Geri  -  Kisa Ou Bezwen Konnen",
     intro:"Akouchman se yon gwo evènman fizik. Kit se vajinal oswa sezaryèn, kò li fè yon bagay ekstraòdinè epi bezwen tan enpòtan pou rekiperasyon.",
     physical:[
-      {item:"Senyen (lokya) pou 4-6 semèn",detail:"Senyen nòmal apre akouchman. Ta dwe klesi gradyèlman. Si li vin pi lou, rele pwofesyonèl la."},
+      {item:"Senyen apre akouchman (lokya)",detail:"San an ta dwe diminye piti piti. Si li ogmante, kontakte ekip swen li a tousuit. Si li senyen anpil oswa si gwo boul san soti, ede l jwenn swen medikal tousuit. Pa tann yo rele w tounen."},
       {item:"Doulè ak anfle perineal",detail:"Espesyalman apre akouchman vajinal. Sak glas, sen beny, konprès hamamelis se zanmi li yo."},
-      {item:"Rekiperasyon sezaryèn",detail:"Yon sezaryèn se yon gwo chiriji abdominal. Pa leve plis pase 4-5 kg, pa kondui, swen ensizyon obligatwa."},
+      {item:"Rekiperasyon sezaryèn",detail:"Sezaryèn se yon gwo operasyon. Ofri pou w ede l leve bagay epi ede l jwenn transpò. Suiv konsèy yo ba li lè l kite lopital la pou leve bagay, kondui ak pran swen kote yo te opere l la."},
       {item:"Konjesyon tete ak doulè pwent tete",detail:"Kit li bay tete oswa non, lèt li vin alantou jou 3-5. Sa inkonfortab."},
-      {item:"Swe lannuit ak chanjman òmònal",detail:"Òmòn li ap tonbe soti nan nivo gwosès. Swe lannuit, pèt cheve, ak chanjman emosyon tout repons fizik nòmal."},
-      {item:"Fatig tankou anyen anvan",detail:"Dòmi entewonpu anplis rekiperasyon fizik anplis nouri yon tibebe nouvo se inikman epwizan."},
+      {item:"Swe lannuit ak chanjman òmònal",detail:"Chanjman nan òmòn apre akouchman ka fè l swe lannuit, pèdi cheve oswa santi emosyon l chanje. Pran sa k ap enkyete l oserye."},
+      {item:"Fatig pandan l ap refè",detail:"Lè dòmi l koupe souvan epi l ap pran swen yon tibebe ki fèk fèt, li ka santi l fatige. Si li vin fèb anpil bridsoukou oswa li twò fatige pou l fè sa l konn fè chak jou, ede l jwenn swen medikal tousuit."},
     ],
-    your_job:["Kenbe boutèy peri plen pre twalèt la","Estoke kòrbèy medikaman: ibipwofèn, konprès hamamelis, ramolisman selabou","Ede li pozisyone san danje pou bay tete","Jere tout travay lou","Pote manje ak dlo kote li ye","Pa tann li resevwa vizitè oswa disponib"],
+    your_job:["Kenbe boutèy peri plen pre twalèt la","Kenbe medikaman ak materyèl ekip swen li a rekòmande yo toupre li","Ede li pozisyone san danje pou bay tete","Jere tout travay lou","Pote manje ak dlo kote li ye","Pa tann li resevwa vizitè oswa disponib"],
     discussion:"Ki sa ki pi sipriz ou sou rekiperasyon fizik li? Kisa ou fè ki te ede? Kisa ou ta vle te konnen pi bonè?",
   },
   fr:{
     title:"Son Corps Guérit  -  Ce que Vous Devez Savoir",
     intro:"L'accouchement est un événement physique majeur. Qu'il soit vaginal ou par césarienne, son corps a fait quelque chose d'extraordinaire et a besoin de temps significatif pour récupérer.",
     physical:[
-      {item:"Saignements (lochies) pendant 4-6 semaines",detail:"Saignements post-partum normaux. Ils devraient s'alléger progressivement. S'ils deviennent plus abondants, appelez le prestataire."},
+      {item:"Saignements après l’accouchement (lochies)",detail:"Les saignements devraient diminuer peu à peu. S’ils augmentent, contactez son équipe soignante sans tarder. Si elle saigne abondamment ou perd de gros caillots de sang, aidez-la à obtenir des soins médicaux immédiatement. N’attendez pas qu’on vous rappelle."},
       {item:"Douleur et gonflement périnéal",detail:"Surtout après un accouchement vaginal. Poches de glace, bains de siège, coussinets à l'hamamélis sont ses amis."},
-      {item:"Récupération de la césarienne",detail:"Une césarienne est une chirurgie abdominale majeure. Pas de soulèvement de plus de 4-5 kg, pas de conduite, soins de l'incision requis."},
+      {item:"Récupération de la césarienne",detail:"Une césarienne est une opération importante. Proposez de porter les charges et d’assurer les trajets. Suivez les consignes de sortie pour le port de charges, la conduite et les soins de la cicatrice."},
       {item:"Engorgement mammaire et douleur aux mamelons",detail:"Que vous allaitiez ou non, le lait arrive vers le jour 3-5."},
-      {item:"Sueurs nocturnes et changements hormonaux",detail:"Ses hormones chutent des niveaux de grossesse. Les sueurs nocturnes, la perte de cheveux et les sautes d'humeur sont des réponses physiques normales."},
-      {item:"Épuisement comme jamais auparavant",detail:"Sommeil interrompu plus récupération physique plus allaitement d'un nouveau-né est singulièrement épuisant."},
+      {item:"Sueurs nocturnes et changements hormonaux",detail:"Les changements hormonaux après l’accouchement peuvent entraîner des sueurs nocturnes, une chute de cheveux ou des changements d’humeur. Prenez ses inquiétudes au sérieux."},
+      {item:"Fatigue pendant la récupération",detail:"Le sommeil interrompu et les soins au nouveau-né peuvent être fatigants. Si elle se sent soudain très faible ou si l’épuisement l’empêche de faire ses activités quotidiennes, aidez-la à obtenir des soins médicaux immédiatement."},
     ],
-    your_job:["Gardez la bouteille péri remplie près des toilettes","Constituez le panier de médicaments: ibuprofène, coussinets à l'hamamélis, ramollisseurs de selles","Aidez-la à se positionner en sécurité pour allaiter","Gérez tout levage lourd","Apportez nourriture et eau où qu'elle soit","Ne vous attendez pas à ce qu'elle reçoive des visiteurs ou soit disponible"],
+    your_job:["Gardez la bouteille péri remplie près des toilettes","Gardez à portée de main les médicaments et le matériel recommandés par son équipe soignante","Aidez-la à se positionner en sécurité pour allaiter","Gérez tout levage lourd","Apportez nourriture et eau où qu'elle soit","Ne vous attendez pas à ce qu'elle reçoive des visiteurs ou soit disponible"],
     discussion:"Qu'est-ce qui vous a le plus surpris dans sa récupération physique? Qu'avez-vous fait qui a aidé? Qu'auriez-vous voulu savoir plus tôt?",
   },
+};
+
+// https://www.cdc.gov/mmwr/volumes/69/wr/mm6919a2.htm (2018 PRAMS, 31 sites)
+const depressionFigure = {
+  en:{value:"About 1 in 8",label:"Women surveyed after a recent live birth who reported postpartum depression symptoms (CDC, 2018)"},
+  es:{value:"Aproximadamente 1 de cada 8",label:"Mujeres encuestadas tras el nacimiento reciente de un bebé vivo que informaron síntomas de depresión posparto (CDC, 2018)"},
+  ht:{value:"Anviwon 1 sou 8",label:"Fanm ki te fèk akouche yon tibebe vivan e ki te di nan sondaj la yo te gen sentòm depresyon apre akouchman (CDC, 2018)"},
+  fr:{value:"Environ 1 sur 8",label:"Femmes interrogées peu après une naissance vivante ayant signalé des symptômes de dépression post-partum (CDC, 2018)"},
+};
+
+// Keep these visible in both help panels, independent of the anxiety accordion.
+const physicalWarnings = {
+  en:["She has heavy bleeding or passes large blood clots.","Her heart is racing or she has trouble breathing. Do not assume it is anxiety."],
+  es:["Tiene sangrado abundante o expulsa coágulos grandes.","El corazón le late muy rápido o le cuesta respirar. No des por hecho que es ansiedad."],
+  ht:["Li senyen anpil oswa gwo boul san soti.","Kè l ap bat vit oswa li gen difikilte pou l respire. Pa panse se enkyetid sèlman."],
+  fr:["Elle saigne abondamment ou perd de gros caillots de sang.","Son cœur bat très vite ou elle a du mal à respirer. Ne mettez pas cela sur le compte de l’anxiété."],
 };
 
 const MOOD = {
   en:{
     title:"Postpartum Mood: What Is Normal and What Is Not",
-    intro:"Up to 80% of new mothers experience some form of postpartum mood change. Knowing the difference between baby blues, postpartum depression, and postpartum anxiety helps you respond appropriately  -  and potentially save her life.",
+    intro:"Mood changes are common after birth. Listen to what she tells you and help her get care when she needs it.",
     types:[
-      {name:"Baby Blues",color:"blue",what:"Crying, sadness, irritability, emotional sensitivity in the first 2 weeks after birth.",why:"Caused by the dramatic hormonal drop after delivery. Estrogen and progesterone crash from pregnancy levels in 24-48 hours.",normal:true,action:"Listen. Do not fix. Ensure rest and nutrition. If it persists past 2 weeks, contact her provider."},
-      {name:"Postpartum Depression",color:"purple",what:"Persistent sadness, inability to bond with baby, feeling like a bad mother, hopelessness, withdrawing from family, difficulty functioning  -  lasting more than 2 weeks.",why:"A clinical condition, not a character failure. Hormonal, genetic, and situational factors combine. Affects 1 in 5 new mothers.",normal:false,action:"Do not wait. Contact her OB or midwife immediately. Offer to make the call or go to the appointment with her. This is medical, not a sign of weakness."},
-      {name:"Postpartum Anxiety",color:"orange",what:"Relentless worry, racing thoughts, inability to sleep even when the baby sleeps, physical symptoms like heart racing or trouble breathing, intrusive thoughts.",why:"Often underdiagnosed. Can occur without depression. Very treatable.",normal:false,action:"Take it seriously. Help her describe her symptoms to her provider. Do not minimize or reassure away  -  she needs professional evaluation."},
+      {name:"Baby Blues",color:"blue",what:"Crying, sadness, irritability or feeling sensitive in the first two weeks after birth.",why:"Changes in hormones and sleep can play a part.",normal:true,action:"Listen and help her rest and eat. Contact her care team if symptoms persist beyond two weeks, or sooner if they are intense or worrying."},
+      {name:"Postpartum Depression",color:"purple",what:"Lasting sadness, hopelessness, feeling like a bad mother, difficulty bonding with the baby, pulling away from others or struggling with everyday tasks.",why:"Depression is a medical condition. It is not her fault.",normal:false,action:"Help her contact her care team right away. Offer to call or go with her if she wants. She does not have to wait two weeks to ask for help."},
+      {name:"Postpartum Anxiety",color:"orange",what:"Constant worry, racing or unwanted thoughts, or being unable to sleep even when the baby sleeps.",why:"Anxiety can occur with or without depression. Treatment can help.",normal:false,action:"Listen and offer to help her describe her symptoms to her care team promptly. For any emergency sign above, get medical care immediately."},
       {name:"Postpartum Psychosis",color:"red",what:"Hallucinations, delusions, confusion, rapid mood swings, paranoia. Rare but serious.",why:"Medical emergency. Requires immediate psychiatric care.",normal:false},
     ],
     your_signs:["She seems to not connect with the baby","She cries most of the day and it is not improving","She says she made a mistake having this baby","She seems afraid of being alone with the baby"],
@@ -84,11 +102,11 @@ const MOOD = {
   },
   es:{
     title:"Estado de Ánimo Postparto: Qué Es Normal y Qué No",
-    intro:"Hasta el 80% de las nuevas madres experimentan algún cambio de humor postparto. Conocer la diferencia entre el baby blues, la depresión postparto y la ansiedad postparto te ayuda a responder apropiadamente.",
+    intro:"Los cambios de ánimo son comunes después del parto. Escucha lo que te dice y ayúdala a recibir atención cuando la necesite.",
     types:[
-      {name:"Baby Blues",color:"blue",what:"Llanto, tristeza, irritabilidad, sensibilidad emocional en las primeras 2 semanas después del parto.",why:"Causado por la dramática caída hormonal después del parto.",normal:true,action:"Escucha. No trates de arreglar. Asegura descanso y nutrición. Si persiste más de 2 semanas, contacta a su proveedor."},
-      {name:"Depresión Postparto",color:"purple",what:"Tristeza persistente, incapacidad para conectar con el bebé, sintiéndose mala madre, desesperanza  -  durando más de 2 semanas.",why:"Una condición clínica, no una falla de carácter. Afecta a 1 de cada 5 nuevas madres.",normal:false,action:"No esperes. Contacta a su OB o partera inmediatamente. Esto es médico, no una señal de debilidad."},
-      {name:"Ansiedad Postparto",color:"orange",what:"Preocupación incesante, pensamientos acelerados, incapacidad para dormir incluso cuando el bebé duerme, síntomas físicos.",why:"A menudo subdiagnosticado. Muy tratable.",normal:false,action:"Tómalo en serio. Ayúdala a describir sus síntomas a su proveedor."},
+      {name:"Baby Blues",color:"blue",what:"Llanto, tristeza, irritabilidad o mayor sensibilidad en las dos primeras semanas después del parto.",why:"Los cambios hormonales y del sueño pueden influir.",normal:true,action:"Escúchala y ayúdala a descansar y a comer. Contacten a su equipo de salud si los síntomas duran más de dos semanas, o antes si son intensos o preocupantes."},
+      {name:"Depresión Postparto",color:"purple",what:"Tristeza persistente, desesperanza, sentirse mala madre, dificultad para crear un vínculo con el bebé, aislamiento o dificultad para hacer las tareas diarias.",why:"La depresión es una afección médica. No es culpa suya.",normal:false,action:"Ayúdala a contactar a su equipo de salud de inmediato. Ofrécete a llamar o a acompañarla si quiere. No tiene que esperar dos semanas para pedir ayuda."},
+      {name:"Ansiedad Postparto",color:"orange",what:"Preocupación constante, pensamientos acelerados o no deseados, o dificultad para dormir incluso cuando el bebé duerme.",why:"La ansiedad puede presentarse con o sin depresión. El tratamiento puede ayudar.",normal:false,action:"Escúchala y ofrécele ayuda para explicar pronto sus síntomas a su equipo de salud. Ante cualquiera de las señales de urgencia anteriores, busquen atención médica de inmediato."},
       {name:"Psicosis Postparto",color:"red",what:"Alucinaciones, delirios, confusión, cambios de humor rápidos. Raro pero grave.",why:"Emergencia médica. Requiere atención psiquiátrica inmediata.",normal:false},
     ],
     your_signs:["Parece no conectar con el bebé","Llora la mayor parte del día y no mejora","Dice que cometió un error al tener este bebé","Parece tener miedo de estar sola con el bebé"],
@@ -96,23 +114,23 @@ const MOOD = {
   },
   ht:{
     title:"Emosyon Apre Akouchman: Kisa Ki Nòmal ak Kisa Ki Pa Nòmal",
-    intro:"Jiska 80% nan nouvo manman yo eksperyanse yon fòm chanjman emosyon apre akouchman. Konnen diferans ant baby blues, depresyon apre akouchman, ak enkyetid apre akouchman ede ou reponn apropriyeman.",
+    intro:"Emosyon yo konn chanje apre akouchman. Koute sa li di w epi ede l jwenn swen lè li bezwen sa.",
     types:[
-      {name:"Baby Blues",color:"blue",what:"Kriye, tristès, iritabilite, sansibilite emosyonèl nan premye 2 semèn apre akouchman.",why:"Koze pa tonbe dramatik òmònal apre akouchman.",normal:true,action:"Koute. Pa eseye regle. Asire repo ak nitrisyon. Si li pèsiste pi lwen pase 2 semèn, kontakte pwofesyonèl li."},
-      {name:"Depresyon Apre Akouchman",color:"purple",what:"Tristès pèsistan, enkapsite pou konekte ak bebe a, santi move manman, dezespwa  -  plis pase 2 semèn.",why:"Yon kondisyon klinik, pa yon echèk karaktè. Afekte 1 nan 5 nouvo manman.",normal:false,action:"Pa tann. Kontakte OB li oswa fanmsaj imedyatman. Sa medikal, pa yon siy feblès."},
-      {name:"Enkyetid Apre Akouchman",color:"orange",what:"Enkyetid san rete, panse rapid, enkapsite pou dòmi menm lè bebe a dòmi.",why:"Souvan pa dyagnostike. Trè treyatab.",normal:false,action:"Pran li seryèzman. Ede li dekri sentòm li bay pwofesyonèl li."},
-      {name:"Psikoz Apre Akouchman",color:"red",what:"Alisimeyasyon, delèz, konfizyon, chanjman emosyon rapid. Ra men grav.",why:"Ijans medikal. Mande swen sikyatrik imedya.",normal:false},
+      {name:"Baby Blues",color:"blue",what:"Li ka kriye, santi l tris, fache fasil oswa vin pi sansib nan de premye semèn apre akouchman an.",why:"Chanjman nan òmòn ak nan fason li dòmi ka jwe yon wòl.",normal:true,action:"Koute l epi ede l repoze l ak manje. Kontakte ekip swen li a si sentòm yo dire plis pase de semèn, oswa pi bonè si yo grav oswa yo bay enkyetid."},
+      {name:"Depresyon Apre Akouchman",color:"purple",what:"Tristès ki pa pase, dezespwa, santiman li pa yon bon manman, difikilte pou l devlope yon lyen ak tibebe a, pou l rete an kontak ak lòt moun oswa pou l fè sa l konn fè chak jou.",why:"Depresyon se yon pwoblèm sante. Se pa fòt li.",normal:false,action:"Ede l kontakte ekip swen li a tousuit. Ofri pou w rele oswa akonpaye l si li vle. Li pa bezwen tann de semèn pou l mande èd."},
+      {name:"Enkyetid Apre Akouchman",color:"orange",what:"Li toujou ap enkyete, panse yo ap kouri nan tèt li, li gen panse li pa vle oswa li pa ka dòmi menm lè tibebe a ap dòmi.",why:"Li ka gen enkyetid kit li gen depresyon kit li pa genyen l. Tretman ka ede l.",normal:false,action:"Koute l epi ofri pou w ede l esplike ekip swen li a sentòm li yo san pèdi tan. Pou nenpòt nan siy ijans ki anwo yo, chèche swen medikal tousuit."},
+      {name:"Sikoz apre akouchman",color:"red",what:"Li wè oswa tande bagay ki pa la, li kwè bagay ki pa vre, li ka santi l pèdi, emosyon l ka chanje vit oswa li ka sispèk lòt moun vle fè l mal. Sa ra men li grav.",why:"Se yon ijans medikal ki mande swen sikyatrik tousuit.",normal:false},
     ],
     your_signs:["Li parèt pa konekte ak bebe a","Li kriye pifò jounen a epi li pa amelyore","Li di li fè yon erè pou yo gen bebe sa a","Li parèt pè pou yo sèl avèk bebe a"],
     discussion:"Eske ou konnen siy avètisman pou depresyon apre akouchman? Eske li te di ou kijan li santi li emosyonèlman? Kisa ou ta fè si ou te remake siy yo?",
   },
   fr:{
     title:"Humeur Post-partum: Ce qui Est Normal et Ce qui Ne l'Est Pas",
-    intro:"Jusqu'à 80% des nouvelles mères connaissent une forme de changement d'humeur post-partum. Connaître la différence entre le baby blues, la dépression post-partum et l'anxiété post-partum vous aide à répondre de manière appropriée.",
+    intro:"Les changements d’humeur sont fréquents après l’accouchement. Écoutez ce qu’elle vous dit et aidez-la à obtenir les soins dont elle a besoin.",
     types:[
-      {name:"Baby Blues",color:"blue",what:"Pleurs, tristesse, irritabilité, sensibilité émotionnelle dans les 2 premières semaines après la naissance.",why:"Causé par la chute hormonale dramatique après l'accouchement.",normal:true,action:"Écoutez. Ne cherchez pas à corriger. Assurez le repos et la nutrition. Si cela persiste au-delà de 2 semaines, contactez son prestataire."},
-      {name:"Dépression Post-partum",color:"purple",what:"Tristesse persistante, incapacité à créer des liens avec le bébé, sentiment d'être une mauvaise mère, désespoir  -  durant plus de 2 semaines.",why:"Une condition clinique, pas un échec de caractère. Affecte 1 femme sur 5.",normal:false,action:"N'attendez pas. Contactez immédiatement son OB ou sa sage-femme. C'est médical, pas un signe de faiblesse."},
-      {name:"Anxiété Post-partum",color:"orange",what:"Inquiétude incessante, pensées qui s'emballent, incapacité à dormir même quand le bébé dort.",why:"Souvent sous-diagnostiquée. Très traitable.",normal:false,action:"Prenez cela au sérieux. Aidez-la à décrire ses symptômes à son prestataire."},
+      {name:"Baby Blues",color:"blue",what:"Pleurs, tristesse, irritabilité ou sensibilité accrue dans les deux premières semaines après la naissance.",why:"Les changements hormonaux et les perturbations du sommeil peuvent jouer un rôle.",normal:true,action:"Écoutez-la et aidez-la à se reposer et à manger. Contactez son équipe soignante si les symptômes durent plus de deux semaines, ou plus tôt s’ils sont intenses ou inquiétants."},
+      {name:"Dépression Post-partum",color:"purple",what:"Tristesse persistante, désespoir, sentiment d’être une mauvaise mère, difficulté à créer un lien avec le bébé, repli sur soi ou difficulté à accomplir les tâches quotidiennes.",why:"La dépression est une maladie. Ce n’est pas sa faute.",normal:false,action:"Aidez-la à contacter son équipe soignante sans attendre. Proposez de téléphoner ou de l’accompagner si elle le souhaite. Elle n’a pas à attendre deux semaines pour demander de l’aide."},
+      {name:"Anxiété Post-partum",color:"orange",what:"Inquiétude constante, pensées qui s’emballent ou s’imposent, impossibilité de dormir même quand le bébé dort.",why:"L’anxiété peut survenir avec ou sans dépression. Un traitement peut aider.",normal:false,action:"Écoutez-la et proposez de l’aider à décrire rapidement ses symptômes à son équipe soignante. Si l’un des signes d’urgence ci-dessus apparaît, obtenez des soins médicaux immédiatement."},
       {name:"Psychose Post-partum",color:"red",what:"Hallucinations, délires, confusion, sautes d'humeur rapides. Rare mais grave.",why:"Urgence médicale. Nécessite des soins psychiatriques immédiats.",normal:false},
     ],
     your_signs:["Elle semble ne pas se connecter avec le bébé","Elle pleure la plupart du temps et ça ne s'améliore pas","Elle dit qu'elle a fait une erreur d'avoir ce bébé","Elle semble avoir peur d'être seule avec le bébé"],
@@ -120,48 +138,50 @@ const MOOD = {
   },
 };
 
+// https://www.cdc.gov/infant-toddler-nutrition/breastfeeding/how-much-and-how-often.html
+// https://www.cdc.gov/infant-toddler-nutrition/breastfeeding/pumping-breast-milk.html
 const SLEEP = {
   en:{title:"Protecting Her Sleep",
-    intro:"Sleep deprivation is one of the most dangerous and underestimated factors in postpartum health. It amplifies postpartum depression, impairs judgment, and makes everything harder. Protecting her sleep is not a luxury. It is medical support.",
+    intro:"Interrupted sleep can make recovery harder. Ask her what kind of help would make it easier to rest.",
     rules:[
-      {rule:"Take the first night shift",detail:"From birth to 3-4 AM, you are on duty. She sleeps. She feeds if breastfeeding but you bring the baby and return the baby. This is the shift that costs you the most and gives her the most."},
-      {rule:"Never wake her to tell her the baby is awake",detail:"If you can handle it, handle it. Wake her only if you genuinely cannot soothe the baby or if it is a feeding window."},
+      {rule:"Plan the first shift together",detail:"Agree on when to take over. Offer to change diapers, soothe the baby and bring the baby to her for feeds if she wants."},
+      {rule:"Know when to wake her",detail:"Follow the feeding and care plan you agreed on with her and the care team. Wake her as needed for feeding, pumping or care, and whenever she asks."},
       {rule:"Build a feeding station",detail:"Stock one spot in the house with everything needed for a feeding session so she does not have to search at 3 AM. Water, snacks, phone charger, burp cloth, extra wipes."},
-      {rule:"Protect nap windows",detail:"When the baby naps, that is her nap window. Guard it. Silence the phone. Manage visitors. Do not ask questions."},
-      {rule:"Take a full night weekly",detail:"Once per week, take the full night. She sleeps from when the baby goes down until morning. You handle everything. This is recovery, not a favor."},
+      {rule:"Protect nap windows",detail:"Ask when she wants to rest. Offer to handle visitors and calls without missing feeds or care."},
+      {rule:"Offer a longer shift",detail:"If it works for her, take on more of the night routine. Do not skip or delay feeds, pumping or needed care to stretch a sleep break."},
     ],
     discussion:"How are you currently splitting overnight duties? What shift are you taking? What would change if you took the first shift every night for two weeks?",
   },
   es:{title:"Proteger Su Sueño",
-    intro:"La privación del sueño es uno de los factores más peligrosos y subestimados en la salud postparto. Amplifica la depresión postparto, deteriora el juicio y hace todo más difícil. Proteger su sueño no es un lujo. Es apoyo médico.",
+    intro:"Dormir a ratos puede dificultar la recuperación. Pregúntale qué ayuda le permitiría descansar mejor.",
     rules:[
-      {rule:"Toma el primer turno de noche",detail:"Desde el nacimiento hasta las 3-4 AM, tú estás de guardia. Ella duerme. Ella amamanta si lo hace pero tú traes al bebé y lo devuelves."},
-      {rule:"Nunca la despiertes para decirle que el bebé está despierto",detail:"Si puedes manejarlo, manéjalo. Despiértala solo si genuinamente no puedes calmar al bebé."},
+      {rule:"Planeen el primer turno juntos",detail:"Acuerden cuándo te harás cargo. Si ella quiere, ofrécete a cambiar pañales, calmar al bebé y llevárselo para las tomas."},
+      {rule:"Acuerden cuándo despertarla",detail:"Sigue el plan de alimentación y cuidados acordado con ella y el equipo de salud. Despiértala cuando haga falta para alimentar al bebé, extraerse leche o recibir cuidados, y cuando ella lo pida."},
       {rule:"Construye una estación de alimentación",detail:"Abastece un lugar con todo lo necesario para una sesión de alimentación."},
-      {rule:"Protege las ventanas de siesta",detail:"Cuando el bebé duerme la siesta, eso es la ventana de siesta de ella. Cuídala."},
-      {rule:"Toma una noche completa semanalmente",detail:"Una vez por semana, toma la noche completa. Esto es recuperación, no un favor."},
+      {rule:"Protege las ventanas de siesta",detail:"Pregúntale cuándo quiere descansar. Ofrécete a atender las visitas y llamadas sin descuidar las tomas ni los cuidados."},
+      {rule:"Ofrécete a cubrir un turno más largo",detail:"Si a ella le viene bien, asume más tareas nocturnas. Para alargar el descanso, no omitas ni retrases las tomas, la extracción de leche ni los cuidados necesarios."},
     ],
     discussion:"¿Cómo estás dividiendo actualmente los deberes nocturnos? ¿Qué turno estás tomando? ¿Qué cambiaría si tomaras el primer turno cada noche durante dos semanas?",
   },
   ht:{title:"Pwoteje Dòmi Li",
-    intro:"Privasyasyon dòmi se youn nan faktè ki pi danjere ak sou-estime nan sante apre akouchman. Li amplifye depresyon apre akouchman, diminye jijman, epi rann tout bagay pi difisil. Pwoteje dòmi li pa yon lukse. Se sipò medikal.",
+    intro:"Lè dòmi l koupe souvan, li ka pi difisil pou l refè. Mande l ki èd ki ta pèmèt li repoze l pi byen.",
     rules:[
-      {rule:"Pran premye travay lannuit",detail:"Soti nan akouchman jiska 3-4 AM, ou an sèvis. Li dòmi. Li bay tete si li fè sa men ou pote bebe a epi retounen bebe a."},
-      {rule:"Janm reveye li pou di li bebe a reveye",detail:"Si ou ka jere li, jere li. Reveye li sèlman si ou reyèlman pa ka kalme bebe a."},
+      {rule:"Planifye premye tou a ansanm",detail:"Antann nou sou ki lè w ap pran relèv la. Si li vle, ofri pou w chanje kouchèt, kalme tibebe a epi pote tibebe a ba li pou l manje."},
+      {rule:"Konnen ki lè pou w reveye l",detail:"Suiv plan nou fè ak li ansanm ak ekip swen an pou nouri tibebe a ak bay swen. Reveye l lè sa nesesè pou l nouri tibebe a, tire lèt oswa resevwa swen, epi chak fwa li mande w sa."},
       {rule:"Konstwi yon estasyon manje",detail:"Estoke yon kote kay ak tout sa ki nesesè pou yon sesyon manje."},
-      {rule:"Pwoteje fenèt siyès",detail:"Lè bebe a pran siyès, se fenèt siyès pa li. Pwoteje li."},
-      {rule:"Pran yon lannuit konplè chak semèn",detail:"Yon fwa pa semèn, pran lannuit konplè a. Sa a se rekiperasyon, pa yon favè."},
+      {rule:"Pwoteje fenèt siyès",detail:"Mande l ki lè li vle repoze l. Ofri pou w okipe vizit ak apèl san w pa neglije lè pou bay tibebe a manje oswa lè pou bay swen."},
+      {rule:"Ofri pou w pran yon tou ki pi long",detail:"Si sa bon pou li, pran plis responsablite lannuit. Pa sote ni retade lè pou nouri tibebe a, tire lèt oswa bay swen ki nesesè pou l ka dòmi pi lontan."},
     ],
     discussion:"Kòman ou ap divize kouti lannuit kounye a? Ki travay ou pran? Kisa ki ta chanje si ou te pran premye travay chak lannuit pou de semèn?",
   },
   fr:{title:"Protéger Son Sommeil",
-    intro:"La privation de sommeil est l'un des facteurs les plus dangereux et sous-estimés dans la santé post-partum. Elle amplifie la dépression post-partum, altère le jugement et rend tout plus difficile. Protéger son sommeil n'est pas un luxe. C'est un soutien médical.",
+    intro:"Un sommeil interrompu peut compliquer la récupération. Demandez-lui ce qui l’aiderait à mieux se reposer.",
     rules:[
-      {rule:"Prenez le premier quart de nuit",detail:"De la naissance jusqu'à 3-4h du matin, vous êtes de garde. Elle dort. Elle allaite si elle le fait mais vous amenez le bébé et le ramportez."},
-      {rule:"Ne la réveillez jamais pour lui dire que le bébé est réveillé",detail:"Si vous pouvez le gérer, gérez-le. Réveillez-la seulement si vous ne pouvez vraiment pas calmer le bébé."},
+      {rule:"Organisez ensemble le premier relais",detail:"Convenez du moment où vous prendrez le relais. Si elle le souhaite, proposez de changer le bébé, de le calmer et de le lui amener pour les repas."},
+      {rule:"Convenez du moment où la réveiller",detail:"Suivez le plan d’alimentation et de soins convenu avec elle et l’équipe soignante. Réveillez-la au besoin pour nourrir le bébé, tirer son lait ou recevoir des soins, et quand elle le demande."},
       {rule:"Construisez une station d'alimentation",detail:"Stockez un endroit avec tout ce qui est nécessaire pour une session d'alimentation."},
-      {rule:"Protégez les fenêtres de sieste",detail:"Quand le bébé fait la sieste, c'est sa fenêtre de sieste. Protégez-la."},
-      {rule:"Prenez une nuit complète par semaine",detail:"Une fois par semaine, prenez la nuit complète. C'est de la récupération, pas une faveur."},
+      {rule:"Protégez les fenêtres de sieste",detail:"Demandez-lui quand elle souhaite se reposer. Proposez de gérer les visites et les appels sans négliger les repas du bébé ni les soins."},
+      {rule:"Proposez un relais plus long",detail:"Si cela lui convient, prenez en charge davantage de tâches la nuit. Ne sautez ni ne retardez les repas du bébé, les séances pour tirer le lait ou les soins nécessaires pour prolonger son sommeil."},
     ],
     discussion:"Comment divisez-vous actuellement les tâches nocturnes? Quel quart prenez-vous? Qu'est-ce qui changerait si vous preniez le premier quart chaque nuit pendant deux semaines?",
   },
@@ -169,25 +189,25 @@ const SLEEP = {
 
 const GENERIC = {
   en:{
-    0:{title:"What Is Postpartum?",text:"The postpartum period is the first 12 weeks after birth  -  sometimes called the fourth trimester. Her body is healing, her hormones are resetting, she is learning to feed a newborn, and her identity is shifting. This is the most vulnerable period in new parenthood. Your presence, your effort, and your willingness to do things without being asked are the most important factors in how this period goes for your whole family."},
+    0:{title:"What Is Postpartum?",text:"This guide focuses on the first 12 weeks after birth, sometimes called the fourth trimester. Urgent warning signs can also occur later in the year after birth. Her body is healing, her hormones are resetting, she is learning to feed a newborn, and her identity is shifting. This is the most vulnerable period in new parenthood. Your presence, your effort, and your willingness to do things without being asked are the most important factors in how this period goes for your whole family."},
     4:{title:"Baby Care Basics",text:"Learn to diaper, swaddle, soothe, and put down to sleep. These are learnable skills. Do not wait for her to teach you. Watch videos. Ask the pediatric nurse. When you can do these things independently, she gets actual rest. If you need her to supervise you with the baby, she cannot rest. Own at least one full care routine completely."},
     5:{title:"Supporting Breastfeeding",text:"Breastfeeding is hard. It is a skill that takes weeks to establish and can involve pain, supply anxiety, latch issues, and massive time investment. Your job is not to suggest formula when it gets hard. Your job is to make breastfeeding easier by handling everything else, bringing the baby to her and taking the baby back, making sure she has water and food at every feeding, and asking what she needs without directing her choices."},
     7:{title:"Your Role Summary",text:"In the postpartum period your job is physical, not emotional performance. Do the laundry. Cook the food. Take the night shift. Call the pediatrician. Manage the visitors. You do not need to be the perfect emotional support person every moment. You need to reduce the load so her body and mind can recover. The most loving thing you can do in the fourth trimester is reduce the number of decisions she has to make."},
   },
   es:{
-    0:{title:"¿Qué Es el Postparto?",text:"El período postparto son las primeras 12 semanas después del parto. Su cuerpo está sanando, sus hormonas se están reiniciando, está aprendiendo a alimentar a un recién nacido y su identidad está cambiando. Tu presencia y tu disposición a hacer las cosas sin que te lo pidan son los factores más importantes."},
+    0:{title:"¿Qué Es el Postparto?",text:"Esta guía se centra en las primeras 12 semanas después del parto, a veces llamadas el cuarto trimestre. También pueden aparecer señales de urgencia durante el resto del primer año después del parto. Su cuerpo está sanando, sus hormonas se están reiniciando, está aprendiendo a alimentar a un recién nacido y su identidad está cambiando. Tu presencia y tu disposición a hacer las cosas sin que te lo pidan son los factores más importantes."},
     4:{title:"Básicos del Cuidado del Bebé",text:"Aprende a cambiar pañales, envolver, calmar y acostar al bebé. Estas son habilidades que se pueden aprender. No esperes a que ella te enseñe. Si puedes hacer estas cosas de forma independiente, ella puede descansar."},
     5:{title:"Apoyar la Lactancia",text:"La lactancia es difícil. Tu trabajo no es sugerir fórmula cuando se pone difícil. Tu trabajo es hacer que la lactancia sea más fácil manejando todo lo demás y asegurándote de que tenga agua y comida en cada toma."},
     7:{title:"Resumen de Tu Rol",text:"En el período postparto tu trabajo es físico. Haz la ropa. Cocina la comida. Toma el turno de noche. Lo más amoroso que puedes hacer en el cuarto trimestre es reducir el número de decisiones que ella tiene que tomar."},
   },
   ht:{
-    0:{title:"Kisa Apre Akouchman Ye?",text:"Peryòd apre akouchman an se premye 12 semèn apre akouchman. Kò li ap geri, òmòn li ap rekonfigire, li ap aprann nouri yon tibebe nouvo, epi idantite li ap chanje. Prezans ou ak volonte ou pou fè bagay san yo mande ou se faktè ki pi enpòtan."},
+    0:{title:"Kisa Apre Akouchman Ye?",text:"Gid sa a konsantre sou premye 12 semèn apre akouchman an. Pafwa yo rele yo katriyèm trimès la. Siy ijans ka parèt tou pandan rès premye ane apre akouchman an. Kò li ap geri, òmòn li ap rekonfigire, li ap aprann nouri yon tibebe nouvo, epi idantite li ap chanje. Prezans ou ak volonte ou pou fè bagay san yo mande ou se faktè ki pi enpòtan."},
     4:{title:"Baz Swen Bebe",text:"Aprann chanje kouchèt, vlope, kalme, ak kouche bebe a. Sa yo se konpetans ki ka aprann. Pa tann li anseye ou. Si ou ka fè bagay sa yo endepandamman, li ka reyèlman repoze."},
     5:{title:"Sipòte Alètman",text:"Bay tete difisil. Travay ou se pa sijere bibwon lè sa vin difisil. Travay ou se fè bay tete pi fasil lè ou jere tout lòt bagay epi asire li gen dlo ak manje nan chak manje."},
     7:{title:"Rezime Wòl Ou",text:"Nan peryòd apre akouchman an, travay ou fizik. Fè lesiv. Kwit manje. Pran travay lannuit. Pi bagay ki renmen ou ka fè nan katriyèm trimès la se diminye kantite desizyon li dwe pran."},
   },
   fr:{
-    0:{title:"Qu'est-ce que le Post-partum?",text:"La période post-partum correspond aux 12 premières semaines après la naissance. Son corps guérit, ses hormones se réinitialisent, elle apprend à nourrir un nouveau-né et son identité change. Votre présence et votre volonté de faire les choses sans qu'on vous le demande sont les facteurs les plus importants."},
+    0:{title:"Qu'est-ce que le Post-partum?",text:"Ce guide porte sur les 12 premières semaines après l’accouchement, parfois appelées le quatrième trimestre. Des signes d’urgence peuvent aussi apparaître pendant le reste de la première année après l’accouchement. Son corps guérit, ses hormones se réinitialisent, elle apprend à nourrir un nouveau-né et son identité change. Votre présence et votre volonté de faire les choses sans qu'on vous le demande sont les facteurs les plus importants."},
     4:{title:"Bases des Soins du Bébé",text:"Apprenez à changer les couches, emmailloter, calmer et coucher le bébé. Ce sont des compétences qui s'apprennent. N'attendez pas qu'elle vous enseigne. Si vous pouvez faire ces choses de manière indépendante, elle peut vraiment se reposer."},
     5:{title:"Soutenir l'Allaitement",text:"L'allaitement est difficile. Votre travail n'est pas de suggérer le biberon quand c'est difficile. Votre travail est de faciliter l'allaitement en gérant tout le reste et en vous assurant qu'elle a de l'eau et de la nourriture à chaque tétée."},
     7:{title:"Résumé de Votre Rôle",text:"Pendant la période post-partum, votre travail est physique. Faites la lessive. Cuisinez. Prenez le quart de nuit. La chose la plus aimante que vous puissiez faire pendant le quatrième trimestre est de réduire le nombre de décisions qu'elle doit prendre."},
@@ -262,7 +282,7 @@ export default function PartnerPostpartumGuide({ darkMode, onToggleTheme, langua
   useEffect(()=>onSectionLabelsChange?.(navLabels),[onSectionLabelsChange,navLabels]);
   const kpis=[
     {value:({en:"12 weeks",es:"12 semanas",fr:"12 semaines",ht:"12 semèn"})[lang],label:lang==="en"?"THE FOURTH TRIMESTER":lang==="es"?"EL CUARTO TRIMESTRE":lang==="ht"?"KATRIYÈM TRIMÈS":"LE QUATRIÈME TRIMESTRE"},
-    {value:({en:"1 in 5",es:"1 de cada 5",fr:"1 sur 5",ht:"1 sou 5"})[lang],label:lang==="en"?"MOTHERS GET PPD":lang==="es"?"MADRES TIENEN DPP":lang==="ht"?"MANMAN GEN DEPRESYON":"MÈRES ONT DPP"},
+    depressionFigure[lang],
     {value:"#1",label:lang==="en"?"JOB: PROTECT HER SLEEP":lang==="es"?"TRABAJO: PROTEGER SU SUEÑO":lang==="ht"?"TRAVAY: PWOTEJE DÒMI LI":"TRAVAIL: PROTÉGER SON SOMMEIL"},
     {value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES"},
   ];
@@ -270,7 +290,8 @@ export default function PartnerPostpartumGuide({ darkMode, onToggleTheme, langua
   const d=({1:HEALING,2:MOOD,3:SLEEP})[section]?.[lang];
   const Icon=sectionIcons[section],ThemeIcon=dark?Sun:Moon;
   const helpTitle=lang==="en"?"When to Get Help":lang==="es"?"Cuándo Buscar Ayuda":lang==="ht"?"Ki Lè Pou Chèche Èd":"Quand Chercher de l'Aide";
-  const copy=postpartumHelp[lang];
+  const help=postpartumHelp[lang];
+  const copy={...help,signs:[...help.signs,...physicalWarnings[lang]]};
   const chapter=<article key={section} lang={lang} data-postpartum-section={section} data-no-translate="true" className={panel}>
     <header className="flex items-start gap-3"><span className={"rounded-xl p-2.5 "+(section===6?"bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200":"bg-cyan-50 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-200")}><Icon aria-hidden="true" className="h-5 w-5"/></span><h3 className="self-center text-2xl font-bold leading-tight">{section===6?helpTitle:d?.title||g[section].title}</h3></header>
     {d && <p className="max-w-prose">{d.intro}</p>}

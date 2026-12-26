@@ -5,7 +5,7 @@ import { maternalHealthHighlights } from "../data/maternalHealthData";
 import { resourceSections } from "../data/resourcesDashboard";
 
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500";
-export default function SupportPathways({ routeSectionId, onNavigateSection, translateText: tx }) {
+export default function SupportPathways({ routeSectionId, onNavigateSection, translateText: tx, language }) {
   const active = supportPathways.find(path => `path-${path.id}` === routeSectionId);
   const evidence = maternalHealthHighlights.find(item => item.id === active?.evidenceId);
   const pack = preparationPacks[active?.id];
@@ -32,8 +32,8 @@ export default function SupportPathways({ routeSectionId, onNavigateSection, tra
         <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-700">{supportPathways.filter(path => preparationPacks[path.id]).map(path => <button key={path.id} onClick={() => onNavigateSection(`path-${path.id}`)} className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-lg py-4 text-left text-sm font-bold text-cyan-800 dark:text-cyan-200 ${focus}`}>{tx(path.title)}<span aria-hidden="true">→</span></button>)}</div>
       </> : <>
         <h3 className="text-xl font-black text-slate-950 dark:text-white">{tx(active.title)}</h3>
-        {pack && <button ref={printTriggerRef} type="button" onClick={() => setPrintPlanId(active.id)} className={`mt-2 min-h-11 rounded-lg text-sm font-semibold text-cyan-800 underline underline-offset-4 dark:text-cyan-200 ${focus}`}>{tx("Printable preparation sheet")}</button>}
-        {pack && printPlanId === active.id && <PreparationSheet active={active} pack={pack} evidence={evidence} resources={printResources} translateText={tx} onClose={closePrintPreview} />}
+        {pack && <button ref={printTriggerRef} type="button" aria-haspopup="dialog" onClick={() => setPrintPlanId(active.id)} className={`mt-2 min-h-11 rounded-lg text-sm font-semibold text-cyan-800 underline underline-offset-4 dark:text-cyan-200 ${focus}`}>{tx("Printable preparation sheet")}</button>}
+        {pack && printPlanId === active.id && <PreparationSheet active={active} pack={pack} evidence={evidence} resources={printResources} translateText={tx} language={language} onClose={closePrintPreview} />}
         {pack ? <div key={active.id}>
           <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">{tx(pack.intro)}</p>
           <div className="my-5 border-l-2 border-cyan-400 pl-4"><h4 className="text-xs font-bold text-slate-600 dark:text-slate-300">{tx("Try asking")}</h4><p className="mt-2 text-lg font-semibold leading-relaxed text-slate-900 dark:text-white">{tx(pack.prompt)}</p></div>

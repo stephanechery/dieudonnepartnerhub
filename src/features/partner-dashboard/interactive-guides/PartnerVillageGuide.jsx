@@ -12,9 +12,9 @@ const NAV={
 
 const VISITORS={
   en:{title:"Setting Visitor Boundaries  -  and Actually Enforcing Them",
-    intro:"Every new parent has experienced the visitor who stayed too long, the family member who gave unsolicited opinions, the well-meaning relative who woke the baby. Visitor boundaries are not antisocial. They are medical support for postpartum recovery. Your job is to set them and enforce them so she does not have to.",
+    intro:"Ask her what kind of visits would help her rest and feel supported. Agree on limits together, then offer to share them with both families.",
     rules:[
-      {rule:"No visitors in the first 3-7 days unless she specifically requests them",detail:"The early postpartum period is not for visitors. It is for recovery, feeding establishment, and bonding. This is not negotiable based on how excited your parents are."},
+      {rule:"Ask when she wants visitors",detail:"She might welcome help right away or want quiet time for rest, feeding and bonding. Follow her lead if that changes."},
       {rule:"Visitors must be invited  -  they do not drop by",detail:"No unannounced visits. Period. This applies to your parents, her parents, and your best friend. Unannounced visitors in the postpartum period disrupt feeding, sleep, and recovery."},
       {rule:"Visit length is determined by her  -  not by the visitor",detail:"Know in advance what she wants. Communicate it clearly. If someone has been there an hour and she looks exhausted, you say: 'We need to let her rest. Thank you for coming.'"},
       {rule:"Visitors hold the baby only if she is comfortable with it",detail:"She decides who holds her baby and when. If she wants the baby held, that is her choice. If she wants to keep the baby, that is also her choice."},
@@ -29,9 +29,9 @@ const VISITORS={
     discussion:"Have you and she agreed on a visitor policy? Have you communicated it to both families? Who is the person most likely to violate it and how will you handle that?",
   },
   es:{title:"Establecer Límites de Visitas  -  y Realmente Hacerlos Cumplir",
-    intro:"Los límites de visitas no son antisociales. Son apoyo médico para la recuperación postparto. Tu trabajo es establecerlos y hacerlos cumplir para que ella no tenga que hacerlo.",
+    intro:"Pregúntale qué tipo de visitas le permitirían descansar y sentirse apoyada. Acuerden los límites y ofrécete a comunicárselos a ambas familias.",
     rules:[
-      {rule:"Sin visitas en los primeros 3-7 días a menos que ella específicamente las solicite",detail:"El período postparto temprano no es para visitas. Es para recuperación, establecimiento de alimentación y vinculación."},
+      {rule:"Pregúntale cuándo quiere recibir visitas",detail:"Tal vez quiera ayuda desde el principio o prefiera estar tranquila para descansar, alimentar al bebé y conocerlo. Respeta su decisión si cambia de opinión."},
       {rule:"Los visitantes deben ser invitados  -  no llegan sin avisar",detail:"Sin visitas sin anunciar. Esto aplica a tus padres, sus padres y tu mejor amigo."},
       {rule:"La duración de la visita la determina ella  -  no el visitante",detail:"Conoce de antemano lo que ella quiere. Si alguien ha estado una hora y ella parece agotada, tú dices: 'Necesitamos dejarla descansar.'"},
       {rule:"Los visitantes carguen al bebé solo si ella está cómoda",detail:"Ella decide quién carga a su bebé y cuándo."},
@@ -46,9 +46,9 @@ const VISITORS={
     discussion:"¿Han acordado tú y ella una política de visitas? ¿Se la has comunicado a ambas familias? ¿Quién es la persona que más probablemente la viole y cómo lo manejarás?",
   },
   ht:{title:"Mete Limit Vizitè  -  epi Reyèlman Aplike Yo",
-    intro:"Limit vizitè pa antisosyal. Se sipò medikal pou rekiperasyon apre akouchman. Travay ou se mete yo epi aplike yo pou li pa bezwen fè sa.",
+    intro:"Mande l ki kalite vizit ki ta ede l repoze epi santi li jwenn sipò. Mete nou dakò sou limit yo epi ofri pou w fè toude fanmi yo konnen yo.",
     rules:[
-      {rule:"Pa gen vizitè nan premye 3-7 jou sof si li espesyalman mande yo",detail:"Peryòd apre akouchman bonè pa pou vizitè. Se pou rekiperasyon, etablisman manje, ak kamaradri."},
+      {rule:"Mande l ki lè li ta renmen resevwa vizit",detail:"Li ka anvi jwenn èd tousuit oswa li ka bezwen trankilite pou l repoze, bay tibebe a manje epi pase tan avè l. Respekte chwa li si li chanje lide."},
       {rule:"Vizitè dwe envite  -  yo pa vin san avètisman",detail:"Pa gen vizit san avètisman. Sa aplike pou paran ou, paran li, ak pi bon zanmi ou."},
       {rule:"Dire vizit la detèmine pa li  -  pa pa vizitè a",detail:"Si yon moun la depi yon èdtan epi li parèt epwize, ou di: 'Nou bezwen kite li repoze.'"},
       {rule:"Vizitè kenbe bebe a sèlman si li konfòtab",detail:"Li deside ki moun ki kenbe bebe li ak ki lè."},
@@ -63,9 +63,9 @@ const VISITORS={
     discussion:"Eske ou ak li te dakò sou yon politik vizitè? Eske ou te kominike li bay tou de fanmiy? Ki moun ki pi pral vyole li epi kòman ou pral jere sa?",
   },
   fr:{title:"Établir des Limites de Visites  -  et les Faire Respecter",
-    intro:"Les limites de visites ne sont pas antisociales. Ce sont un soutien médical pour la récupération post-partum. Votre travail est de les établir et de les faire respecter pour qu'elle n'ait pas à le faire.",
+    intro:"Demandez-lui quelles visites lui permettraient de se reposer et de se sentir soutenue. Fixez ensemble des limites et proposez de les communiquer aux deux familles.",
     rules:[
-      {rule:"Pas de visites dans les 3-7 premiers jours sauf si elle les demande spécifiquement",detail:"La période post-partum précoce n'est pas pour les visites. C'est pour la récupération, l'établissement de l'alimentation et le lien affectif."},
+      {rule:"Demandez-lui quand elle souhaite recevoir des visites",detail:"Elle peut avoir envie d’aide dès le début ou préférer du calme pour se reposer, nourrir le bébé et faire sa connaissance. Respectez son choix si elle change d’avis."},
       {rule:"Les visiteurs doivent être invités  -  ils ne passent pas sans prévenir",detail:"Pas de visites sans prévenir. Cela s'applique à vos parents, ses parents et votre meilleur ami."},
       {rule:"La durée de la visite est déterminée par elle  -  pas par le visiteur",detail:"Si quelqu'un est là depuis une heure et qu'elle semble épuisée, vous dites: 'Nous devons la laisser se reposer.'"},
       {rule:"Les visiteurs portent le bébé seulement si elle est à l'aise",detail:"Elle décide qui porte son bébé et quand."},
@@ -141,7 +141,7 @@ const VILLAGE={
       {cat:"Professional Support",color:"teal",people:["A pediatrician selected before birth, with a first appointment scheduled","A lactation consultant identified and contacted before birth","A postpartum doula if the budget allows  -  even a few visits make a significant difference","Her OB or midwife's after-hours contact information saved in both your phones"]},
       {cat:"Your Support",color:"blue",people:["One person you can be honest with about how you are doing  -  not just how she is doing","A new father or partner in a similar stage you can talk to","Access to mental health support if needed","Physical help: someone who can take a shift so you can sleep"]},
     ],
-    meal_train:"A meal train  -  a coordinated schedule of people delivering food on specific days  -  is one of the most useful postpartum resources and one of the most underused. Set it up on a free platform like mealtrain.com or TakeThemAMeal.com before the birth. Assign a person to coordinate it so it does not fall to her.",
+    meal_train:"A meal train is a schedule for friends and family to bring food on different days. Before the birth, ask someone to coordinate it so she doesn’t have to. You can use a shared calendar or a site such as mealtrain.com or TakeThemAMeal.com.",
     discussion:"Who is in your village right now? Who needs to be added? What has been the hardest support to find? Who can coordinate the meal train?",
   },
   es:{title:"Construyendo el Pueblo Postparto Antes de Necesitarlo",
@@ -152,8 +152,8 @@ const VILLAGE={
       {cat:"Apoyo Profesional",color:"teal",people:["Un pediatra seleccionado antes del nacimiento","Una consultora de lactancia identificada antes del nacimiento","Una doula postparto si el presupuesto lo permite","Información de contacto fuera de horario de su OB guardada en ambos teléfonos"]},
       {cat:"Tu Apoyo",color:"blue",people:["Una persona con la que puedas ser honesto sobre cómo estás tú","Un nuevo padre en una etapa similar con quien puedas hablar","Acceso a apoyo de salud mental si es necesario","Ayuda física: alguien que pueda tomar un turno para que puedas dormir"]},
     ],
-    meal_train:"Un tren de comidas  -  un horario coordinado de personas que entregan comida en días específicos  -  es uno de los recursos postparto más útiles. Configúralo en una plataforma gratuita como mealtrain.com antes del nacimiento.",
-    discussion:"¿Quién está en tu pueblo ahora mismo? ¿Quién necesita ser añadido? ¿Qué apoyo ha sido más difícil de encontrar?",
+    meal_train:"Organicen turnos para que sus familiares y amigos les lleven comida en días distintos. Antes del nacimiento, pídele a alguien que coordine los turnos para que ella no tenga que hacerlo. Pueden usar un calendario compartido o un sitio como mealtrain.com o TakeThemAMeal.com.",
+    discussion:"¿Con quién cuentas ahora? ¿A quién más podrías pedirle ayuda? ¿Qué apoyo ha sido más difícil de encontrar? ¿Quién puede coordinar los turnos para llevarles comida?",
   },
   ht:{title:"Konstwi Vilaj Apre Akouchman Anvan Ou Bezwen Li",
     intro:"Vilaj la pa asanble tèt li. Li rekrite, òganize, epi aktive entansyonèlman  -  anvan akouchman, pandan ou gen enèji pou fè sa.",
@@ -163,8 +163,8 @@ const VILLAGE={
       {cat:"Sipò Pwofesyonèl",color:"teal",people:["Yon pedyat chwazi anvan akouchman","Yon konseyès alètman idantifye anvan akouchman","Yon doula apre akouchman si bidjè pèmèt","Enfòmasyon kontak apre-èd OB li sovgadè nan tou de telefòn nou yo"]},
       {cat:"Sipò Pa Ou",color:"blue",people:["Yon moun ou ka onèt avèk sou kòman ou ye  -  pa sèlman kòman li ye","Yon nouvo papa nan etap ki sanble ou ka pale avèk","Aksè nan sipò sante mantal si nesesè","Èd fizik: yon moun ki ka pran yon travay pou ou ka dòmi"]},
     ],
-    meal_train:"Yon tren repa  -  yon orè kòdone moun ki livrezon manje nan jou espesifik  -  se youn nan resous apre akouchman ki pi itil. Mete li kanpe sou yon platfòm gratis tankou mealtrain.com anvan akouchman.",
-    discussion:"Ki moun ki nan vilaj ou kounye a? Ki moun ki bezwen ajoute? Ki sipò ki te pi difisil pou jwenn?",
+    meal_train:"Fè yon orè pou fanmi ak zanmi pote manje pou nou chak moun nan jou pa yo. Anvan akouchman an, mande yon moun òganize sa pou se pa li ki gen pou fè l. Nou ka sèvi ak yon kalandriye nou pataje oswa yon sit tankou mealtrain.com oswa TakeThemAMeal.com.",
+    discussion:"Sou kiyès ou ka konte kounye a? Kiyès ankò ou ta ka mande èd? Ki sipò ki te pi difisil pou w jwenn? Kiyès ki ka òganize orè pou moun pote manje pou nou?",
   },
   fr:{title:"Construire le Village Post-partum Avant d'en Avoir Besoin",
     intro:"Le village ne s'assemble pas tout seul. Il est recruté, organisé et activé intentionnellement  -  avant la naissance, pendant que vous avez l'énergie pour le faire.",
@@ -174,8 +174,8 @@ const VILLAGE={
       {cat:"Soutien Professionnel",color:"teal",people:["Un pédiatre sélectionné avant la naissance","Une consultante en lactation identifiée avant la naissance","Une doula post-partum si le budget le permet","Les coordonnées d'urgence de son OB sauvegardées dans les deux téléphones"]},
       {cat:"Votre Soutien",color:"blue",people:["Une personne avec qui vous pouvez être honnête sur comment vous allez  -  pas seulement elle","Un nouveau père à une étape similaire avec qui vous pouvez parler","Accès au soutien en santé mentale si nécessaire","Aide physique: quelqu'un qui peut prendre un quart pour que vous puissiez dormir"]},
     ],
-    meal_train:"Un train de repas  -  un calendrier coordonné de personnes livrant de la nourriture des jours spécifiques  -  est l'une des ressources post-partum les plus utiles. Configurez-le sur une plateforme gratuite comme mealtrain.com avant la naissance.",
-    discussion:"Qui est dans votre village en ce moment? Qui doit être ajouté? Quel soutien a été le plus difficile à trouver?",
+    meal_train:"Famille et amis peuvent se relayer pour vous apporter des repas. Avant la naissance, demandez à quelqu’un de coordonner les livraisons pour qu’elle n’ait pas à s’en charger. Vous pouvez utiliser un calendrier partagé ou un site comme mealtrain.com ou TakeThemAMeal.com.",
+    discussion:"Sur qui pouvez-vous compter aujourd’hui ? À qui d’autre pourriez-vous demander de l’aide ? Quel soutien a été le plus difficile à trouver ? Qui peut coordonner les livraisons de repas ?",
   },
 };
 
@@ -270,21 +270,21 @@ const GENERIC_G10={
     1:{icon:"🎉",title:"Manejar la Emoción Familiar",text:"Crea formas específicas para que los miembros de la familia emocionados ayuden: inscribirse para una comida, ofrecer hacer la ropa en una fecha específica, cuidar a niños mayores por un tiempo específico. Esto redirige la energía hacia apoyo real."},
     4:{icon:"🌍",title:"Tradiciones Culturales y Respeto",text:"Muchas familias tienen tradiciones culturales en torno al nacimiento y el postparto que tienen un significado profundo  -  períodos de reposo, alimentos específicos, rituales que honran a la nueva madre. Estas tradiciones merecen respeto y exploración. Pregunta a ambas familias qué les importa."},
     6:{icon:"⚡",title:"Cuando la Familia Se Convierte en Estrés",text:"A veces la presencia familiar no es de apoyo  -  es trabajo adicional. Cuando esto sucede, tu trabajo es reducir el impacto de tu familia en ella. Protegerla no es mantener a la familia alejada. Es asegurar que el contacto ocurra en términos que apoyen su recuperación."},
-    7:{icon:"✅",title:"Tu Lista del Pueblo",text:"Antes del nacimiento: ¿Quién trae comidas y en qué días? ¿Está el pediatra seleccionado? ¿Está el tren de comidas configurado? ¿Conoce tu familia la política de visitas? Si no puedes responder sí a la mayoría de estas: empieza por ahí."},
+    7:{icon:"✅",title:"Tu Lista del Pueblo",text:"Antes del nacimiento: ¿Quién les llevará comida y qué días? ¿Quién ha aceptado estar disponible cuando necesiten ayuda con tareas concretas? ¿Ya eligieron al pediatra y programaron la primera cita? ¿Saben a qué especialista en lactancia acudir? ¿Ya organizaron los turnos para llevarles comida? ¿Conoce tu familia lo que acordaron sobre las visitas? ¿Lo sabe la familia de ella? ¿Guardaron en ambos teléfonos el número para contactar a su equipo de salud fuera del horario de atención? ¿Tienes un terapeuta o una persona de apoyo para ti? Empieza por las preguntas que aún no puedes responder."},
   },
   ht:{
     0:{icon:"🏘️",text:"Pifò chaj jere atant fanmiy, mete limit vizitè, resevwa konsèy ki pa mande, ak konstwi yon rezo sipò apre akouchman tonbe sou moun ki akouche pa defò. Gid sa a ekipe ou pou pran chaj sa a."},
     1:{icon:"🎉",title:"Jere Eksite Fanmiy",text:"Kreye fason espesifik pou manm fanmiy eksite ede: enskri pou yon repa, ofri pou fè rad nan yon dat espesifik, siveye pi gran timoun pou yon fenèt espesifik. Sa redirijye enèji nan sipò reyèl."},
     4:{icon:"🌍",title:"Tradisyon Kiltirèl ak Respè",text:"Anpil fanmiy gen tradisyon kiltirèl otou akouchman ak apre akouchman ki gen siyifikasyon pwofon  -  peryòd klotiraj, manje espesifik, rityèl ki onore nouvo manman. Tradisyon sa yo merite respè ak eksplorasyon."},
     6:{icon:"⚡",title:"Lè Fanmiy Vin Estrès",text:"Pafwa prezans fanmiy pa sipòtif  -  se travay siplemantè. Lè sa rive, travay ou se diminye enpak fanmiy ou sou li. Pwoteje li pa kenbe fanmiy lwen. Se asire kontak rive nan tèm ki sipòte rekiperasyon li."},
-    7:{icon:"✅",title:"Lis Vilaj Ou",text:"Anvan akouchman: Ki moun ki pote repa ak nan ki jou? Eske pedyat la chwazi? Eske tren repa a mete kanpe? Eske fanmiy ou konnen politik vizitè a? Si ou pa ka di wi pou pifò nan sa yo: kòmanse la."},
+    7:{icon:"✅",title:"Lis Vilaj Ou",text:"Anvan akouchman an: Kiyès k ap pote manje pou nou e ki jou? Kiyès ki dakò rete disponib pou travay nou ka rele l vin fè? Èske nou chwazi pedyat la epi nou pran premye randevou a? Èske nou konnen ki espesyalis nan bay tete nou ka kontakte? Èske nou deja òganize orè pou moun pote manje? Èske fanmi pa w konnen sa nou deside pou vizit yo? Èske fanmi pa l konnen sa tou? Èske nou mete nimewo pou rele ekip swen li lè klinik la fèmen nan toude telefòn nou yo? Èske w gen yon terapis oswa yon moun pou soutni w tou? Kòmanse ak kesyon ou poko ka reponn yo."},
   },
   fr:{
     0:{icon:"🏘️",text:"La majeure partie du fardeau de gérer les attentes familiales, d'établir des limites de visites, de recevoir des conseils non sollicités et de construire un réseau de soutien post-partum incombe par défaut à la personne qui accouche. Ce guide vous équipe pour prendre cette charge."},
     1:{icon:"🎉",title:"Gérer l'Enthousiasme Familial",text:"Créez des façons spécifiques pour les membres de la famille enthousiastes d'aider: s'inscrire pour un repas, offrir de faire la lessive à une date précise, surveiller les enfants plus âgés pour une fenêtre spécifique. Cela redirige l'énergie vers un vrai soutien."},
     4:{icon:"🌍",title:"Traditions Culturelles et Respect",text:"De nombreuses familles ont des traditions culturelles autour de la naissance et du post-partum qui ont une signification profonde  -  périodes de confinement, aliments spécifiques, rituels honorant la nouvelle mère. Ces traditions méritent respect et exploration."},
     6:{icon:"⚡",title:"Quand la Famille Devient du Stress",text:"Parfois la présence familiale n'est pas soutenante  -  c'est du travail supplémentaire. Quand cela se produit, votre travail est de réduire l'impact de votre famille sur elle. La protéger ne signifie pas éloigner la famille. C'est s'assurer que le contact se fait dans des conditions qui soutiennent sa récupération."},
-    7:{icon:"✅",title:"Votre Liste du Village",text:"Avant la naissance: Qui apporte des repas et quels jours? Le pédiatre est-il sélectionné? Le train de repas est-il mis en place? Votre famille connaît-elle la politique de visites? Si vous ne pouvez pas répondre oui à la plupart: commencez par là."},
+    7:{icon:"✅",title:"Votre Liste du Village",text:"Avant la naissance : Qui vous apportera des repas et quels jours ? Qui a accepté de se rendre disponible sur demande pour des tâches précises ? Avez-vous choisi un pédiatre et fixé le premier rendez-vous ? Savez-vous à qui vous adresser pour des conseils en lactation ? Le calendrier des livraisons de repas est-il prêt ? Votre famille connaît-elle vos souhaits pour les visites ? La sienne les connaît-elle aussi ? Avez-vous enregistré sur vos deux téléphones le numéro de son équipe soignante à appeler en dehors des heures de consultation ? Avez-vous un thérapeute ou une personne de confiance pour vous soutenir, vous aussi ? Commencez par les questions encore sans réponse."},
   },
 };
 
@@ -303,9 +303,9 @@ export default function PartnerVillageGuide({ darkMode, onToggleTheme, language 
   useEffect(()=>onSectionLabelsChange?.(navLabels),[navLabels,onSectionLabelsChange]);
   const g=GENERIC_G10[lang]||GENERIC_G10.en;
   const kpis=[
-    {icon:"🚪",value:"3-7",label:lang==="en"?"DAYS BEFORE VISITORS":lang==="es"?"DÍAS ANTES DE VISITAS":lang==="ht"?"JOU ANVAN VIZITÈ":"JOURS AVANT VISITES",color:C.teal},
-    {icon:"🍽️",value:"Meal",label:lang==="en"?"TRAIN: SET IT UP NOW":lang==="es"?"TREN DE COMIDAS: AHORA":lang==="ht"?"TREN REPA: KOUNYE A":"TRAIN DE REPAS: MAINTENANT",color:C.gold},
-    {icon:"🛡️",value:"You",label:lang==="en"?"ARE THE BUFFER":lang==="es"?"ERES EL AMORTIGUADOR":lang==="ht"?"SE TANPON AN":"ÊTES LE TAMPON",color:C.accent},
+    {label:{en:"Visits",es:"Visitas",ht:"Vizit",fr:"Visites"}[lang],value:{en:"Ask when she’s ready",es:"Pregúntale cuándo está lista",ht:"Mande l ki lè li pare",fr:"Demandez-lui quand elle sera prête"}[lang]},
+    {label:{en:"Meals",es:"Comidas",ht:"Repa",fr:"Repas"}[lang],value:{en:"Choose a coordinator",es:"Elijan quién coordina los turnos",ht:"Chwazi moun k ap òganize yo",fr:"Choisissez qui s’en charge"}[lang]},
+    {label:{en:"Your role",es:"Tu papel",ht:"Wòl ou",fr:"Votre rôle"}[lang],value:{en:"Help share her wishes",es:"Ayuda a comunicar sus deseos",ht:"Ede l fè lòt moun konnen sa l vle",fr:"Aidez-la à faire connaître ses souhaits"}[lang]},
     {icon:"🗣️",value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES",color:C.blue},
   ];
   const genDiv=(_icon,title,text)=><Reading title={title} text={text}/>;

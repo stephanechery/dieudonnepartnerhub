@@ -19,8 +19,8 @@ const crisisHelp = {
 const PPD_PARTNER = {
   en:{
     title:"Paternal Postpartum Depression: It Is Real and It Is Common",
-    intro:"Up to 1 in 10 fathers and partners experience postpartum depression. This number is likely higher because it is significantly underreported  -  partners are rarely screened, rarely asked, and often carry the cultural expectation of being strong for the family. You cannot pour from an empty cup. Your mental health is not a luxury. It is infrastructure.",
-    what:"Paternal postpartum depression (PPPD) typically appears in the first year after birth. It often looks different than maternal PPD  -  more irritability, withdrawal, numbness, and reckless behavior than classic sadness. Many partners describe it as feeling checked out, disconnected, or like they are watching their life happen from outside it.",
+    intro:"Fathers and partners can experience depression after a baby is born. You may feel pressure to stay strong for your family, even when you are struggling. Your mental health matters too.",
+    what:"Depression can appear in the first year after birth. You might feel irritable, withdrawn or numb instead of sad. Some people take more risks or feel disconnected from their lives.",
     signs:[
       "Persistent irritability or anger that feels disproportionate",
       "Withdrawing from the baby, the partner, or social life",
@@ -33,13 +33,13 @@ const PPD_PARTNER = {
       "Feeling like everyone would be better off without you",
     ],
     important:crisisHelp.en,
-    why:"The causes are hormonal (testosterone levels drop in new fathers), psychological (identity shift, loss of the previous life), and social (isolation, lack of support, cultural expectations to be stoic). This is not weakness. It is a medical condition with biological roots.",
+    why:"There isn’t a single known cause. Changes in your life, isolation and a lack of support can play a part. Depression is a health condition, not a sign of weakness.",
     discussion:"Have you noticed any of these signs in yourself? When was the last time someone asked how you were doing  -  not as a parent, but as a person?",
   },
   es:{
     title:"Depresión Postparto Paterna: Es Real y Es Común",
-    intro:"Hasta 1 de cada 10 padres y parejas experimentan depresión postparto. Este número es probablemente mayor porque está significativamente sub-reportado. Tu salud mental no es un lujo. Es infraestructura.",
-    what:"La depresión postparto paterna (DPPP) generalmente aparece en el primer año después del nacimiento. A menudo se ve diferente que la DPP materna  -  más irritabilidad, retraimiento, entumecimiento y comportamiento imprudente que tristeza clásica.",
+    intro:"Los padres y las parejas también pueden tener depresión después del nacimiento de un bebé. Quizá sientas que debes mantenerte fuerte por tu familia, incluso cuando te cuesta salir adelante. Tu salud mental también importa.",
+    what:"La depresión puede aparecer durante el primer año después del nacimiento. En vez de tristeza, podrías sentir irritación, aislarte o no sentir casi nada. Algunas personas corren más riesgos o se sienten desconectadas de su vida.",
     signs:[
       "Irritabilidad o ira persistente que se siente desproporcionada",
       "Retiro del bebé, la pareja o la vida social",
@@ -52,13 +52,13 @@ const PPD_PARTNER = {
       "Sentir que todos estarían mejor sin ti",
     ],
     important:crisisHelp.es,
-    why:"Las causas son hormonales, psicológicas y sociales. Los niveles de testosterona caen en los nuevos padres. Esto no es debilidad. Es una condición médica con raíces biológicas.",
+    why:"No se conoce una causa única. Los cambios en tu vida, el aislamiento y la falta de apoyo pueden influir. La depresión es un problema de salud, no una señal de debilidad.",
     discussion:"¿Has notado alguno de estos signos en ti mismo? ¿Cuándo fue la última vez que alguien te preguntó cómo estabas  -  no como padre, sino como persona?",
   },
   ht:{
     title:"Depresyon Apre Akouchman Patènèl: Li Reyèl epi Li Kouran",
-    intro:"Jiska 1 nan 10 papa ak patnè eksperyanse depresyon apre akouchman. Nimewo sa a pwobabalman pi wo paske li siyifikativman pa rapòte. Sante mantal ou pa yon lukse. Se enfrastrikti.",
-    what:"Depresyon apre akouchman patènèl (DAAP) tipikman parèt nan premye ane apre nesans. Li souvan sanble diferan pase depresyon manman - plis iritabilite, retrè, mank emosyon, ak konpòtman enpridans pase tristès klasik.",
+    intro:"Papa ak patnè yo ka fè depresyon apre yon tibebe fèt tou. Ou ka santi w oblije kenbe fèm pou fanmi w menm lè sa difisil pou ou. Sante mantal ou enpòtan tou.",
+    what:"Depresyon ka parèt nan premye ane apre tibebe a fèt. Olye w santi w tris, ou ka fache fasil, rete lwen lòt moun oswa prèske pa santi okenn emosyon. Gen moun ki pran plis risk oswa ki santi yo pa patisipe nan pwòp lavi yo.",
     signs:[
       "Iritabilite oswa kòlè pèsistan ki parèt dispreyorsyonèl",
       "Retire tèt ou nan bebe a, patnè a, oswa lavi sosyal",
@@ -71,13 +71,13 @@ const PPD_PARTNER = {
       "Santi tout moun ta pi bon san ou",
     ],
     important:crisisHelp.ht,
-    why:"Kòz yo hormonal, sikolojik, ak sosyal. Nivo testostewòn tonbe nan nouvo papa. Sa a pa feblès. Se yon kondisyon medikal ak rasin byolojik.",
+    why:"Pa gen yon sèl kòz nou konnen ki esplike depresyon. Chanjman nan lavi w, lè w santi w poukont ou ak lè w manke sipò ka jwe yon wòl. Depresyon se yon pwoblèm sante. Sa pa vle di ou fèb.",
     discussion:"Eske ou te remake youn nan siy sa yo nan tèt ou? Ki lè dènye fwa yon moun te mande kòman ou te ye - pa kòm yon paran, men kòm yon moun?",
   },
   fr:{
     title:"Dépression Post-partum Paternelle: Elle Est Réelle et Courante",
-    intro:"Jusqu'à 1 père ou partenaire sur 10 souffre de dépression post-partum. Ce chiffre est probablement plus élevé car il est significativement sous-déclaré. Votre santé mentale n'est pas un luxe. C'est une infrastructure.",
-    what:"La dépression post-partum paternelle (DPPP) apparaît généralement dans la première année après la naissance. Elle ressemble souvent différemment de la DPP maternelle  -  plus d'irritabilité, de retrait, d'engourdissement et de comportement imprudent que de tristesse classique.",
+    intro:"Les pères et les partenaires peuvent aussi vivre une dépression après la naissance d’un bébé. Vous ressentez peut-être le besoin de tenir bon pour votre famille, même quand vous allez mal. Votre santé mentale compte aussi.",
+    what:"La dépression peut apparaître dans l’année qui suit la naissance. Au lieu de ressentir de la tristesse, vous pouvez vous irriter facilement, vous isoler ou ne presque rien ressentir. Certaines personnes prennent davantage de risques ou se sentent en décalage avec leur propre vie.",
     signs:[
       "Irritabilité ou colère persistante qui semble disproportionnée",
       "Retrait du bébé, du partenaire ou de la vie sociale",
@@ -90,7 +90,7 @@ const PPD_PARTNER = {
       "Sentir que tout le monde serait mieux sans vous",
     ],
     important:crisisHelp.fr,
-    why:"Les causes sont hormonales, psychologiques et sociales. Les niveaux de testostérone chutent chez les nouveaux pères. Ce n'est pas de la faiblesse. C'est une condition médicale aux racines biologiques.",
+    why:"On ne connaît pas de cause unique. Les changements dans votre vie, l’isolement et le manque de soutien peuvent jouer un rôle. La dépression est un problème de santé, pas un signe de faiblesse.",
     discussion:"Avez-vous remarqué l'un de ces signes en vous-même? Quand quelqu'un vous a-t-il demandé pour la dernière fois comment vous alliez  -  pas en tant que parent, mais en tant que personne?",
   },
 };
@@ -153,11 +153,11 @@ const IDENTITY = {
 const COPING = {
   en:{
     title:"Practical Coping: What Actually Helps",
-    intro:"Coping during this season is not about being stoic or pushing through. It is about building sustainable habits that preserve your capacity. Here is what research and experience say actually helps for partners.",
+    intro:"Coping can start with a small habit that fits your day. Which of these ideas would work for you?",
     strategies:[
-      {name:"Sleep protection",icon:"😴",color:"blue",detail:"Sleep deprivation is a primary driver of mood disruption, irritability, and impaired judgment. Protecting your sleep  -  even imperfectly  -  is one of the most effective mental health interventions available. This means negotiating shifts, napping strategically, and not sacrificing all recovery sleep to productivity."},
-      {name:"Physical movement",icon:"🏃",color:"green",detail:"Exercise is one of the most evidence-supported interventions for depression and anxiety. It does not need to be formal. A 20-minute walk creates measurable mood benefit. Prioritize it even when  -  especially when  -  it feels impossible."},
-      {name:"Social connection",icon:"👥",color:"teal",detail:"Isolation amplifies everything negative. Find at least one other new father or partner to talk to honestly. You do not need a support group. You need one honest conversation about how hard this actually is. The normalization alone helps."},
+      {name:"Sleep protection",icon:"😴",color:"blue",detail:"It can be harder to cope when you’re short on sleep. Talk about taking turns so you can both rest. Decide which chores can wait."},
+      {name:"Physical movement",icon:"🏃",color:"green",detail:"If it works for you, try a short walk or another activity you enjoy. Notice how you feel afterward."},
+      {name:"Social connection",icon:"👥",color:"teal",detail:"Find someone you can talk to honestly about what’s hard. That might be another new parent or a support group."},
       {name:"Something that is yours",icon:"⚽",color:"purple",detail:"One activity that is not parenting or working or supporting her. One thing that is just for you. This is not selfishness  -  it is sustainability. You cannot give what you do not have."},
       {name:"Talk to someone",icon:"💬",color:"orange",detail:"A therapist, a doctor, a close friend, a pastor, a coach. Someone who asks about you specifically and has capacity to hold what you share. Asking for support is not weakness. It is intelligence."},
     ],
@@ -166,11 +166,11 @@ const COPING = {
   },
   es:{
     title:"Afrontamiento Práctico: Lo Que Realmente Ayuda",
-    intro:"Afrontar esta temporada no se trata de ser estoico o resistir. Se trata de construir hábitos sostenibles que preserven tu capacidad.",
+    intro:"Una pequeña rutina que encaje en tu día puede ayudarte a sobrellevarlo. ¿Cuál de estas ideas te serviría?",
     strategies:[
-      {name:"Protección del sueño",icon:"😴",color:"blue",detail:"La privación del sueño es un motor primario de la interrupción del estado de ánimo. Proteger tu sueño  -  incluso imperfectamente  -  es una de las intervenciones de salud mental más efectivas disponibles."},
-      {name:"Movimiento físico",icon:"🏃",color:"green",detail:"El ejercicio es una de las intervenciones más respaldadas por evidencia para la depresión y la ansiedad. Un paseo de 20 minutos crea beneficio medible en el estado de ánimo."},
-      {name:"Conexión social",icon:"👥",color:"teal",detail:"El aislamiento amplifica todo lo negativo. Encuentra al menos otro nuevo padre con quien hablar honestamente."},
+      {name:"Protección del sueño",icon:"😴",color:"blue",detail:"Cuando te falta sueño, el día puede hacerse más difícil. Hablen de cómo turnarse para descansar y qué tareas pueden esperar."},
+      {name:"Movimiento físico",icon:"🏃",color:"green",detail:"Si te viene bien, prueba a dar un paseo corto o hacer otra actividad que disfrutes. Observa cómo te sientes después."},
+      {name:"Conexión social",icon:"👥",color:"teal",detail:"Busca a alguien con quien puedas hablar con sinceridad de lo que te cuesta. Puede ser otro padre o madre reciente o un grupo de apoyo."},
       {name:"Algo que sea tuyo",icon:"⚽",color:"purple",detail:"Una actividad que no sea paternidad, trabajo o apoyarla. Algo solo para ti. Esto no es egoísmo  -  es sostenibilidad."},
       {name:"Habla con alguien",icon:"💬",color:"orange",detail:"Un terapeuta, un médico, un amigo cercano. Alguien que te pregunte específicamente sobre ti. Pedir apoyo no es debilidad."},
     ],
@@ -179,11 +179,11 @@ const COPING = {
   },
   ht:{
     title:"Fe Fas Pratik: Kisa Ki Reyèlman Ede",
-    intro:"Fè fas nan sezon sa a pa konsène pou estoik oswa pouse pase. Se konstwi abitid dirab ki konsève kapasite ou.",
+    intro:"Yon ti abitid ki mache ak orè w ka ede w fè fas ak sa w ap viv la. Kiyès nan lide sa yo ki ta itil ou?",
     strategies:[
-      {name:"Pwoteksyon dòmi",icon:"😴",color:"blue",detail:"Privasyasyon dòmi se yon chofè prensipal pwoblèm emosyonèl. Pwoteje dòmi ou - menm impafen - se youn nan entèvansyon sante mantal ki pi efikas disponib."},
-      {name:"Mouvman fizik",icon:"🏃",color:"green",detail:"Egzèsis se youn nan entèvansyon ki pi sipòte prèv pou depresyon ak enkyetid. Yon mach 20 minit kreye benefis emosyonèl mezurab."},
-      {name:"Koneksyon sosyal",icon:"👥",color:"teal",detail:"Izolasyon amplifye tout bagay negatif. Jwenn omwen yon lòt nouvo papa pou pale onètman avèk."},
+      {name:"Pwoteksyon dòmi",icon:"😴",color:"blue",detail:"Lè w manke dòmi, sa ka pi difisil pou w fè fas ak jounen an. Pale sou fason nou ka fè woulman pou n repoze ak travay ki ka tann."},
+      {name:"Mouvman fizik",icon:"🏃",color:"green",detail:"Si sa bon pou ou, fè yon ti mache oswa yon lòt aktivite ou renmen. Gade jan w santi w apre sa."},
+      {name:"Koneksyon sosyal",icon:"👥",color:"teal",detail:"Chèche yon moun ou ka pale avè l toutbon sou sa ki difisil pou ou. Se ka yon lòt moun ki fèk vin paran oswa yon gwoup sipò."},
       {name:"Yon bagay ki se pa ou",icon:"⚽",color:"purple",detail:"Yon aktivite ki pa patènaj, travay, oswa sipòte li. Yon bagay jis pou ou. Sa a pa egoyis  -  se dirab."},
       {name:"Pale ak yon moun",icon:"💬",color:"orange",detail:"Yon terapis, yon doktè, yon zanmi pwòch. Yon moun ki mande sou ou espesyalman. Mande sipò pa feblès."},
     ],
@@ -192,11 +192,11 @@ const COPING = {
   },
   fr:{
     title:"Adaptation Pratique: Ce qui Aide Vraiment",
-    intro:"S'adapter pendant cette saison ne consiste pas à être stoïque ou à pousser. Il s'agit de construire des habitudes durables qui préservent votre capacité.",
+    intro:"Une petite habitude adaptée à votre quotidien peut vous aider à faire face. Laquelle de ces idées vous conviendrait ?",
     strategies:[
-      {name:"Protection du sommeil",icon:"😴",color:"blue",detail:"La privation de sommeil est un moteur principal des perturbations de l'humeur. Protéger votre sommeil  -  même imparfaitement  -  est l'une des interventions de santé mentale les plus efficaces disponibles."},
-      {name:"Mouvement physique",icon:"🏃",color:"green",detail:"L'exercice est l'une des interventions les plus soutenues par les preuves pour la dépression et l'anxiété. Une marche de 20 minutes crée un bénéfice mesurable sur l'humeur."},
-      {name:"Connexion sociale",icon:"👥",color:"teal",detail:"L'isolement amplifie tout ce qui est négatif. Trouvez au moins un autre nouveau père avec qui parler honnêtement."},
+      {name:"Protection du sommeil",icon:"😴",color:"blue",detail:"Le manque de sommeil peut rendre le quotidien plus difficile. Voyez comment vous relayer pour vous reposer et quelles tâches peuvent attendre."},
+      {name:"Mouvement physique",icon:"🏃",color:"green",detail:"Si cela vous convient, essayez une courte promenade ou une autre activité qui vous plaît. Observez comment vous vous sentez après."},
+      {name:"Connexion sociale",icon:"👥",color:"teal",detail:"Trouvez quelqu’un à qui parler franchement des difficultés que vous rencontrez. Il peut s’agir d’un autre jeune parent ou d’un groupe de soutien."},
       {name:"Quelque chose qui vous appartient",icon:"⚽",color:"purple",detail:"Une activité qui n'est pas la parentalité, le travail ou la soutenir. Quelque chose juste pour vous. Ce n'est pas de l'égoïsme  -  c'est de la durabilité."},
       {name:"Parlez à quelqu'un",icon:"💬",color:"orange",detail:"Un thérapeute, un médecin, un ami proche. Quelqu'un qui vous pose des questions spécifiquement sur vous. Demander du soutien n'est pas de la faiblesse."},
     ],
@@ -284,28 +284,28 @@ const GENERIC_DATA={
     0:{icon:"💛",text:"This guide is not about making you a better partner. It is about making sure you survive this season too. Partners are expected to support, provide, protect, and be present  -  while receiving very little specific support themselves. The mental health of the partner matters for the family's wellbeing, the baby's development, and the relationship's survival. You are not secondary. You are essential. And essential things require care."},
     3:{icon:"💑",title:"Relationship Changes",text:"Your relationship before baby and your relationship after baby are two different relationships. The transition can feel like loss even when it is also growth. Less spontaneous time together, changed intimacy, new friction over division of labor  -  all of this is normal and all of it is workable with communication. The couples who name what is hard are better positioned to navigate it. The couples who pretend nothing has changed are the ones who drift."},
     5:{icon:"🚨",title:"When to Get Help",text:"Reach out to your care team if nothing has felt positive for several weeks, you rely on alcohol or other substances daily to cope, or you cannot manage at work or at home. Other reasons to reach out: your partner is afraid of you, you are afraid of yourself, or you have slept no more than three hours over several days. You do not need to wait for any of these signs to get worse."},
-    6:{icon:"🤝",title:"Supporting Each Other",text:"Two depleted people cannot pour from empty cups into each other. Supporting each other during this season requires honesty about your own state, tolerance for imperfection, gratitude for small things, and a commitment to not making the other person's exhaustion a competition. The most powerful thing you can do is ask: How are you actually doing? And then listen to the answer without immediately pivoting to yourself or trying to fix it."},
+    6:{icon:"🤝",title:"Supporting Each Other",text:"It can be hard to support each other when you’re both exhausted. Be honest about how you feel, make room for mistakes and thank each other for small things. There’s no need to compare who’s more tired. Ask: “How are you actually doing?” Then listen to the answer without immediately turning the conversation back to yourself or trying to fix things."},
     7:{icon:"🌅",title:"Moving Forward Together",text:"This season is temporary. The overwhelm, the exhaustion, the identity confusion, the relationship friction  -  these are features of a transition, not permanent states. The families who navigate new parenthood best are not the ones who feel it less. They are the ones who face it together, ask for help, say what is hard, and choose each other deliberately even when it is not easy. You are doing something extraordinary. Give yourself the grace you give everyone else."},
   },
   es:{
     0:{icon:"💛",text:"Esta guía no se trata de hacerte un mejor pareja. Se trata de asegurarse de que tú también sobrevivas esta temporada. La salud mental del pareja importa para el bienestar de la familia. No eres secundario. Eres esencial. Y las cosas esenciales requieren cuidado."},
     3:{icon:"💑",title:"Cambios en la Relación",text:"Tu relación antes del bebé y tu relación después del bebé son dos relaciones diferentes. La transición puede sentirse como una pérdida incluso cuando también es crecimiento. Las parejas que nombran lo que es difícil están mejor posicionadas para navegarlo."},
     5:{icon:"🚨",title:"Cuándo Buscar Ayuda",text:"Habla con tu equipo de salud si llevas varias semanas sin sentir nada positivo, si recurres a diario al alcohol u otras sustancias para sobrellevar el día o si no logras desenvolverte en el trabajo o en casa. Pide ayuda también si tu pareja te tiene miedo, si tienes miedo de ti mismo o si apenas has dormido tres horas en varios días. No hace falta esperar a que estas señales empeoren."},
-    6:{icon:"🤝",title:"Apoyarse Mutuamente",text:"Dos personas agotadas no pueden verterse mutuamente de tazas vacías. Apoyarse mutuamente durante esta temporada requiere honestidad sobre tu propio estado y compromiso de no hacer de el agotamiento del otro una competencia."},
+    6:{icon:"🤝",title:"Apoyarse Mutuamente",text:"Cuando ambos están agotados, puede costarles apoyarse. Hablen con sinceridad sobre cómo se sienten, acepten que pueden equivocarse y agradezcan los pequeños gestos. No hace falta competir por ver quién está más cansado. Pregunta: «¿Cómo estás de verdad?». Escucha la respuesta sin pasar enseguida a hablar de ti ni intentar resolverlo todo."},
     7:{icon:"🌅",title:"Avanzar Juntos",text:"Esta temporada es temporal. Las familias que navegan mejor la nueva paternidad no son las que la sienten menos. Son las que la enfrentan juntas, piden ayuda, dicen lo que es difícil y se eligen deliberadamente incluso cuando no es fácil."},
   },
   ht:{
     0:{icon:"💛",text:"Gid sa a pa konsène pou fè ou yon pi bon patnè. Se pou asire ou siviv sezon sa a tou. Sante mantal patnè a enpòtan pou byennèt fanmiy nan. Ou pa segondè. Ou esansyèl. Epi bagay esansyèl mande swen."},
     3:{icon:"💑",title:"Chanjman Relasyon",text:"Relasyon ou anvan bebe ak relasyon ou apre bebe se de relasyon diferan. Tranzisyon an ka sanble pèt menm lè li tou kwasans. Koup ki nonmen sa ki difisil yo pi bon pozisyon pou navige li."},
     5:{icon:"🚨",title:"Ki Lè Pou Chèche Èd",text:"Pale ak ekip swen w si sa fè plizyè semèn ou pa santi anyen ki fè w byen, si chak jou ou sèvi ak alkòl oswa lòt sibstans pou fè fas ak sa w ap viv, oswa si ou pa ka fè sa ou bezwen fè nan travay oswa lakay. Chèche èd tou si patnè w pè w, si w pè tèt ou oswa si ou pa dòmi plis pase twa èdtan pandan plizyè jou. Ou pa bezwen tann siy sa yo vin pi grav."},
-    6:{icon:"🤝",title:"Sipòte Youn lòt",text:"De moun epwize pa ka vèse nan youn lòt nan tas vid. Sipòte youn lòt pandan sezon sa a mande onèstete sou eta pwòp tèt ou ak angajman pou pa fè fatig lòt moun yon konpetisyon."},
+    6:{icon:"🤝",title:"Sipòte Youn lòt",text:"Lè nou toude fin bouke, li ka difisil pou youn soutni lòt. Di youn lòt jan nou santi nou toutbon, aksepte nou ka fè erè epi di mèsi pou ti jès yo. Pa fè konpetisyon pou wè kiyès ki pi fatige. Mande l: “Kòman w ye toutbon?” Apre sa, koute repons lan san w pa kouri pale de tèt ou oswa chèche rezoud tout bagay."},
     7:{icon:"🌅",title:"Avanse Ansanm",text:"Sezon sa a tanporè. Fanmiy ki pi byen navige patènaj nouvo yo pa sa ki santi li mwens. Se sa ki fè fas avèk li ansanm, mande èd, di kisa ki difisil, epi chwazi youn lòt delibereman menm lè se pa fasil."},
   },
   fr:{
     0:{icon:"💛",text:"Ce guide ne concerne pas vous rendre un meilleur partenaire. Il s'agit de vous assurer que vous survivez également à cette saison. La santé mentale du partenaire est importante pour le bien-être de la famille. Vous n'êtes pas secondaire. Vous êtes essentiel. Et les choses essentielles nécessitent des soins."},
     3:{icon:"💑",title:"Changements Relationnels",text:"Votre relation avant bébé et votre relation après bébé sont deux relations différentes. Les couples qui nomment ce qui est difficile sont mieux positionnés pour le naviguer."},
     5:{icon:"🚨",title:"Quand Chercher de l'Aide",text:"Parlez à votre équipe soignante si vous ne ressentez rien de positif depuis plusieurs semaines, si vous avez recours chaque jour à l’alcool ou à d’autres substances pour tenir, ou si vous n’arrivez plus à faire face au travail ou à la maison. Demandez aussi de l’aide si votre partenaire a peur de vous, si vous avez peur de vous-même ou si vous n’avez pas dormi plus de trois heures en plusieurs jours. N’attendez pas que ces signes s’aggravent."},
-    6:{icon:"🤝",title:"Se Soutenir Mutuellement",text:"Deux personnes épuisées ne peuvent pas se verser mutuellement de tasses vides. Se soutenir mutuellement pendant cette saison nécessite une honnêteté sur votre propre état et un engagement à ne pas faire de l'épuisement de l'autre une compétition."},
+    6:{icon:"🤝",title:"Se Soutenir Mutuellement",text:"Quand vous êtes tous les deux épuisés, il peut être difficile de vous soutenir. Dites-vous franchement comment vous allez, acceptez les erreurs et remerciez-vous pour les petites attentions. Inutile de comparer votre fatigue. Demandez-lui : « Comment vas-tu vraiment ? » Puis écoutez sa réponse sans aussitôt ramener la conversation à vous ni chercher à tout résoudre."},
     7:{icon:"🌅",title:"Avancer Ensemble",text:"Cette saison est temporaire. Les familles qui naviguent le mieux la nouvelle parentalité ne sont pas celles qui la ressentent moins. Ce sont celles qui l'affrontent ensemble, demandent de l'aide, disent ce qui est difficile, et se choisissent délibérément même quand ce n'est pas facile."},
   },
 };
@@ -325,9 +325,9 @@ export default function PartnerMentalHealthGuide({ darkMode, onToggleTheme, lang
   useEffect(()=>onSectionLabelsChange?.(navLabels),[navLabels,onSectionLabelsChange]);
   const g=GENERIC_DATA[lang]||GENERIC_DATA.en;
   const kpis=[
-    {icon:"🧠",value:"1 in 10",label:lang==="en"?"PARTNERS GET PATERNAL PPD":lang==="es"?"PAREJAS TIENEN DPP PATERNA":lang==="ht"?"PATNÈ GEN DEPRESYON":"PARTENAIRES ONT DPP PATERNELLE",color:C.blue},
-    {icon:"💛",value:"You",label:lang==="en"?"MATTER TOO":lang==="es"?"IMPORTAS TAMBIÉN":lang==="ht"?"ENPÒTAN TOU":"COMPTEZ AUSSI",color:C.accent},
-    {icon:"🛠️",value:"5",label:lang==="en"?"COPING STRATEGIES":lang==="es"?"ESTRATEGIAS DE AFRONTAMIENTO":lang==="ht"?"ESTRATEJI FÈ FAS":"STRATÉGIES D'ADAPTATION",color:C.green},
+    {value:PPD_PARTNER[lang].signs.length,label:{en:"Signs to watch for",es:"Señales a las que prestar atención",ht:"Siy pou w veye",fr:"Signes à surveiller"}[lang]},
+    {label:{en:"Your mental health",es:"Tu salud mental",ht:"Sante mantal ou",fr:"Votre santé mentale"}[lang],value:{en:"Matters too",es:"También importa",ht:"Enpòtan tou",fr:"Compte aussi"}[lang]},
+    {icon:"🛠️",value:COPING[lang].strategies.length,label:lang==="en"?"COPING STRATEGIES":lang==="es"?"ESTRATEGIAS DE AFRONTAMIENTO":lang==="ht"?"ESTRATEJI FÈ FAS":"STRATÉGIES D'ADAPTATION",color:C.green},
     {icon:"🗣️",value:"4",label:lang==="en"?"LANGUAGES":lang==="es"?"IDIOMAS":lang==="ht"?"LANG":"LANGUES",color:C.teal},
   ];
   const renderSection=()=>{

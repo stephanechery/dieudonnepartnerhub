@@ -2,6 +2,8 @@ import React from "react";
 import { ArrowRight, BookOpenCheck, GraduationCap } from "lucide-react";
 import ModuleCard from "../components/ModuleCard";
 import ProgressBar from "../components/ProgressBar";
+import { guideHref, trainingChapters } from "../data/partnerConnections";
+import { selectTodaySupportPlan } from "../data/todaySupport";
 
 export default function TrainingPage({
   metrics,
@@ -11,6 +13,8 @@ export default function TrainingPage({
   translateText = (value) => value,
 }) {
   const tx = (value) => translateText(value);
+  const topic = trainingChapters[metrics.nextLesson.moduleId];
+  const companion = topic && selectTodaySupportPlan(topic).resource;
 
   return (
     <div className="space-y-5">
@@ -58,6 +62,13 @@ export default function TrainingPage({
             {tx(metrics.nextLesson.moduleTitle)}
           </p>
         </div>
+        {companion && (
+          <a href={guideHref(companion.guideId, companion.sectionId)}
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-cyan-800 hover:underline focus-visible:outline-2 dark:text-cyan-200">
+            <BookOpenCheck aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span>{tx("Practice with a guide")}: {tx(companion.label)}</span>
+          </a>
+        )}
       </section>
 
       <section className={`rounded-[1.8rem] border p-4 sm:p-5 ${darkMode ? "border-slate-800 bg-slate-900 shadow-xl" : "border-slate-200 bg-white shadow-sm"}`}>

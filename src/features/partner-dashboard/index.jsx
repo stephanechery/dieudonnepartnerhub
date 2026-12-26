@@ -171,7 +171,7 @@ const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMod
       return;
     }
     if (plan.resource.type === "guide") {
-      openGuide(plan.resource.guideId);
+      openGuideSection(plan.resource.guideId, plan.resource.sectionId);
       return;
     }
     if (plan.resource.type === "video") {
@@ -198,6 +198,7 @@ const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMod
   if (subPath === "/") {
     page = (
         <OverviewPage
+          progressScope={authUser?.provider === "demo-org" ? "demo" : "learner"}
           metrics={dashboardMetrics}
           profile={profile}
           curriculum={curriculum}
@@ -244,6 +245,7 @@ const DashboardRouter = ({ pathname, navigate, embedded = false, onExit, darkMod
   } else if (resourcesMatch) {
     page = (
       <ResourcesDashboardPage
+        language={language}
         savedScope={authUser?.provider === "demo-org" ? "demo" : "device"}
         initialResourceId={new URLSearchParams(window.location.search).get("resource") || ""}
         routeSectionId={resourcesMatch[1] || ""}
@@ -494,9 +496,9 @@ export default function PartnerDashboardApp({
 
   const resolvedPathname = embedded ? embeddedPathname : pathname;
   const resolvedNavigate = useCallback(
-    (to) => {
+    (to, replace = false) => {
       if (!embedded) {
-        navigate(to);
+        navigate(to, replace);
         return;
       }
 

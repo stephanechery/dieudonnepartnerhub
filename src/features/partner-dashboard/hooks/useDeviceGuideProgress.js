@@ -16,10 +16,7 @@ export default function useDeviceGuideProgress({
   const [record, setRecord] = useState(() =>
     readGuideRecord(scope, guideId, sectionIds)
   );
-
-  useEffect(() => {
-    setRecord(readGuideRecord(scope, guideId, sectionIds));
-  }, [guideId, scope, sectionIds]);
+  const [canSave, setCanSave] = useState(true);
 
   const activeSectionId = sectionIds.includes(routeSectionId)
     ? routeSectionId
@@ -32,21 +29,16 @@ export default function useDeviceGuideProgress({
   }, [activeSectionId, onNavigateSection, routeSectionId, sectionIds]);
 
   useEffect(() => {
-    if (!sectionIds.includes(routeSectionId) || record.lastSection === routeSectionId) return;
-    const next = { ...record, lastSection: routeSectionId };
-    setRecord(next);
-    writeGuideRecord(scope, guideId, next);
+    if (!sectionIds.includes(routeSectionId)) return;
+    writeGuideRecord(scope, guideId, { ...record, lastSection: routeSectionId }, undefined, setCanSave);
   }, [guideId, record, routeSectionId, scope, sectionIds]);
 
   const selectSection = useCallback(
     (nextSection) => {
       const nextSectionId = sectionIds[nextSection];
       if (!nextSectionId || nextSectionId === activeSectionId) return;
-      const next = { ...record, lastSection: nextSectionId };
-      setRecord(next);
-      writeGuideRecord(scope, guideId, next);
       onNavigateSection(nextSectionId);
-    }, [activeSectionId, guideId, onNavigateSection, record, scope, sectionIds]
+    }, [activeSectionId, onNavigateSection, sectionIds]
   );
 
   const toggleActiveSectionComplete = useCallback(() => {
@@ -55,8 +47,7 @@ export default function useDeviceGuideProgress({
       activeSectionId
     );
     setRecord(next);
-    writeGuideRecord(scope, guideId, next);
-  }, [activeSectionId, guideId, record, scope]);
+  }, [activeSectionId, record]);
 
   const completedSections = useMemo(
     () => new Set(record.completed),
@@ -64,6 +55,7 @@ export default function useDeviceGuideProgress({
   );
 
   return {
+    canSave,
     activeSection,
     activeSectionId,
     completedSections,

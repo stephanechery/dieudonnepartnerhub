@@ -1,63 +1,63 @@
 export const maternalHealthSources = {
   respectfulCare: {
     label: "CDC MMWR · Maternity care experiences, April 2023",
-    checkedOn: "2026-10-27",
+    checkedOn: "2026-12-25",
     href: "https://www.cdc.gov/mmwr/volumes/72/wr/mm7235e1.htm",
   },
   supportGuidance: {
     label: "CDC Hear Her · Support guidance, 2024",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
     href: "https://www.cdc.gov/hearher/caring/index.html",
   },
   maternityAccess2026: {
     label: "March of Dimes · 2026 Nowhere to Go report",
-    checkedOn: "2026-10-02",
-    href: "https://www.marchofdimes.org/maternity-care-deserts-report",
+    checkedOn: "2026-12-25",
+    href: "https://www.marchofdimes.org/sites/default/files/2026-08/MCDR_2026_Report_English.pdf#page=7",
   },
   mentalHealthStudy: {
     label: "CDC MMWR · 2018 PRAMS, published 2020",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
     href: "https://www.cdc.gov/mmwr/volumes/69/wr/mm6919a2.htm",
   },
   fatherTraining: {
     label: "PubMed · Controlled father-training trial",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
     href: "https://pubmed.ncbi.nlm.nih.gov/16199676/",
   },
   laborCompanion: {
     label: "WHO · Intrapartum care guideline",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
     href: "https://www.who.int/publications/i/item/9789241550215",
   },
   national: {
     label: "CDC NCHS · Final 2024 data, published March 2026",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
     href: "https://www.cdc.gov/nchs/data/hestat/hestat113.htm",
   },
   prevention: {
     label: "CDC · Pregnancy-related death prevention",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
     href: "https://www.cdc.gov/nccdphp/divisions-offices/about-the-division-of-reproductive-health.html",
   },
   hearHer: {
     label: "CDC Hear Her · Support people and warning signs",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
     href: "https://www.cdc.gov/hearher/index.html",
   },
   maternityAccess: {
     label: "March of Dimes · 2024 Nowhere to Go report",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
     href: "https://www.marchofdimes.org/sites/default/files/2024-09/2024_MoD_MCD_Report.pdf",
   },
   indiana: {
     label: "Indiana MMRC · 2025 Annual Report",
-    checkedOn: "2026-10-02",
+    checkedOn: "2026-12-25",
     href: "https://www.in.gov/health/mch/files/MMRC%20Annual%20Report%202019-2023%20Data.pdf",
   },
   indianaReportCard: {
     label: "March of Dimes · 2025 Indiana Report Card",
-    checkedOn: "2026-10-02",
-    href: "https://www.marchofdimes.org/peristats/assets/s3/reports/reportcard/MarchofDimesReportCard-Indiana.pdf",
+    checkedOn: "2026-12-25",
+    href: "https://www.marchofdimes.org/peristats/assets/s3/reports/archives/March-of-Dimes-2025-Full-Report-Card.pdf#page=76",
   },
 };
 
