@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowRight, ExternalLink, GraduationCap, HeartHandshake } from "lucide-react";
 import PartnerPlatformDiscovery from "../components/PartnerPlatformDiscovery";
+import HubWalkthroughs from "../components/HubWalkthroughs";
 import ProgressBar from "../components/ProgressBar";
 import TodaySupportCard from "../components/TodaySupportCard";
 import WeeklySupport from "../components/WeeklySupport";
@@ -41,6 +42,8 @@ export default function OverviewPage({
       >
         <WeeklySupport key={progressScope} scope={progressScope} translateText={tx} />
       </TodaySupportCard>
+
+      <HubWalkthroughs tx={tx} />
 
       <section
         className={`rounded-[1.6rem] border p-4 shadow-sm sm:p-5 ${

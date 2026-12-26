@@ -34,6 +34,8 @@ import {
 } from "../data/videoHub";
 import { trackPartnerEvent } from "../services/analyticsService";
 import { usePartnerDashboard } from "../state/PartnerDashboardContext";
+import HubWalkthroughs from "../components/HubWalkthroughs";
+import { matchingWalkthroughs } from "../data/walkthroughs";
 import ThemeToggle from "../components/ThemeToggle";
 
 const navGroups = [
@@ -432,7 +434,7 @@ function VideoCarousel({ title, videos, onSelect, selectedVideo, onViewAll, dark
           : "No videos match this search yet.";
 
     return (
-      <section className="px-4 py-8 lg:px-7">
+      <section id="video-section-continue" className="px-4 py-8 lg:px-7">
         <div className={`rounded-[1.5rem] border p-6 ${darkMode ? "border-white/10 bg-white/[0.04] text-slate-400" : "border-slate-200 bg-white text-slate-600"}`}>
           {emptyCopy}
         </div>
@@ -877,6 +879,10 @@ export default function VideoHubPage({
     });
   }, [query, selectedCategory, libraryView, savedVideoIds, watchLaterIds]);
 
+  const tutorials = libraryView === "all" && selectedCategory === "All"
+    ? matchingWalkthroughs(query, translateText)
+    : [];
+
   const handleSelectVideo = (video) => {
     setSelectedVideo(video);
     setVideoModalOpen(true);
@@ -1049,6 +1055,12 @@ export default function VideoHubPage({
             darkMode={darkMode}
             onToggleTheme={onToggleTheme}
           />
+          <div
+            id={tutorials.length && !filteredVideos.length ? "video-section-continue" : undefined}
+            className={tutorials.length ? "px-4 pt-4 lg:px-7" : ""}
+          >
+            <HubWalkthroughs inLibrary tx={translateText} matches={tutorials} searching={Boolean(query.trim())} />
+          </div>
           <HeroVideoSection
             darkMode={darkMode}
             onPrimary={() => handleSelectVideo(selectedVideo || videoHubVideos[0])}
@@ -1063,24 +1075,26 @@ export default function VideoHubPage({
             onSelect={selectCategory}
             darkMode={darkMode}
           />
-          <VideoCarousel
-            title={
-              libraryView === "saved"
-                ? "Saved Videos"
-                : libraryView === "watchLater"
-                  ? "Watch Later"
-                  : "Continue Watching"
-            }
-            videos={filteredVideos}
-            onSelect={handleSelectVideo}
-            selectedVideo={selectedVideo}
-            darkMode={darkMode}
-            onViewAll={() => {
-              setSelectedCategory("All");
-              setLibraryView("all");
-            }}
-            translateText={translateText}
-          />
+          {(filteredVideos.length > 0 || !tutorials.length) && (
+            <VideoCarousel
+              title={
+                libraryView === "saved"
+                  ? "Saved Videos"
+                  : libraryView === "watchLater"
+                    ? "Watch Later"
+                    : "Continue Watching"
+              }
+              videos={filteredVideos}
+              onSelect={handleSelectVideo}
+              selectedVideo={selectedVideo}
+              darkMode={darkMode}
+              onViewAll={() => {
+                setSelectedCategory("All");
+                setLibraryView("all");
+              }}
+              translateText={translateText}
+            />
+          )}
           <RecommendedResources onOpenResource={openResource} darkMode={darkMode} />
           <TrustedResources onOpenResource={openResource} darkMode={darkMode} />
           <TopicBrowser onTopic={selectCategory} darkMode={darkMode} />
