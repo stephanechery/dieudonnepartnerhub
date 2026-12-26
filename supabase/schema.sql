@@ -55,8 +55,7 @@ for select
 using (
   lower(coalesce(auth.jwt() ->> 'email', '')) in (
     'stephanchery@gmail.com',
-    'stephanechery@dieudonnefoundation.org',
-    'stephanechery@dieudonnefoudation.org'
+    'stephanechery@dieudonnefoundation.org'
   )
 );
 

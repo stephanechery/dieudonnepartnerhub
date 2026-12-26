@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createOwnerTrafficHandler } from "../../api/owner-traffic.js";
 import { PUBLIC_ORIGIN } from "../features/public-pages/trafficScope.js";
+import { isOwnerEmail } from "../features/partner-dashboard/utils/ownerEmail.js";
 
 const example = { id: "fixture", email: "owner@example.invalid", email_confirmed_at: "2026-11-03T12:00:00Z" };
 const today = "2027-01-20T15:00:00.000Z";
@@ -97,6 +99,29 @@ test("only verified owner email can request reporting, never demo, roles or edit
   assert.equal(unset.status, 200);
   assert.equal(unset.body.code, "report_not_configured");
   assert.equal(unset.requests.length, 1);
+});
+
+test("the app, owner report and profile policy agree on the two intended owner addresses", async () => {
+  const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url), "utf8");
+  const policy = schema.match(/create policy "partner_profiles_select_owner_admin"[^;]+;/)?.[0] || "";
+  const owners = [...policy.matchAll(/'([^'\s]+@[^'\s]+)'/g)].map(match => match[1]);
+  assert.deepEqual(owners.map(email => email.split("@")[1]).sort(), ["dieudonnefoundation.org", "gmail.com"]);
+  const config = { VITE_ADMIN_EMAILS: "" };
+  for (const owner of owners) {
+    const email = owner.toUpperCase();
+    assert.equal(isOwnerEmail(email), true);
+    const result = await run({ config, user: { ...example, email } });
+    assert.equal(result.status, 200);
+    assert.equal(result.body.pageviews, 8);
+  }
+  const owner = owners.find(email => email.endsWith("@dieudonnefoundation.org"));
+  const removed = owner.replace("foundation", "foudation");
+  for (const email of [removed, removed.toUpperCase(), "other@dieudonnefoundation.org"]) {
+    assert.equal(isOwnerEmail(email), false);
+    const result = await run({ config, user: { ...example, email } });
+    assert.equal(result.status, 403);
+    assert.equal(result.requests.length, 1);
+  }
 });
 
 test("filtered, bounded production reporting preserves one visitor estimate across days and groups sources safely", async () => {

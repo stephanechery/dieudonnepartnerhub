@@ -2,7 +2,6 @@
 const DEFAULT_ADMIN_EMAILS = [
   "stephanchery@gmail.com",
   "stephanechery@dieudonnefoundation.org",
-  "stephanechery@dieudonnefoudation.org",
 ];
 
 export const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
