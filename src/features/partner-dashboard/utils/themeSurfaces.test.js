@@ -113,15 +113,16 @@ test("compact Today surfaces preserve explicit light and dark theme pairs", asyn
 });
 
 test("admin dashboard applies the selected range and reports persisted completions", async () => {
-  const [admin, analytics] = await Promise.all([
+  const [admin, report, analytics] = await Promise.all([
     readFile(path.join(dashboardRoot, "..", "admin-dashboard", "index.jsx"), "utf8"),
+    readFile(path.join(dashboardRoot, "..", "admin-dashboard", "AdminReport.jsx"), "utf8"),
     readDashboardFile("services", "analyticsService.js"),
   ]);
 
-  assert.match(admin, /\["7d", "14d", "30d", "all"\]/);
+  assert.match(report, /\["7d", "14d", "30d", "all"\]/);
   assert.match(admin, /getAdminDashboardDataAsync\(range\)/);
-  assert.match(admin, /label="Lesson completions"/);
-  assert.match(admin, /value=\{formatNumber\(data\.totals\.lessonCompletions\)\}/);
+  assert.match(report, /label="Lesson completions"/);
+  assert.match(report, /value=\{formatNumber\(data\.totals\.lessonCompletions\)\}/);
   assert.match(analytics, /events: localEvents,/);
   assert.doesNotMatch(analytics, /events: localEvents\.length \? localEvents : makeMockEvents\(\)/);
 });
