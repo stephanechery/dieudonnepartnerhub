@@ -16,14 +16,22 @@ test("every finding has an explicit matching resource without fallback", () => {
 
 test("contact preparation is bound to the existing provider and translated", () => {
   const translations = JSON.parse(fs.readFileSync(new URL("../../language/support-translations.json", import.meta.url)));
-  const strings = ["Before you contact", "Who it supports", "What to expect"];
+  const resources = JSON.parse(fs.readFileSync(new URL("../../language/resources-translations.json", import.meta.url)));
+  const strings = ["Before you contact", "Who it supports", "What to have ready", "What to expect", "What you could say"];
+  assert.equal(Object.keys(resourceContactDetails).length, 9);
   for (const [id, details] of Object.entries(resourceContactDetails)) {
     const resource = resourceSections.flatMap(x => x.resources).find(x => x.id === id);
     assert.equal(details.source, resource.source.href);
     assert.ok(details.checkedOn);
-    strings.push(details.audience, details.expectation);
+    assert.equal(resource.source.kind, "external");
+    assert.equal(details.checkedOn, resource.source.checkedOn);
+    strings.push(details.audience, details.ready, details.expectation, details.phrase);
   }
-  for (const lang of ["es", "fr", "ht"]) for (const text of strings) assert.ok(translations[lang][text]?.trim(), lang + ": " + text);
+  for (const lang of ["es", "fr", "ht"]) for (const text of strings) {
+    assert.ok(text?.trim());
+    const localized = resources[lang][text] || translations[lang][text];
+    assert.ok(localized?.trim() && localized !== text, lang + ": " + text);
+  }
 });
 
 test("contact details start collapsed and never hide direct contact actions", () => {

@@ -193,17 +193,17 @@ export default function DashboardShell({
               </div>
             ) : useMaternalDataHeaderTreatment ? (
               <div className="space-y-3">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                   <nav aria-label={tx("Partner Platform navigation")} className="hidden min-w-0 flex-wrap items-center gap-2 md:flex">
                     {showMenuControl}
                     {homeControl}
                   </nav>
-                  <div className="flex items-center justify-end gap-2 sm:ml-auto">
+                  <div className="flex flex-wrap items-center justify-end gap-2 sm:ml-auto">
                     {themeControl}
                     {logoutControl}
                   </div>
                 </div>
-                <div className={`flex flex-col gap-3 border-t pt-3 sm:flex-row sm:items-center sm:justify-between ${darkMode ? "border-slate-700" : "border-slate-200"}`}>
+                <div className={`flex flex-col gap-3 border-t pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${darkMode ? "border-slate-700" : "border-slate-200"}`}>
                   {identityBlock}
                   {progressStatus}
                 </div>

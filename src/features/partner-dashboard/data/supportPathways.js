@@ -10,6 +10,8 @@ export const preparationPacks = {
   appointment: { intro: "Bring her priorities into the conversation, then agree on the next step.", prompt: "Which questions would you like me to help you ask?", checklist: ["Ask which questions she wants help raising.", "Offer to attend and help her ask questions.", "Confirm the follow-up plan with the care team."] },
   birth: { intro: "Prepare together before birth, while keeping her preferences at the center.", prompt: "How would you like me to support you during birth?", checklist: ["Review her support preferences together.", "Confirm the birth location and transport plan with the care team.", "Review leave and coverage questions before birth."] },
   postpartum: { intro: "Share the practical work and make room for rest, follow-up care and emotional support.", prompt: "What can I take off your plate today?", checklist: ["Agree who can help with meals and household tasks.", "Support her feeding choices and follow-up care.", "Ask how she is feeling and listen without judgment."] },
+  feeding: { sheetTitle: "Supporting feeding", intro: "Support her feeding choices and share the practical work.", prompt: "How would you like me to support you with feeding?", checklist: supportPathways.find(path => path.id === "feeding").steps },
+  advocacy: { sheetTitle: "Helping her be heard", intro: "Listen to her concerns and follow her lead in conversations with the care team.", prompt: "What would you like me to do to help you be heard?", checklist: supportPathways.find(path => path.id === "advocacy").steps },
 };
 supportPathways.splice(1, 0,
   { id: "birth", title: "Preparing for birth", evidenceId: "partner-labor-support", resources: ["birth-companion", "parental-leave", "insurance-benefits"], steps: preparationPacks.birth.checklist },
@@ -17,7 +19,7 @@ supportPathways.splice(1, 0,
 );
 
 export const preparationForContext = context => context === "urgent" ? null
-  : supportPathways.find(path => path.id === ({ "labor-prep": "birth", postpartum: "postpartum", feeding: "postpartum", "home-setup": "postpartum", mood: "postpartum" }[context] || "appointment"));
+  : supportPathways.find(path => path.id === ({ "labor-prep": "birth", postpartum: "postpartum", feeding: "feeding", "home-setup": "postpartum", mood: "postpartum" }[context] || "appointment"));
 
 export const pathwayForEvidence = id => supportPathways.find(path => path.evidenceId === id || (path.id === "advocacy" && ["national-unspoken-concerns", "national-care-discrimination"].includes(id)));
 

@@ -1,5 +1,13 @@
 const MAX_RECENT_COMPLETIONS = 8;
 
+// A view within Mood or stress, not a new stored plan or completion.
+export const supporterCheckIn = {
+  title: "Make room for yourself, too",
+  action: "Put both feet on the floor. Take a moment to name one thing you need and one person you could ask for help.",
+  phrase: "I’ve got a lot on my mind. Could you listen for a few minutes?",
+  watchPoint: "In the U.S., call 911 if anyone is in immediate danger. For crisis support, call or text 988.",
+};
+
 export const todaySupportContexts = [
   {
     id: "prenatal",

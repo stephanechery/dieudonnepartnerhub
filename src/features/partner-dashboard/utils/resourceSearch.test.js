@@ -24,6 +24,31 @@ test("search respects need and region filters and does not duplicate resources",
   assert.equal(all.length, new Set(all.map(({resource}) => resource.id)).size);
 });
 
+test("everyday local queries rank appropriate resources and retain filters", () => {
+  for (const [query, id] of [
+    ["WIC food", "indiana-wic"], ["feeding America", "food-bank"], ["bay tibebe a manje", "feeding-support"],
+    ["self-harm", "call-text-988"], ["I feel overwhelmed and need a ride in a crisis", "call-text-988"],
+    ["I am a dad and I feel overwhelmed", "partner-mental-health"], ["I am hungry", "food-bank"],
+    ["ride", "indiana-transport"], ["ride to an appointment", "indiana-transport"], ["I need a ride", "indiana-transport"],
+    ["We need a ride to the doctor", "indiana-transport"], ["groceries", "food-bank"], ["I need help with food", "food-bank"],
+    ["help for dads", "dad-support"], ["I feel overwhelmed", "partner-mental-health"], ["necesito transporte", "indiana-transport"],
+    ["necesito comida", "food-bank"], ["ayuda para padres", "dad-support"], ["besoin de transport", "indiana-transport"],
+    ["besoin de nourriture", "food-bank"], ["aide pour les peres", "dad-support"], ["mwen bezwen woulib", "indiana-transport"],
+    ["mwen bezwen manje", "food-bank"], ["ede papa", "dad-support"], ["wic", "indiana-wic"], ["feeding", "feeding-support"],
+  ]) assert.equal(searchResources(resourceSections, { query })[0]?.resource.id, id, query);
+  for (const query of ["twice", "pride", "unrelatedxyz"]) assert.deepEqual(searchResources(resourceSections, {query}), []);
+  assert.equal(searchResources(resourceSections, {query: "ride", region: "United States"}).length, 0);
+  assert.equal(searchResources(resourceSections, {query: "ride", need: "mental-health"}).length, 0);
+  assert.equal(searchResources(resourceSections, {query: "ride", contact: "call"}).length, 0);
+  assert.equal(searchResources(resourceSections, {query: "ride", region: "Indiana", need: "practical-support", contact: "external"})[0]?.resource.id, "indiana-transport");
+  const mixed = searchResources(resourceSections, {query: "bleeding and need a ride"});
+  assert.equal(mixed[0]?.section.id, "urgent-help");
+  assert.ok(mixed.some(({resource}) => resource.id === "indiana-transport"));
+  for (const query of ["sangrado y transporte", "saignement et transport", "senyen ak woulib"]) {
+    assert.equal(searchResources(resourceSections, {query})[0]?.section.id, "urgent-help", query);
+  }
+});
+
 test("translated search indexes translated copy and English fallback", () => {
   for (const translated of ["alimentation", "alimentación", "manje"]) {
     const translateText = value => value === resourceSections[0].resources[0].title ? translated : value;

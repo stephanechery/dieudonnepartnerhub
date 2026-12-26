@@ -7,8 +7,8 @@ import { evidenceResourcePaths, evidenceResourceTargets } from "../data/evidence
 import { searchResources } from "./resourceSearch.js";
 const read = path => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("three preparation packs reuse valid paths without replacing existing plans", () => {
-  assert.deepEqual(Object.keys(preparationPacks), ["appointment", "birth", "postpartum"]);
+test("five preparation packs reuse valid paths without replacing existing plans", () => {
+  assert.deepEqual(Object.keys(preparationPacks), ["appointment", "birth", "postpartum", "feeding", "advocacy"]);
   for (const [id, pack] of Object.entries(preparationPacks)) {
     const path = supportPathways.find(item => item.id === id);
     assert.ok(path);
@@ -23,7 +23,8 @@ test("three preparation packs reuse valid paths without replacing existing plans
 test("Today recommendations follow the existing situation and never distract from urgent help", () => {
   assert.equal(preparationForContext("urgent"), null);
   assert.equal(preparationForContext("labor-prep").id, "birth");
-  for (const context of ["postpartum", "feeding", "home-setup", "mood"]) assert.equal(preparationForContext(context).id, "postpartum");
+  for (const context of ["postpartum", "home-setup", "mood"]) assert.equal(preparationForContext(context).id, "postpartum");
+  assert.equal(preparationForContext("feeding").id, "feeding");
   assert.equal(preparationForContext("appointment").id, "appointment");
   assert.equal(preparationForContext(undefined).id, "appointment");
 });
@@ -51,7 +52,7 @@ test("pack text and external resources have all three translations", () => {
   const catalog = JSON.parse(read("../../language/support-translations.json"));
   const component = read("../components/SupportPathways.jsx");
   const strings = [...component.matchAll(/tx\("([^"]+)"\)/g)].map(match => match[1]);
-  for (const pack of Object.values(preparationPacks)) strings.push(pack.intro, pack.prompt, ...pack.checklist);
+  for (const pack of Object.values(preparationPacks)) strings.push(pack.intro, pack.prompt, ...(pack.sheetTitle ? [pack.sheetTitle] : []), ...pack.checklist);
   for (const item of resourceSections.flatMap(section => section.resources).filter(item => ["loss-grief", "father-education"].includes(item.id))) strings.push(item.title, item.description, item.source.label, ...item.actions.map(action => action.label));
   const resources = JSON.parse(read("../../language/resources-translations.json"));
   for (const lang of ["es", "fr", "ht"]) for (const text of strings) assert.ok((catalog[lang][text] || resources[lang][text])?.trim(), `${lang}: ${text}`);
@@ -63,6 +64,9 @@ test("checklists are temporary native controls with no new data or progress writ
   assert.match(component, /<label/);
   assert.match(component, /type="checkbox"/);
   assert.match(component, /key=\{active.id\}/);
+  assert.match(component, /new Set\(\["appointment", "birth", "postpartum"\]\)/);
+  assert.match(component, /stagePlans\.has\(active.id\)/);
+  assert.match(component, /active.steps.map/);
   assert.match(component, /min-h-12/);
   assert.doesNotMatch(component, /localStorage|sessionStorage|fetch\(|saveProfile|supabase/);
 });

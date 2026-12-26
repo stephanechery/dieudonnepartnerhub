@@ -2,6 +2,7 @@ import { partnerInteractiveGuides } from "./interactiveGuides.js";
 import { maternalHealthHighlights } from "./maternalHealthData.js";
 import { videoHubVideos } from "./videoHub.js";
 import { resourceRegion, resourceSections } from "./resourcesDashboard.js";
+import { prepareSearch } from "../utils/everydaySearch.js";
 
 const SAFETY_TERMS = new Set([
   "bleeding",
@@ -168,12 +169,12 @@ export const localizePartnerPlatformSearchIndex = (index, translateText) =>
     ),
   }));
 
-const scoreEntry = (entry, query, terms, safetyIntent) => {
-  // Match service abbreviations as words: "twice" is not a WIC resource.
-  if (!terms.every(term => term === "wic" ? /\bwic\b/.test(entry.searchText) : entry.searchText.includes(term))) return 0;
+const scoreEntry = (entry, search) => {
+  const { query, terms, safetyIntent } = search;
+  let score = search.score(entry.resourceId, entry.searchText);
+  if (!score) return 0;
 
   const title = normalizePartnerPlatformSearchText(entry.title);
-  let score = 1;
   if (title === query) score += 12;
   if (title.startsWith(query)) score += 8;
   if (title.includes(query)) score += 5;
@@ -185,14 +186,12 @@ const scoreEntry = (entry, query, terms, safetyIntent) => {
 };
 
 export const searchPartnerPlatform = (index, rawQuery, limit = 8) => {
-  const query = normalizePartnerPlatformSearchText(rawQuery);
-  if (query.length < 2) return [];
-
-  const terms = query.split(" ").filter(Boolean);
-  const safetyIntent = terms.some((term) => SAFETY_TERMS.has(term));
+  const search = prepareSearch(rawQuery);
+  if (search.query.length < 2) return [];
+  const { safetyIntent } = search;
 
   return index
-    .map((entry) => ({ entry, score: scoreEntry(entry, query, terms, safetyIntent) }))
+    .map((entry) => ({ entry, score: scoreEntry(entry, search) }))
     .filter((item) => item.score > 0)
     .sort((a, b) => (safetyIntent ? Number(b.entry.safety) - Number(a.entry.safety) : 0) || b.score - a.score || a.entry.title.localeCompare(b.entry.title))
     .slice(0, limit)

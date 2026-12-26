@@ -18,6 +18,7 @@ import {
 import { evidenceResourcePaths, evidenceResourceTargets } from "../data/evidenceResourcePaths";
 import { getResourceSection, findResourceTarget } from "../data/resourcesDashboard";
 import FacilitatorPacks from "../components/FacilitatorPacks";
+import { evidenceConversations } from "../data/evidenceConversations";
 import { evidenceTopics } from "../data/evidenceTopics";
 import { viewGroups, matchingFindings } from "../data/maternalViewFindings";
 import { evidenceLimit, pathwayForEvidence } from "../data/supportPathways";
@@ -133,6 +134,7 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
   const resourceSection = getResourceSection(highlight.target ? "practical-support" : evidenceResourcePaths[highlight.id]);
   const resource = findResourceTarget(resourceSection.id, highlight.target || evidenceResourceTargets[highlight.id]);
   const pathway = pathwayForEvidence(highlight.id);
+  const example = evidenceConversations[highlight.id];
   const comparison = highlight.id === "indiana-racial-disparity" ? ["13%", "21%"] : highlight.id === "indiana-medicaid-disparity" ? ["40%", "65%"] : null;
 
   const helpLink = (<a data-return-id={`evidence-help-${highlight.id}`} href={`/partner-dashboard/resources/${resourceSection.id}?resource=${resource.id}`} onClick={() => {
@@ -186,7 +188,7 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
             {!expanded && <div data-resource-action="" className={actionSurface+" mt-3 flex items-center gap-2 px-3"}><Footprints aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-800 dark:text-teal-200"/>{helpLink}</div>}
       </div>
       {expanded && (
-        <div id={panelId} className="grid gap-5 px-4 pb-5 sm:px-5 lg:grid-cols-2 lg:gap-4">
+        <div id={panelId} className="evidence-panel grid gap-5 px-4 pb-5 sm:px-5 lg:grid-cols-2 lg:gap-4">
           <div className="rounded-xl border border-slate-300 bg-slate-100 p-4 dark:border-slate-600 dark:bg-slate-800">
           <h4 className="text-sm font-black flex items-center gap-2 text-slate-900 dark:text-white"><Info aria-hidden="true" className="h-4 w-4 shrink-0"/>{tx("What this does not prove")}</h4>
           <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">{highlight.limitation ? tx(highlight.limitation) : tx(evidenceLimit(highlight))}</p>
@@ -201,8 +203,14 @@ function DataHighlight({ highlight, expanded, onToggle, translateText }) {
               returnUrl.searchParams.set("highlight", highlight.id);
               window.history.replaceState(window.history.state, "", returnUrl);
             }} className="block min-h-11 rounded-lg py-3 text-sm text-slate-600 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500 dark:text-slate-300">{tx("Make a support plan")}: {tx(pathway.title)}</a>}
+            {example && <details className="border-t border-teal-700/20 dark:border-teal-200/25">
+              <summary className="min-h-11 cursor-pointer rounded-lg py-3 text-sm font-semibold text-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:text-teal-100 dark:focus-visible:outline-cyan-200">
+                {tx("What could I say?")}<span className="sr-only"> {tx(highlight.title)}</span>
+              </summary>
+              <blockquote className="max-w-prose border-l-2 border-teal-600 pl-3 text-base leading-relaxed text-slate-900 dark:border-teal-300 dark:text-slate-100">“{tx(example)}”</blockquote>
+            </details>}
           </div>
-          <div className="border-t border-slate-200 lg:col-span-2 dark:border-slate-600">
+          <div className="col-span-full border-t border-slate-200 dark:border-slate-600">
             <h4 className="pt-3 text-sm font-bold">{tx("Source details")}</h4>
           <a
             href={highlight.source.href}

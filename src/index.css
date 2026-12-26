@@ -40,6 +40,10 @@
 .today-support-intro { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,30%); align-items: center; gap: 1rem; border-bottom: 1px solid rgba(100,116,139,.22); padding-bottom: .85rem; }
 .today-support-intro h2 { text-wrap: balance; }
 [data-topic-theme] { container: today-card / inline-size; }
+@container today-card (max-width: 32rem) {
+  .today-support-steps { grid-template-columns: minmax(0,1fr); }
+  .today-topic-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
 @container today-card (max-width: 16rem) {
   .today-topic-grid { grid-template-columns: minmax(0,1fr); }
   .today-support-intro > div > p:first-child { padding-right: 90px; }
@@ -71,7 +75,7 @@ button[data-support-topic] > span:first-child { background: var(--wash); color: 
 @media (forced-colors: active) {
   [data-topic-theme] button[data-support-topic]:focus-visible { outline-color: Highlight; }
 }
-@media(max-width:639px) {
+@container today-card (max-width: 34rem) {
   .today-support-intro { position: relative; display: block; padding-bottom: .75rem; }
   .today-support-intro > div > p:first-child { min-height: 42px; }
   .today-support-art { position: absolute; width: 104px; right: 0; top: -5px; }
@@ -105,6 +109,11 @@ body {
   box-sizing: border-box;
 }
 
+/* At enlarged text sizes the sidebar can leave less room than a phone layout. */
+[data-evidence-card] { container: evidence-card / inline-size; }
+@container evidence-card (max-width: 36rem) {
+  [data-evidence-card] > button, .evidence-panel { grid-template-columns: minmax(0,1fr); }
+}
 /* Maternal evidence is a reading surface, not a training-progress dashboard. */
 .maternal-data-shell .training-progress-summary { display: none; }
 .maternal-data-shell header { box-shadow: none; border-radius: 1rem; }

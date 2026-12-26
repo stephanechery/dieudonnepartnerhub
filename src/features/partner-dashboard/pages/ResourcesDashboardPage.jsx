@@ -3,26 +3,26 @@ import { ArrowRight, ExternalLink, Phone, MessageCircle, AlertTriangle } from "l
 import { resourceSections, resourceRegion } from "../data/resourcesDashboard";
 import useSavedResources from "../hooks/useSavedResources";
 import SupportPathways from "../components/SupportPathways";
-import ResourceSearch from "../components/ResourceSearch";
+import ResourceSearch, { ResourceCardGrid } from "../components/ResourceSearch";
 import { useReturningVisit } from "../components/DashboardVisits";
 import { supportPathways } from "../data/supportPathways";
 import { resourceContactDetails } from "../data/resourceContactDetails";
 
-const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500";
+const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-800 dark:focus-visible:outline-cyan-200";
 
 function ActionLink({ action, resourceId, translateText }) {
   const external = action.kind === "external";
   const Icon = action.kind === "call" ? Phone : action.kind === "text" ? MessageCircle : ExternalLink;
   return <a data-return-id={`resource-action-${resourceId}-${action.href}`} href={action.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}
-    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold ${focus} ${action.kind === "call" ? "border-cyan-800 bg-cyan-800 text-white dark:border-cyan-300 dark:bg-cyan-300 dark:text-slate-950" : "border-slate-300 text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-700"}`}>
-    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />{translateText(action.label)}
+    className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold ${focus} ${action.kind === "call" ? "border-cyan-800 bg-cyan-800 text-white dark:border-cyan-300 dark:bg-cyan-300 dark:text-slate-950" : "border-slate-300 text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-700"}`}>
+    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="min-w-0">{translateText(action.label)}</span>
   </a>;
 }
 
 function ResourceCard({ resource, translateText, saved, onToggleSave, savingAvailable }) {
   const tx = translateText;
   const contact = resourceContactDetails[resource.id];
-  return <article id={`resource-${resource.id}`} tabIndex={-1} className={`scroll-mt-6 self-start rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-slate-800 ${focus}`}>
+  return <article id={`resource-${resource.id}`} tabIndex={-1} className={`scroll-mt-6 min-w-0 self-start [overflow-wrap:anywhere] rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-slate-800 ${focus}`}>
     <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{tx(resourceRegion(resource))}</p>
     <h3 className="mt-2 text-lg font-black leading-snug text-slate-950 dark:text-white">{tx(resource.title)}</h3>
     <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">{tx(resource.description)}</p>
@@ -34,7 +34,12 @@ function ResourceCard({ resource, translateText, saved, onToggleSave, savingAvai
       <summary className={`min-h-11 cursor-pointer rounded-lg py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 ${focus}`}>{tx("Before you contact")}<span className="sr-only">: {tx(resource.title)}</span></summary>
       <dl className="space-y-3 pb-3 text-sm leading-relaxed">
         <div><dt className="font-semibold text-slate-900 dark:text-white">{tx("Who it supports")}</dt><dd className="mt-1 text-slate-600 dark:text-slate-300">{tx(contact.audience)}</dd></div>
+        <div><dt className="font-semibold text-slate-900 dark:text-white">{tx("What to have ready")}</dt><dd className="mt-1 text-slate-600 dark:text-slate-300">{tx(contact.ready)}</dd></div>
         <div><dt className="font-semibold text-slate-900 dark:text-white">{tx("What to expect")}</dt><dd className="mt-1 text-slate-600 dark:text-slate-300">{tx(contact.expectation)}</dd></div>
+        <div className="rounded-lg border-l-4 border-violet-400 bg-violet-50 px-3 py-2 dark:border-violet-300 dark:bg-violet-300/10">
+          <dt className="font-semibold text-violet-800 dark:text-violet-200">{tx("What you could say")}</dt>
+          <dd className="mt-1 text-slate-900 dark:text-slate-100">“{tx(contact.phrase)}”</dd>
+        </div>
       </dl>
     </details>}
     <details className="mt-3 border-t border-slate-100 pt-1 dark:border-slate-700">
@@ -88,7 +93,7 @@ export default function ResourcesDashboardPage({ routeSectionId = "", initialRes
       <h3 className="text-xl font-black text-slate-950 dark:text-white">{tx("Saved help")}</h3>
       <p className="my-3 max-w-prose text-sm text-slate-600 dark:text-slate-300">{tx(savedScope === "demo" ? "Demo saves stay separate from your saved resources." : "Saved in this browser only, not your account. Other people using this browser can see them. Clearing browser data removes them.")}</p>
       {!saved.ids.length && <p className="py-5 text-sm text-slate-600 dark:text-slate-300">{tx("No saved resources yet. Open a category and choose Save on this device.")}</p>}
-      <div className="grid items-start gap-3 lg:grid-cols-2">{resourceSections.flatMap(section => section.resources).filter(item => saved.ids.includes(item.id)).map(resource => <ResourceCard key={resource.id} resource={resource} translateText={tx} saved onToggleSave={saved.toggle} savingAvailable={saved.available} />)}</div>
+      <ResourceCardGrid>{resourceSections.flatMap(section => section.resources).filter(item => saved.ids.includes(item.id)).map(resource => <ResourceCard key={resource.id} resource={resource} translateText={tx} saved onToggleSave={saved.toggle} savingAvailable={saved.available} />)}</ResourceCardGrid>
     </section>}
     {!savedView && !pathView && <ResourceSearch key={`${routeSectionId}:${initialResourceId}`} scopeNeed={activeSection?.id || ""} translateText={tx} renderResource={resource => <ResourceCard key={resource.id} resource={resource} translateText={tx} saved={saved.ids.includes(resource.id)} onToggleSave={saved.toggle} savingAvailable={saved.available} />}>
     <div className={activeSection ? "grid items-start gap-4 xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-6" : ""}>
@@ -118,7 +123,7 @@ export default function ResourcesDashboardPage({ routeSectionId = "", initialRes
           <h3 id="resources-section-heading" className="text-xl font-black text-slate-950 dark:text-white">{tx(activeSection.label)}</h3>
         </div>
         {activeSection.id === "urgent-help" && <p className="mb-4 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">{tx(activeSection.description)}</p>}
-        <div className="grid items-start gap-3 lg:grid-cols-2">{ordered.map(resource => <ResourceCard key={resource.id} resource={resource} translateText={tx} saved={saved.ids.includes(resource.id)} onToggleSave={saved.toggle} savingAvailable={saved.available} />)}</div>
+        <ResourceCardGrid>{ordered.map(resource => <ResourceCard key={resource.id} resource={resource} translateText={tx} saved={saved.ids.includes(resource.id)} onToggleSave={saved.toggle} savingAvailable={saved.available} />)}</ResourceCardGrid>
         {!items.length && <p role="status" className="rounded-xl bg-slate-100 p-4 text-sm text-slate-700 dark:bg-slate-800 dark:text-slate-200">{tx("No resources in this view. Choose All resources.")}</p>}
       </section>}
     </div>

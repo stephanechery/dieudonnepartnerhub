@@ -23,8 +23,14 @@ import {
   getTodaySupportContext,
   getTodaySupportPlan,
   selectTodaySupportPlan,
+  supporterCheckIn,
   todaySupportContexts,
 } from "../data/todaySupport";
+
+const moodChoices = [
+  { self: false, label: "I’m supporting her" },
+  { self: true, label: "I could use support, too" },
+];
 
 const contextIcons = {
   activity: Activity,
@@ -59,6 +65,9 @@ export default function TodaySupportCard({
   const [error, setError] = useState("");
   const heading = useRef(null);
   const plan = getTodaySupportPlan(planId);
+  const [forSelf, setForSelf] = useVisitState("today.forSelf", false);
+  const supportingSelf = plan?.context === "mood" && forSelf;
+  const guidance = supportingSelf ? supporterCheckIn : plan;
   const showPicker = !plan;
   const moveFocus = useRef(false);
   useEffect(() => {
@@ -69,7 +78,7 @@ export default function TodaySupportCard({
     }
   }, [planId]);
   const selectedContext = plan ? getTodaySupportContext(plan.context) : null;
-  const preparation = plan && preparationForContext(plan.context);
+  const preparation = !supportingSelf && plan && preparationForContext(plan.context);
   const completedToday = useMemo(
     () =>
       Boolean(plan) &&
@@ -117,13 +126,13 @@ export default function TodaySupportCard({
   return (
     <>
     <section data-topic-theme={darkMode ? "dark" : "light"} className={`overflow-hidden rounded-[1.75rem] border p-4 shadow-sm sm:p-5 ${cardTone}`}>
-      <div className={showPicker ? "today-support-intro" : "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"}>
+      <div className={showPicker ? "today-support-intro" : "flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between"}>
         <div className="min-w-0">
           <p className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
             <TopicIcon className="h-4 w-4" aria-hidden="true" /> {tx(selectedContext?.label || "Today")}
           </p>
           <h2 ref={heading} tabIndex={-1} className={`mt-2 scroll-mt-20 text-2xl font-black tracking-tight sm:text-3xl ${darkMode ? "text-white" : "text-slate-950"}`}>
-            {tx(showPicker ? "What kind of support is needed today?" : plan.title)}
+            {tx(showPicker ? "What kind of support is needed today?" : guidance.title)}
           </h2>
           {showPicker && <p className={`mt-2 max-w-3xl text-sm leading-relaxed sm:text-base ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
             {tx("Choose the closest situation. We will give you one useful action for right now.")}
@@ -138,6 +147,7 @@ export default function TodaySupportCard({
             type="button"
             onClick={() => {
               moveFocus.current = true;
+              setForSelf(false);
               setPlanId("");
               setError("");
             }}
@@ -194,16 +204,34 @@ export default function TodaySupportCard({
         </div>
       ) : (
         <div data-today-action={plan.context} className="mt-4 space-y-4 text-slate-900 dark:text-slate-100">
-          <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
+          {plan.context === "mood" && (
+            <fieldset className="min-w-0">
+              <legend className="sr-only">{tx("Who needs support?")}</legend>
+              <div className="grid gap-2 sm:flex sm:flex-wrap">
+                {moodChoices.map(({ self, label }) => (
+                  <label key={label} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cyan-800 dark:focus-within:outline-cyan-200 ${
+                    forSelf === self
+                      ? "border-cyan-700 bg-cyan-50 text-cyan-900 dark:border-cyan-300 dark:bg-cyan-300/10 dark:text-cyan-100"
+                      : "border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-800"
+                  }`}>
+                    <input type="radio" name="mood-support" value={self ? "self" : "her"} checked={forSelf === self}
+                      onChange={() => setForSelf(self)} className="h-4 w-4 shrink-0 accent-cyan-800" />
+                    {tx(label)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <div className="today-support-steps grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
             <div className="min-w-0 py-1">
               <h3 className="text-sm font-bold text-cyan-800 dark:text-cyan-200">{tx("Action for right now")}</h3>
-              <p className="mt-1.5 max-w-prose text-base font-semibold leading-relaxed sm:text-lg">{tx(plan.action)}</p>
+              <p className="mt-1.5 max-w-prose text-base font-semibold leading-relaxed sm:text-lg">{tx(guidance.action)}</p>
             </div>
             <blockquote className="rounded-xl border-l-4 border-violet-400 bg-violet-50 px-4 py-3 dark:border-violet-300 dark:bg-violet-300/10">
               <p className="flex items-center gap-2 text-sm font-bold text-violet-800 dark:text-violet-200">
                 <Quote className="h-4 w-4" aria-hidden="true" />{tx("Say this")}
               </p>
-              <p className="mt-1.5 text-base leading-relaxed">“{tx(plan.phrase)}”</p>
+              <p className="mt-1.5 text-base leading-relaxed">“{tx(guidance.phrase)}”</p>
             </blockquote>
           </div>
 
@@ -213,32 +241,48 @@ export default function TodaySupportCard({
             <Eye className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div className="text-sm leading-relaxed">
               <h3 className="font-bold">{tx("Watch point")}</h3>
-              <p className="mt-0.5 max-w-prose">{tx(plan.watchPoint)}</p>
+              <p className="mt-0.5 max-w-prose">{tx(guidance.watchPoint)}</p>
             </div>
           </aside>
 
-          <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
-            <button
-              type="button" data-return-id="today-guide"
-              onClick={() => onOpenResource(plan)}
-              className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-800 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-cyan-900 dark:bg-cyan-300 dark:text-slate-950 dark:hover:bg-cyan-200 ${focus}`}
-            >
-              {tx(plan.resource.label)} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </button>
-            {preparation && <PreparationSheetButton className="justify-center" pathId={preparation.id} language={language} translateText={tx} />}
-            <button
-              type="button"
-              disabled={Boolean(pendingAction) || storedPlan?.id !== plan.id || completedToday}
-              onClick={markDone}
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold enabled:hover:bg-slate-50 disabled:cursor-default sm:ml-auto dark:border-slate-600 dark:bg-slate-800 dark:enabled:hover:bg-slate-700 ${focus}`}
-            >
-              <CheckCircle2 aria-hidden="true" className={`h-4 w-4 shrink-0 ${completedToday ? "text-emerald-700 dark:text-emerald-300" : ""}`} />
-              {completedToday ? tx("Done today") : pendingAction === "done" ? tx("Saving...") : tx("Mark done")}
-            </button>
-          </div>
-          <p className={`text-sm leading-relaxed ${plan.urgent ? "font-semibold text-rose-800 dark:text-rose-200" : "text-slate-600 dark:text-slate-300"}`}>
-            {tx(plan.urgent ? "This guide does not replace emergency or medical care." : "Use this as a practical starting point and contact the care team when you are unsure.")}
-          </p>
+          {supportingSelf ? (
+            <div className="space-y-2">
+              <p className="max-w-prose text-sm leading-relaxed">{tx("The National Maternal Mental Health Hotline is also for partners and family. Call or text anytime.")}</p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5">
+                <a data-return-id="supporter-hotline" href="/partner-dashboard/resources/mental-health?resource=maternal-mental-health-hotline"
+                  className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-800 px-4 py-3 text-sm font-bold text-white hover:bg-cyan-900 dark:bg-cyan-300 dark:text-slate-950 dark:hover:bg-cyan-200 ${focus}`}>
+                  {tx("Hotline options")} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+                <a data-return-id="supporter-dads" href="/partner-dashboard/resources/mental-health?resource=dad-support"
+                  className={`inline-flex min-h-11 items-center justify-center rounded-lg text-center text-sm font-bold text-cyan-800 underline underline-offset-4 dark:text-cyan-200 ${focus}`}>
+                  {tx("Support for dads")}
+                </a>
+              </div>
+            </div>
+          ) : <>
+            <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+              <button
+                type="button" data-return-id="today-guide"
+                onClick={() => onOpenResource(plan)}
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-800 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-cyan-900 dark:bg-cyan-300 dark:text-slate-950 dark:hover:bg-cyan-200 ${focus}`}
+              >
+                {tx(plan.resource.label)} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+              {preparation && <PreparationSheetButton className="justify-center" pathId={preparation.id} language={language} translateText={tx} />}
+              <button
+                type="button"
+                disabled={Boolean(pendingAction) || storedPlan?.id !== plan.id || completedToday}
+                onClick={markDone}
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold enabled:hover:bg-slate-50 disabled:cursor-default sm:ml-auto dark:border-slate-600 dark:bg-slate-800 dark:enabled:hover:bg-slate-700 ${focus}`}
+              >
+                <CheckCircle2 aria-hidden="true" className={`h-4 w-4 shrink-0 ${completedToday ? "text-emerald-700 dark:text-emerald-300" : ""}`} />
+                {completedToday ? tx("Done today") : pendingAction === "done" ? tx("Saving...") : tx("Mark done")}
+              </button>
+            </div>
+            <p className={`text-sm leading-relaxed ${plan.urgent ? "font-semibold text-rose-800 dark:text-rose-200" : "text-slate-600 dark:text-slate-300"}`}>
+              {tx(plan.urgent ? "This guide does not replace emergency or medical care." : "Use this as a practical starting point and contact the care team when you are unsure.")}
+            </p>
+          </>}
           {preparation && (
             <details className="border-t border-slate-200 pt-1 text-sm font-bold text-cyan-800 dark:border-slate-700 dark:text-cyan-200">
               <summary className={`min-h-11 w-fit cursor-pointer rounded-lg py-3 ${focus}`}>{tx("Prepare for what comes next")}</summary>

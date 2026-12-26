@@ -22,7 +22,7 @@ export default function PreparationSheet({ active, pack, evidence, resources, tr
       </div>
       <div role="region" aria-label={tx("Printable preparation sheet")} tabIndex={0} className="preparation-content min-h-[min(35dvh,12rem)] overflow-y-auto overscroll-contain p-[16px] text-sm leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cyan-700 sm:p-8">
         <p className="text-xs font-bold tracking-widest text-cyan-800">DIEUDONNE PARTNER HUB</p>
-        <h2 id="preparation-sheet-title" className="mt-2 text-xl font-bold sm:text-2xl">{tx(active.title)}</h2>
+        <h2 id="preparation-sheet-title" className="mt-2 text-xl font-bold sm:text-2xl">{tx(pack.sheetTitle || active.title)}</h2>
         <p className="mt-2">{tx(pack.intro)}</p>
         <section className="mt-5 border-l-2 border-cyan-700 pl-4">
           <h3 className="font-bold">{tx("Try asking")}</h3>
@@ -46,6 +46,7 @@ export default function PreparationSheet({ active, pack, evidence, resources, tr
             <span>{tx(step)}</span>
           </li>)}</ul>
           <p className="mt-2 text-xs leading-relaxed text-slate-600">{tx("Use this sheet for a conversation, not as a medical readiness score.")}</p>
+          {active.id === "advocacy" && <p className="mt-2 text-xs font-bold">{tx("Get medical care immediately for urgent warning signs. In the U.S., call 911 if anyone is in immediate danger.")}</p>}
         </section>
         <section className="mt-5 border-t border-slate-200 pt-4">
           <h3 className="font-bold">{tx("Relevant help")}</h3>

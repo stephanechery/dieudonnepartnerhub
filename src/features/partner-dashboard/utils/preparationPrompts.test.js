@@ -40,5 +40,7 @@ test("the dialog prints blank handwriting lines, without collecting answers", ()
   assert.match(read("../components/PreparationSheetButton.jsx"), /<PreparationSheet [^>]*language=\{language\}/);
   assert.match(sheet, /preparationPrompts\[language\]/);
   assert.match(sheet, /prompt\.lines\.map/);
+  assert.match(sheet, /active\.id === "advocacy"/);
+  assert.match(sheet, /Get medical care immediately for urgent warning signs\. In the U\.S\., call 911 if anyone is in immediate danger\./);
   assert.doesNotMatch(sheet, /<(?:form|input|textarea|select)\b|contentEditable|onChange|onInput|localStorage|sessionStorage|fetch\(/i);
 });

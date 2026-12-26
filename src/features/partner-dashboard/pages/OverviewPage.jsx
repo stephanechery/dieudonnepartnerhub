@@ -49,8 +49,8 @@ export default function OverviewPage({
             : "border-slate-200 bg-gradient-to-br from-white to-cyan-50/60"
         }`}
       >
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+          <div className="min-w-0 flex-1 lg:basis-64">
             <p className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
               <GraduationCap className="h-4 w-4" aria-hidden="true" /> {tx("Continue learning")}
             </p>
@@ -72,7 +72,7 @@ export default function OverviewPage({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:w-auto">
+          <div className="grid max-w-full grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] lg:grid-cols-2">
             {nextLesson.lessonId && (
               <button
                 type="button"
@@ -115,8 +115,8 @@ export default function OverviewPage({
             : "border-cyan-200 bg-cyan-50/70"
         }`}
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="min-w-0 sm:flex-1 sm:basis-72">
             <p className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
               <HeartHandshake className="h-4 w-4" aria-hidden="true" /> {tx("Care-Team Support")}
             </p>
@@ -131,7 +131,7 @@ export default function OverviewPage({
             href={DOULA_MATCH_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-black transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${
+            className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-black transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${
               darkMode
                 ? "border-cyan-300/30 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/15"
                 : "border-cyan-200 bg-white text-cyan-800 hover:bg-cyan-100"
