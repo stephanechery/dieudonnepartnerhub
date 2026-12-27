@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity, ArrowDown, ArrowLeft, ArrowRight, BookOpen, CalendarDays,
-  ChevronDown, ExternalLink, Globe, House, Menu, Moon, Sun, X,
+  Bookmark, ChevronDown, ExternalLink, Globe, House, Menu, Moon, Sun, X,
 } from 'lucide-react';
 import dieudonneDarkLogo from '../../assets/Dieudonne_Dark_Logo.png';
 import { publicGuidePath, supportStages, welcomeCopy } from './publicGuide';
@@ -102,9 +102,10 @@ function FamilyPhoto({ stage = 'home', copy }) {
   const [filename, description] = photos[stage];
   const asset = '/assets/' + filename;
   return (
-    <img className="welcome-photo" src={asset + '.webp'}
+    <img className="welcome-photo"
+      sizes={stage === 'home' ? '(max-width: 46rem) 94vw, (max-width: 67.5rem) and (max-aspect-ratio: 4/5) 94vw, (min-width: 86rem) 679px, 50vw' : '(max-width: 46rem) 94vw, (min-width: 86rem) 605px, 45vw'}
       srcSet={asset + '-768.webp 768w, ' + asset + '.webp 1536w'}
-      sizes={stage !== 'home' ? '(max-width: 800px) 94vw, (min-width: 1536px) 686px, 45vw' : '(max-width: 800px) 94vw, (min-width: 1536px) 800px, 52vw'}
+      src={asset + '.webp'}
       alt={copy[description]} width="1536" height="1024" />
   );
 }
@@ -119,7 +120,7 @@ export function FamilyHome({ language, onNavigate }) {
           <p>{copy.intro}</p>
           <div className="family-actions">
             <HubLink text={copy.enter} />
-            <a className="family-explore" id="explore-guide" href={publicGuidePath('prenatal')} onClick={onNavigate}>
+            <a className="family-explore" id="explore-guide" href="#family-stage-title" onClick={onNavigate}>
               <BookOpen aria-hidden="true" />{copy.explore}
             </a>
           </div>
@@ -128,7 +129,7 @@ export function FamilyHome({ language, onNavigate }) {
       </section>
       <nav className="family-stages" aria-labelledby="family-stage-title">
         <div className="welcome-frame">
-          <h2 id="family-stage-title">{copy.stageQuestion}</h2>
+          <h2 id="family-stage-title" tabIndex={-1}>{copy.stageQuestion}</h2>
           <div className="family-links">
             {supportStages.map(stage => {
               const Icon = stageIcons[stage];
@@ -148,12 +149,11 @@ export function FamilyHome({ language, onNavigate }) {
   );
 }
 
-export function ConversationStarters({ stage, language, onStage, onExplore }) {
-  const [index, setIndex] = useState(0);
+export function ConversationStarters({ stage, language, onStage, onExplore, index = 0, onPrompt }) {
   const copy = welcomeCopy[language];
   const { intro, prompts } = stageConversations[language][stage];
   const count = prompts.length;
-  const move = offset => setIndex(current => (current + offset + count) % count);
+  const move = offset => onPrompt((index + offset + count) % count);
   const prompt = prompts[index];
   const position = [index + 1, copy.of, count].join(' ');
   const [open, close] = language === 'fr' ? ['« ', ' »'] : ['“', '”'];
@@ -182,12 +182,27 @@ export function ConversationStarters({ stage, language, onStage, onExplore }) {
             <p>{prompt.tip}</p>
           </div>
           <button type="button" className="welcome-button" onClick={onExplore} aria-controls="guide-cards">
-            {copy.explore}<ArrowDown aria-hidden="true" />
+            {prompt.action}<ArrowDown aria-hidden="true" />
           </button>
         </div>
       </div>
       <HubLink text={copy.enter} className="welcome-outline" />
     </section>
+  );
+}
+
+export function ReaderBookmark({ language, position, onResume, onClear }) {
+  if (!position) return null;
+  const copy = welcomeCopy[language];
+  const label = position.stage === 'homeSetup' ? copy.homeSetup : copy[position.stage][0];
+  return (
+    <div className="welcome-frame reader-bookmark" data-no-translate="true">
+      <button type="button" className="reader-resume" onClick={onResume} aria-controls="guide-cards">
+        <Bookmark aria-hidden="true" />
+        <span>{copy.resume}<span>{label} · {copy.card} {position.step + 1}</span></span>
+      </button>
+      <button type="button" className="reader-clear" onClick={onClear}>{copy.clear}</button>
+    </div>
   );
 }
 

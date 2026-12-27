@@ -20,6 +20,7 @@ export function publicGuideStage(pathname) {
 // These labels are rendered directly, outside the learning cards' translation observer.
 export const welcomeCopy = {
   en: {
+    resume: 'Resume on this device', clear: 'Clear saved place', card: 'Card', homeSetup: 'Home setup',
     home: 'Home', skip: 'Skip to main content', navigation: 'Main navigation', menu: 'Menu',
     orgs: 'Organizations', demo: 'Guided demo', language: 'Language',
     light: 'Switch to light mode', dark: 'Switch to dark mode',
@@ -38,6 +39,7 @@ export const welcomeCopy = {
     newborn: 'A dad holds their baby while listening to his partner.',
   },
   es: {
+    resume: 'Continuar en este dispositivo', clear: 'Borrar el marcador', card: 'Tarjeta', homeSetup: 'Preparar la casa',
     home: 'Inicio', skip: 'Saltar al contenido principal', navigation: 'Navegación principal', menu: 'Menú',
     orgs: 'Organizaciones', demo: 'Demo guiada', language: 'Idioma',
     light: 'Cambiar al modo claro', dark: 'Cambiar al modo oscuro',
@@ -56,6 +58,7 @@ export const welcomeCopy = {
     newborn: 'Un papá sostiene a su bebé mientras escucha a su pareja.',
   },
   fr: {
+    resume: 'Reprendre sur cet appareil', clear: 'Effacer le signet', card: 'Carte', homeSetup: 'Préparation de la maison',
     home: 'Accueil', skip: 'Aller au contenu principal', navigation: 'Navigation principale', menu: 'Menu',
     orgs: 'Organisations', demo: 'Démo guidée', language: 'Langue',
     light: 'Passer en mode clair', dark: 'Passer en mode sombre',
@@ -74,6 +77,7 @@ export const welcomeCopy = {
     newborn: 'Un papa tient son bébé dans les bras en écoutant sa compagne.',
   },
   ht: {
+    resume: 'Kontinye sou aparèy sa a', clear: 'Efase makè a', card: 'Kat', homeSetup: 'Prepare kay la',
     home: 'Akèy', skip: 'Ale nan kontni prensipal la', navigation: 'Navigasyon prensipal', menu: 'Meni',
     orgs: 'Òganizasyon', demo: 'Demo gide', language: 'Lang',
     light: 'Chanje pou mòd klè', dark: 'Chanje pou mòd fonse',

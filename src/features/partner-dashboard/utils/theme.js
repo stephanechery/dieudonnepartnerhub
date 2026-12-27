@@ -3,10 +3,8 @@ export const PARTNER_THEME_STORAGE_KEY = "dieudonne-theme";
 const isThemeValue = (value) => value === "dark" || value === "light";
 
 export const getStoredTheme = (targetWindow = globalThis.window) => {
-  if (!targetWindow?.localStorage) return null;
-
   try {
-    const value = targetWindow.localStorage.getItem(PARTNER_THEME_STORAGE_KEY);
+    const value = targetWindow?.localStorage?.getItem(PARTNER_THEME_STORAGE_KEY);
     return isThemeValue(value) ? value : null;
   } catch {
     return null;
@@ -25,10 +23,8 @@ export const getInitialPartnerDarkMode = (targetWindow = globalThis.window) => {
 };
 
 export const persistPartnerTheme = (darkMode, targetWindow = globalThis.window) => {
-  if (!targetWindow?.localStorage) return;
-
   try {
-    targetWindow.localStorage.setItem(
+    targetWindow?.localStorage?.setItem(
       PARTNER_THEME_STORAGE_KEY,
       darkMode ? "dark" : "light"
     );

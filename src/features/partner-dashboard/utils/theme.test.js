@@ -8,6 +8,15 @@ import {
   subscribeToPartnerSystemTheme,
 } from "./theme.js";
 
+test("storage denial still allows the system theme and manual switching", () => {
+  const blocked = {
+    get localStorage() { throw new Error("Storage disabled"); },
+    matchMedia: () => ({ matches: true }),
+  };
+  assert.equal(getInitialPartnerDarkMode(blocked), true);
+  assert.doesNotThrow(() => persistPartnerTheme(false, blocked));
+});
+
 const makeWindow = ({ storedTheme = null, systemDark = false } = {}) => {
   const values = new Map();
   if (storedTheme) values.set("dieudonne-theme", storedTheme);

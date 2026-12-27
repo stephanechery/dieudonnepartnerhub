@@ -39,16 +39,16 @@
 .public-welcome[data-theme="dark"] .welcome-brand img { filter: brightness(1.5); }
 .public-welcome[data-theme="dark"] .welcome-theme { color: var(--focus); }
 .welcome-frame {
-  width: min(90rem, 100% - var(--gutter) * 2);
+  width: min(80rem, 100% - var(--gutter) * 2);
   margin-inline: auto;
 }
 .public-welcome :is(a,button,select):focus-visible,
-.public-welcome :is(label:has(select:focus-visible), .premium-guide-layout:focus-visible) {
+.public-welcome :is(label:has(select:focus-visible), .premium-guide-layout:focus-visible, .guide-reading article:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .public-welcome #public-main:focus { outline: none; }
-.welcome-header, .welcome-footer { font-size: clamp(1rem, 1.4vw, 1.375rem); }
+.welcome-header, .welcome-footer { font-size: 1rem; }
 .welcome-header {
   position: relative;
   container: public-bar / inline-size;
@@ -72,7 +72,7 @@
   align-items: center;
 }
 .welcome-bar {
-  min-height: clamp(4.75rem, 6.25vw, 6rem);
+  min-height: clamp(4rem, 5.6vw, 4.5rem);
   padding-block: .375rem;
   gap: clamp(.65rem, 1.65vw, 1.625rem);
   font-family: var(--display);
@@ -81,16 +81,16 @@
 .welcome-brand {
   min-height: 44px;
   margin-right: auto;
-  gap: 1.35vw;
-  font-weight: 740;
-  font-size: clamp(1.4rem, 2.72vw, 2.625rem);
+  gap: 1rem;
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.15vw, 1.75rem);
   line-height: 1;
   letter-spacing: -.01em;
   white-space: nowrap;
 }
-.welcome-brand img { width: clamp(9rem, 16.6vw, 16rem); height: auto; }
+.welcome-brand img { width: clamp(8rem, 13vw, 10.75rem); height: auto; }
 .welcome-bar :is(.welcome-links a, .welcome-language, .welcome-button) { white-space: nowrap; }
-.welcome-brand span { border-left: 1px solid var(--line); padding-left: 1.35vw; }
+.welcome-brand span { border-left: 1px solid var(--line); padding-left: 1rem; }
 .welcome-links { gap: clamp(1rem, 2.45vw, 2.5rem); }
 .welcome-links a, .welcome-theme, .welcome-menu, .welcome-language, .conversation-stage,
 .welcome-footer a, .family-explore {
@@ -104,7 +104,7 @@
 .welcome-language, .conversation-stage { position: relative; font-weight: 700; cursor: pointer; }
 .welcome-language {
   min-width: 52px;
-  padding-inline: 1.65vw;
+  padding-inline: 1.125rem;
   border-inline: 1px solid var(--rule);
 }
 .welcome-language select, .conversation-stage select {
@@ -132,7 +132,7 @@
   min-height: max(48px, 2.55em);
   padding: .55em 1em;
   border-radius: .54em;
-  font: 700 clamp(1.15rem, 1.82vw, 1.75rem)/1.2 var(--display);
+  font: 650 1.125rem/1.3 var(--display);
   letter-spacing: 0;
   background: var(--button);
   color: var(--on-button);
@@ -143,54 +143,64 @@
   background: transparent;
   font-size: inherit;
 }
-.welcome-bar:has(.welcome-outline) .welcome-brand { font-size: clamp(1.4rem, 2.45vw, 2.45rem); }
 .welcome-bar:has(.welcome-outline) .welcome-links { gap: 1.5vw; }
 .welcome-bar:has(.welcome-outline) .welcome-language { padding: 0; border: 0; }
-.welcome-bar:has(.welcome-outline) { font-size: clamp(.96rem, 1.36vw, 1.35rem); gap: 1.2vw; }
+.welcome-bar:has(.welcome-outline) { gap: 1.2vw; }
 .family-intro {
   display: grid;
-  grid-template-columns: minmax(0, 43fr) minmax(0, 55fr);
-  gap: 2%;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 53fr);
+  gap: 4%;
   align-items: center;
-  padding-block: clamp(1.25rem, 1.9vw, 1.88rem) clamp(1rem, 1.5vw, 1.5rem);
+  padding-block: clamp(1.5rem, 2.5vw, 2.5rem);
 }
 .welcome-photo { display: block; width: 100%; height: auto; object-fit: cover; }
 .family-intro .welcome-photo { aspect-ratio: 1.48; border-radius: clamp(1.1rem, 2vw, 2rem); }
 .family-intro h1, .family-stages h2, .conversation h1 {
   font-family: var(--display);
-  font-weight: 810;
-  line-height: 1.015;
+  font-weight: 700;
+  line-height: 1.08;
   letter-spacing: -.018em;
 }
-.family-intro h1 { font-size: clamp(2.65rem, 6.05vw, 5.85rem); }
+.family-intro h1 { font-size: clamp(2.25rem, 1.6rem + 2.7vw, 3.75rem); }
 .family-intro h1 span { display: block; color: var(--accent); }
 .family-intro p {
-  max-width: 36ch;
+  max-width: 43ch;
+  text-wrap: pretty;
   margin-block: clamp(.85rem, 1.25vw, 1.3rem) clamp(1.25rem, 2vw, 2rem);
-  font-size: clamp(1.1rem, 1.92vw, 1.875rem);
+  font-size: clamp(1rem, .875rem + .4vw, 1.1875rem);
   font-weight: 460;
-  line-height: 1.28;
+  line-height: 1.5;
   letter-spacing: 0;
   color: var(--copy);
 }
 .family-actions { display: flex; align-items: center; gap: clamp(.9rem, 1.75vw, 1.75rem); flex-wrap: wrap; }
-.family-explore { font: 600 clamp(1rem, 1.55vw, 1.5rem)/1.25 var(--display); letter-spacing: -.01em; }
-.family-explore svg { width: 1.5em; height: 1.5em; }
-.family-stages { background: var(--band); padding-block: clamp(1.5rem, 2.25vw, 2.25rem); }
-.family-stages h2 { font-size: clamp(2rem, 3.85vw, 3.75rem); letter-spacing: -.012em; }
+.family-explore { font: 600 clamp(1rem, .9rem + .25vw, 1.0625rem)/1.35 var(--display); letter-spacing: -.01em; }
+.family-explore svg { width: 1.3em; height: 1.3em; }
+.family-stages { background: var(--band); padding-block: clamp(1.375rem, 2vw, 2rem); }
+.family-stages h2 {
+  width: fit-content;
+  scroll-margin-top: 1.5rem;
+  font-size: clamp(1.625rem, 1.325rem + 1.25vw, 2.25rem);
+  letter-spacing: -.012em;
+}
+.family-stages h2:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: .25rem;
+  border-radius: .2rem;
+}
 .family-links {
   display: grid;
   grid-template-columns: 30.5fr 37fr 32.5fr;
-  margin-top: clamp(1rem, 1.8vw, 1.8rem);
+  margin-top: clamp(.875rem, 1.35vw, 1.25rem);
 }
 .family-links a {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: clamp(.75rem, 1.55vw, 1.55rem);
+  gap: clamp(.75rem, 1.25vw, 1.125rem);
   padding: .25rem clamp(1rem, 2.45vw, 2.5rem);
-  min-height: clamp(4.75rem, 6.15vw, 6rem);
-  font-size: clamp(1rem, 1.55vw, 1.5rem);
+  min-height: 4.5rem;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -.005em;
@@ -201,19 +211,19 @@
 .family-links strong {
   display: block;
   margin-bottom: .16em;
-  font: 750 clamp(1.35rem, 2.28vw, 2.25rem)/1.1 var(--display);
+  font: 650 clamp(1.125rem, 1rem + .5vw, 1.375rem)/1.2 var(--display);
   letter-spacing: -.004em;
 }
 .family-links svg { color: var(--accent); width: 1.55em; height: 1.55em; }
-.family-links svg:first-child { width: 3em; height: 3em; stroke-width: 1.8; }
+.family-links svg:first-child { width: 2.5em; height: 2.5em; stroke-width: 1.8; }
 
 .conversation { padding-block: clamp(1.75rem, 3vw, 3rem); }
-.conversation h1 { text-align: center; font-size: clamp(3.15rem, 7.5vw, 7.25rem); text-wrap: balance; }
+.conversation h1 { text-align: center; font-size: clamp(2.125rem, 1.75rem + 1.9vw, 3.25rem); text-wrap: balance; }
 .conversation > p {
   margin: .75rem auto clamp(1.5rem, 2.6vw, 2.5rem);
   color: var(--copy);
-  font-size: clamp(1.25rem, 2.1vw, 2rem);
-  line-height: 1.3;
+  font-size: clamp(1rem, .875rem + .4vw, 1.1875rem);
+  line-height: 1.5;
   text-align: center;
   text-wrap: balance;
   letter-spacing: 0;
@@ -239,7 +249,7 @@
   align-items: center;
   gap: .6em;
   width: 100%;
-  font: 600 clamp(1rem, 1.55vw, 1.5rem)/1.25 var(--display);
+  font: 600 clamp(1rem, .9rem + .25vw, 1.0625rem)/1.35 var(--display);
 }
 .conversation-stage { margin-right: auto; color: var(--accent); gap: .25em; }
 .conversation-stage svg { flex: none; }
@@ -256,45 +266,59 @@
 }
 .conversation-controls button svg { width: 1.25em; height: 1.25em; }
 .conversation-message blockquote {
-  font: 700 clamp(2rem, 4.05vw, 3.92rem)/1.09 'Fraunces', Georgia, serif;
+  font: 600 clamp(1.625rem, 1.25rem + 1.45vw, 2.5rem)/1.18 'Fraunces', Georgia, serif;
   letter-spacing: -.016em;
   text-wrap: pretty;
 }
 .conversation-message p {
-  font-size: clamp(1.1rem, 1.56vw, 1.5rem);
+  font-size: clamp(1rem, .9rem + .25vw, 1.125rem);
   font-weight: 500;
-  line-height: 1.36;
-  letter-spacing: -.02em;
+  line-height: 1.5;
+  color: var(--copy);
   margin-top: .8em;
 }
 .conversation > .welcome-outline { display: none; }
+.reader-bookmark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  flex-wrap: wrap;
+  padding-block: .875rem;
+  color: var(--copy);
+  font-size: .9375rem;
+}
+.conversation + .reader-bookmark { padding-top: 0; }
+.reader-bookmark button { min-height: 44px; text-align: left; }
+.reader-resume {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+.reader-resume svg { flex: none; width: 1.25rem; }
+.reader-resume span span { display: block; color: var(--copy); font-weight: 500; }
+.reader-clear { text-decoration: underline; text-underline-offset: .18em; }
 .guide-reading { padding: 2rem var(--gutter); border-top: 1px solid var(--rule); }
 .welcome-footer { border-top: 1px solid var(--rule); padding-block: 1.15rem; font-weight: 500; }
 .welcome-footer .welcome-frame { gap: 2vw; }
 .welcome-footer p { margin-right: auto; }
-.welcome-footer a:first-of-type { font-weight: 750; }
+.welcome-footer a:first-of-type { font-weight: 650; }
 .welcome-footer a + a { padding-left: 2vw; border-left: 1px solid var(--line); }
-.public-welcome:not(:lang(en)) .family-intro h1 { font-size: clamp(2.25rem, 4.65vw, 4.5rem); }
-.public-welcome:not(:lang(en)) .family-actions { gap: .9rem; }
-.public-welcome:not(:lang(en)) .family-actions .welcome-button { font-size: clamp(1.05rem, 1.48vw, 1.42rem); }
-.public-welcome:not(:lang(en)) .family-explore { font-size: clamp(1rem, 1.35vw, 1.3rem); }
-.public-welcome:not(:lang(en)) .family-links strong { font-size: clamp(1.24rem, 1.86vw, 1.8rem); }
-.public-welcome:not(:lang(en)) .family-links a { font-size: clamp(1rem, 1.3vw, 1.25rem); }
-.public-welcome:not(:lang(en)) .conversation h1 { font-size: clamp(2.65rem, 6.1vw, 5.75rem); }
-.public-welcome:not(:lang(en)) .conversation-message blockquote { font-size: clamp(1.9rem, 3.45vw, 3.25rem); }
+.public-welcome:lang(fr) .family-intro h1 { font-size: clamp(2rem, 1.25rem + 2.75vw, 3.5rem); }
 
 /* Keep all three actions within reach on wide, short laptop displays. */
 @media (min-width: 64rem) and (min-aspect-ratio: 5/3) {
-  .family-intro { padding-block: 1.1vw; }
+  .family-intro { padding-block: min(1.3vw, 1.5rem); }
   .family-intro .welcome-photo { aspect-ratio: 1.56; object-position: center 25%; }
-  .family-stages { padding-block: 1.25vw; }
-  .family-stages h2 { font-size: clamp(2rem, 3.5vw, 3.4rem); }
-  .family-links { margin-top: 1vw; }
+  .family-stages { padding-block: min(1.4vw, 1.5rem); }
+  .family-links { margin-top: min(1vw, 1rem); }
 }
 
 @media (hover: hover) {
   .welcome-links a:hover, .family-explore:hover, .welcome-footer a:hover,
-  .family-links a:hover strong, .conversation-stage:hover {
+  .family-links a:hover strong, .conversation-stage:hover, .reader-resume:hover, .reader-clear:hover {
     color: var(--accent);
     text-decoration: underline;
     text-underline-offset: .18em;
@@ -313,11 +337,10 @@
 @media (max-width: 68rem) {
   .family-actions { gap: .45rem; }
   .family-links a { padding-inline: 1rem; gap: .65rem; }
-  .family-links svg:first-child { width: 2.5em; height: 2.5em; }
   .conversation-controls { gap: .4em; }
-  .conversation .welcome-photo { max-height: 48vw; align-self: center; }
+  .conversation-content { padding: 1.25rem; gap: 1rem; }
 }
-@container public-bar (max-width: 70rem) {
+@container public-bar (max-width: 64rem) {
   .welcome-bar, .welcome-bar:has(.welcome-outline) {
     min-height: 3.75rem;
     padding-block: .4rem;
@@ -348,8 +371,8 @@
   .welcome-bar .welcome-language { border: 0; }
   .welcome-menu svg, .welcome-theme svg { width: 1.5rem; height: 1.5rem; }
 }
-@container welcome (max-width: 70rem) {
-  .conversation > .welcome-outline { display: flex; margin-top: 1.25rem; font-size: 1.22rem; }
+@container welcome (max-width: 64rem) {
+  .conversation > .welcome-outline { display: flex; margin-top: 1.25rem; font-size: 1.0625rem; }
 }
 @container welcome (max-width: 60rem) {
   .family-links { grid-template-columns: 1fr 1.2fr 1fr; }
@@ -357,24 +380,34 @@
   .family-links svg:first-child { width: 2em; height: 2em; }
 }
 
-@container welcome (max-width: 50rem) {
-  .public-welcome { --gutter: clamp(1rem, 3.75vw, 1.875rem); }
+/* On a tall tablet, give the photo room without enlarging the type. */
+@media (max-aspect-ratio: 4/5) {
+  @container welcome (46rem < width <= 67.5rem) {
+    .family-intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.625rem;
+      text-align: center;
+      padding-block: 1.25rem 1.875rem;
+    }
+    .family-intro .welcome-photo { grid-row: 1; aspect-ratio: 1.75; object-position: center 12%; }
+    .family-intro h1 { text-wrap: balance; }
+    .family-intro h1 span { display: inline; }
+    .family-intro p { margin: .85rem auto 1.25rem; max-width: 52ch; text-wrap: balance; }
+    .family-actions { justify-content: center; gap: 1.5rem; }
+    .family-stages { padding-block: 1.875rem; }
+  }
+}
+
+@container welcome (max-width: 46rem) {
   .family-intro, .conversation-pair { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .family-intro { padding-block: .875rem .45rem; }
   .family-intro > div { padding-inline: .2rem; }
   .family-intro .welcome-photo { grid-row: 1; aspect-ratio: 1.59; object-position: center 12%; margin-bottom: .75rem; }
-  .family-intro h1 { font-size: clamp(2.5rem, 12.15vw, 5rem); }
-  .public-welcome:not(:lang(en)) .family-intro h1 { font-size: clamp(2rem, 9.5vw, 4rem); }
-  .family-intro p { font-size: clamp(1rem, 4.1vw, 1.35rem); margin: .45rem 0 .85rem; max-width: 48ch; }
+  .family-intro p { margin: .625rem 0 .95rem; max-width: 48ch; }
   .family-actions { display: grid; gap: .2rem; }
-  .family-actions .welcome-button, .public-welcome:not(:lang(en)) .family-actions .welcome-button {
-    font-size: 1.2rem;
-  }
-  .family-actions .family-explore { font-size: 1.05rem; }
   .family-stages { padding-block: .95rem .55rem; }
-  .family-stages h2 { font-size: clamp(1.8rem, 7.7vw, 2.75rem); }
   .family-links { grid-template-columns: 1fr; margin-top: .35rem; }
-  .family-links a, .public-welcome:not(:lang(en)) .family-links a {
+  .family-links a {
     font-size: 1rem;
     gap: 1rem;
     min-height: 4.2rem;
@@ -384,15 +417,12 @@
   .family-links strong { font-size: 1.25rem; }
   .family-links svg:first-child { width: 2.5rem; height: 2.5rem; }
   .conversation { padding-block: 1.1rem; }
-  .conversation h1 { font-size: clamp(2.5rem, 12vw, 4rem); text-wrap: wrap; }
-  .public-welcome:not(:lang(en)) .conversation h1 { font-size: clamp(2.2rem, 10vw, 3.4rem); }
-  .conversation > p { font-size: clamp(1.1rem, 4.5vw, 1.4rem); margin: .55rem auto 1rem; }
+  .conversation > p { margin: .55rem auto 1rem; }
   .conversation .welcome-photo { height: auto; aspect-ratio: 1.7; max-height: none; object-position: center 35%; }
   .conversation-content { padding: .8rem 1.2rem 1.2rem; gap: .9rem; }
   .conversation-controls { font-size: 1rem; gap: .4em; }
   .conversation-controls button { border-width: 1.5px; }
-  .conversation-message blockquote { font-size: clamp(1.9rem, 8.85vw, 3rem); }
-  .conversation-message p { margin-top: .7em; font-size: 1.05rem; }
+  .conversation-message p { margin-top: .7em; }
   .conversation-content .welcome-button { width: 100%; }
   .welcome-footer .welcome-frame { flex-wrap: wrap; justify-content: center; gap: .3rem .95rem; }
   .welcome-footer p { flex-basis: 100%; text-align: center; }
@@ -403,7 +433,7 @@
 @container public-bar (max-width: 35rem) {
   .welcome-bar, .welcome-bar:has(.welcome-outline) { gap: 0; min-height: 3.4rem; padding-block: .3rem; }
   .welcome-bar { width: calc(100% - 1rem); }
-  .welcome-brand, .welcome-bar:has(.welcome-outline) .welcome-brand { font-size: clamp(.91rem, 4.2vw, 1.35rem); gap: 2vw; }
+  .welcome-brand { font-size: clamp(.91rem, 4.2vw, 1.35rem); gap: 2vw; }
   .welcome-brand img { width: 24vw; }
   .welcome-brand span { padding-left: 2vw; }
   .welcome-language { gap: .25rem; padding: 0; font-size: .93rem; }
@@ -416,12 +446,13 @@
   .welcome-bar .welcome-links a { white-space: normal; }
 }
 @container welcome (max-width: 22.5rem) {
-  .family-links a, .public-welcome:not(:lang(en)) .family-links a { gap: .65rem; }
+  .family-links a { gap: .65rem; }
   .conversation-content { padding-inline: .8rem; }
   .conversation-controls { font-size: .94rem; }
 }
 /* Text zoom can leave a guide column narrower than its viewport breakpoint. */
-.guide-reading article { container: reading-card / inline-size; min-width: 0; }
+.guide-reading article { container: reading-card / inline-size; min-width: 0; scroll-margin-top: 1.5rem; }
+.guide-reading [aria-haspopup="dialog"] .truncate { white-space: normal; }
 .guide-reading article footer > div { flex-wrap: wrap; }
 .guide-reading .premium-tab-rail button { padding-inline: .35rem; }
 .guide-reading .premium-tab-rail button:not([aria-current]) { color: var(--copy); }

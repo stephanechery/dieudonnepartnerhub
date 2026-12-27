@@ -40,8 +40,10 @@ import {
   Check
 } from 'lucide-react';
 import dieudonneDarkLogo from './assets/Dieudonne_Dark_Logo.png';
-import { ConversationStarters, FamilyHome, WelcomeFooter, WelcomeHeader } from './features/main-guide/PublicWelcome';
+import { getInitialPartnerDarkMode, persistPartnerTheme } from './features/partner-dashboard/utils/theme';
+import { ConversationStarters, FamilyHome, ReaderBookmark, WelcomeFooter, WelcomeHeader } from './features/main-guide/PublicWelcome';
 import { publicGuidePath, publicGuideStage, supportStages } from './features/main-guide/publicGuide';
+import { cardsForStage, promptPosition, readPosition, savePosition } from './features/main-guide/publicReader';
 import {
   MainGuideDesktopPane,
   MainGuideMobileSupportTools
@@ -272,6 +274,7 @@ const primeTtsAudio = async (speechText) => {
 
 const FlippableCard = ({
   item,
+  featuredAction,
   darkMode,
   translateText = (value) => value,
   stageTitle,
@@ -313,6 +316,7 @@ const FlippableCard = ({
       darkMode={darkMode}
       isFlipped={isFlipped}
       item={item}
+      featuredAction={featuredAction}
       onBack={onBack}
       onFlip={() => setIsFlipped((current) => !current)}
       onNext={onNext}
@@ -1782,19 +1786,27 @@ const LOCAL_LANGUAGE_PACKS = {
 
 const VALID_LANGUAGE_CODES = new Set(LANGUAGE_OPTIONS.map((option) => option.code));
 
+// Private browsing may block access to storage itself, or just writes.
+const withOptionalStorage = operation => {
+  try {
+    return operation();
+  } catch {
+    return null;
+  }
+};
+
 export const getStoredLanguage = () => {
   if (typeof window === 'undefined') return 'en';
-  const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  const legacy = window.sessionStorage.getItem(LANGUAGE_SESSION_KEY);
-  const candidate = stored || legacy || 'en';
+  const candidate = withOptionalStorage(() => window.localStorage.getItem(LANGUAGE_STORAGE_KEY))
+    || withOptionalStorage(() => window.sessionStorage.getItem(LANGUAGE_SESSION_KEY));
   return VALID_LANGUAGE_CODES.has(candidate) ? candidate : 'en';
 };
 
 export const persistLanguage = (language) => {
   if (typeof window === 'undefined') return;
   const nextLanguage = VALID_LANGUAGE_CODES.has(language) ? language : 'en';
-  window.localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
-  window.sessionStorage.setItem(LANGUAGE_SESSION_KEY, nextLanguage);
+  withOptionalStorage(() => window.localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage));
+  withOptionalStorage(() => window.sessionStorage.setItem(LANGUAGE_SESSION_KEY, nextLanguage));
   document.documentElement.lang = nextLanguage;
   window.dispatchEvent(new CustomEvent(LANGUAGE_CHANGE_EVENT, { detail: nextLanguage }));
 };
@@ -3425,12 +3437,11 @@ const App = ({ pathname = '/', navigate }) => {
   const [userInput, setUserInput] = useState('');
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window === 'undefined') return true;
-    const savedTheme = window.localStorage.getItem('dieudonne-theme');
-    if (savedTheme === 'light') return false;
-    if (savedTheme === 'dark') return true;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+    return getInitialPartnerDarkMode();
   });
-  const [guideStep, setGuideStep] = useState(0);
+  const [selection, setSelection] = useState(null);
+  const [prompts, setPrompts] = useState({});
+  const promptIndex = prompts[stage] ?? 0;
   const [guidePaneMode, setGuidePaneMode] = useState('guide');
   const [mobileSupportToolsOpen, setMobileSupportToolsOpen] = useState(false);
   const [partnerTipStep, setPartnerTipStep] = useState(0);
@@ -3459,20 +3470,22 @@ const App = ({ pathname = '/', navigate }) => {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const currentVersion = window.sessionStorage.getItem(LANGUAGE_CACHE_VERSION_KEY);
-    if (currentVersion === LANGUAGE_CACHE_VERSION) return;
+    withOptionalStorage(() => {
+      const currentVersion = window.sessionStorage.getItem(LANGUAGE_CACHE_VERSION_KEY);
+      if (currentVersion === LANGUAGE_CACHE_VERSION) return;
 
-    Object.keys(window.sessionStorage).forEach((key) => {
-      if (key.startsWith(LANGUAGE_TRANSLATION_PREFIX)) {
-        window.sessionStorage.removeItem(key);
-      }
+      Object.keys(window.sessionStorage).forEach((key) => {
+        if (key.startsWith(LANGUAGE_TRANSLATION_PREFIX)) {
+          window.sessionStorage.removeItem(key);
+        }
+      });
+      window.sessionStorage.setItem(LANGUAGE_CACHE_VERSION_KEY, LANGUAGE_CACHE_VERSION);
     });
-    window.sessionStorage.setItem(LANGUAGE_CACHE_VERSION_KEY, LANGUAGE_CACHE_VERSION);
   }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    window.localStorage.setItem('dieudonne-theme', darkMode ? 'dark' : 'light');
+    persistPartnerTheme(darkMode);
   }, [darkMode]);
 
   useEffect(() => {
@@ -3692,7 +3705,7 @@ ${JSON.stringify(keyedSource)}`,
           next[source] = translated;
         });
         if (typeof window !== 'undefined') {
-          window.sessionStorage.setItem(`${LANGUAGE_TRANSLATION_PREFIX}${language}`, JSON.stringify(next));
+          withOptionalStorage(() => window.sessionStorage.setItem(`${LANGUAGE_TRANSLATION_PREFIX}${language}`, JSON.stringify(next)));
         }
         return next;
       });
@@ -3833,22 +3846,33 @@ ${JSON.stringify(keyedSource)}`,
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const link = event.currentTarget;
+    if (link.hash === '#family-stage-title') {
+      const heading = document.getElementById('family-stage-title');
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (!inGuide) {
+      setPrompts({});
+      setSelection(null);
+    }
     homeOrigin.current = link.id;
     if (link.pathname !== pathname) navigate(link.pathname);
     else window.scrollTo(0, 0);
   };
 
-  const exploreCards = () => {
+  const exploreCards = (target = 'stage') => {
     const cards = mainContentRef.current;
-    cards?.focus({ preventScroll: true });
-    cards?.scrollIntoView({ block: 'start' });
+    const destination = target === 'card' ? cards?.querySelector('article') : cards;
+    destination?.focus({ preventScroll: true });
+    destination?.scrollIntoView({ block: 'start' });
   };
 
-  const setActiveStage = nextStage => {
+  const setActiveStage = (nextStage, target = 'stage') => {
     if (nextStage === 'dashboard') return navigate('/partner-dashboard');
     const path = publicGuidePath(nextStage);
     if (!path || stage === nextStage) return;
-    readingTarget.current = true;
+    readingTarget.current = target;
     navigate(path);
   };
 
@@ -3861,7 +3885,7 @@ ${JSON.stringify(keyedSource)}`,
     readingTarget.current = false;
     // Run after the router's scroll reset, including on browser Back.
     const frame = window.requestAnimationFrame(() => {
-      if (reading) return exploreCards();
+      if (reading) return exploreCards(reading);
       const origin = !inGuide && homeOrigin.current && document.getElementById(homeOrigin.current);
       if (origin) {
         origin.focus({ preventScroll: true });
@@ -5220,21 +5244,39 @@ ${cleanedResult}`,
   }, [language, queueTranslations]);
 
   useEffect(() => {
-    setGuideStep(0);
     setPartnerTipStep(0);
   }, [stage]);
 
   const isKeyTermsStage = activeStage === 'keyterms';
-  const mobileGuideCards = (guideData[activeStage]?.subsections || []).flatMap((sub, subsectionIndex) =>
-    (sub.cards || []).map((card, cardIndex) => ({
-      card,
-      icon: sub.icon,
-      color: sub.color,
-      heading: sub.heading,
-      id: `${activeStage}-${subsectionIndex}-${cardIndex}`
-    }))
-  );
-  const currentGuideCard = mobileGuideCards[guideStep] || mobileGuideCards[0];
+  const mobileGuideCards = cardsForStage(guideData, activeStage);
+  const guideStep = selection?.stage === activeStage ? selection.step : 0;
+  const currentGuideCard = mobileGuideCards[guideStep];
+  const featuredAction = selection?.stage === activeStage ? selection.featuredAction : null;
+  const [bookmark, setBookmark] = useState(() => readPosition(guideData));
+
+  // Only an explicit reading action moves the bookmark. Opening a stage,
+  // changing language or browsing questions never replaces a saved place.
+  const openPosition = position => {
+    if (!position) return;
+    setSelection(position);
+    const place = { stage: position.stage, step: position.step };
+    if (savePosition(place)) setBookmark(place);
+    if (position.stage !== stage) {
+      setActiveStage(position.stage, 'card');
+    } else {
+      window.requestAnimationFrame(() => exploreCards('card'));
+    }
+  };
+  const selectCard = step => {
+    if (mobileGuideCards[step]) openPosition({ stage, step });
+  };
+  const clearBookmark = () => {
+    if (savePosition(null)) {
+      setBookmark(null);
+      const target = document.querySelector('.conversation-content .welcome-button') || mainContentRef.current;
+      target?.focus();
+    }
+  };
   const openCurrentPartnerTips = () => {
     if (!mobileGuideCards.length) return;
 
@@ -5292,7 +5334,7 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
             onModeChange={setGuidePaneMode}
             onOpenRecoveryPlanner={() => setActiveStage('homeSetup')}
             onPrenatalAction={openPrenatalSupportPack}
-            onSelectCard={setGuideStep}
+            onSelectCard={selectCard}
             onSelectStage={setActiveStage}
             onToggleTask={toggleTask}
             quickTools={quickToolCards}
@@ -5384,8 +5426,9 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
 
               {currentGuideCard && (
                 <FlippableCard
-                  key={currentGuideCard.id}
+                  key={currentGuideCard.id + (featuredAction ? '-action' : '')}
                   item={currentGuideCard.card}
+                  featuredAction={featuredAction}
                   darkMode={darkMode}
                   translateText={translateText}
                   stageTitle={guideData[activeStage].title}
@@ -5393,8 +5436,8 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
                   totalCards={mobileGuideCards.length}
                   canBack={guideStep > 0}
                   canNext={guideStep < mobileGuideCards.length - 1}
-                  onBack={() => setGuideStep((current) => Math.max(0, current - 1))}
-                  onNext={() => setGuideStep((current) => Math.min(mobileGuideCards.length - 1, current + 1))}
+                  onBack={() => selectCard(guideStep - 1)}
+                  onNext={() => selectCard(guideStep + 1)}
                 />
               )}
 
@@ -5524,9 +5567,17 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
               stage={stage}
               language={language}
               onStage={nextStage => navigate(publicGuidePath(nextStage))}
-              onExplore={exploreCards}
+              index={promptIndex}
+              onPrompt={index => setPrompts(previous => ({ ...previous, [stage]: index }))}
+              onExplore={() => openPosition(promptPosition(guideData, stage, promptIndex))}
             />
           )}
+          <ReaderBookmark
+            language={language}
+            position={bookmark}
+            onResume={() => openPosition(bookmark)}
+            onClear={clearBookmark}
+          />
           {guideReader}
         </main>
       )}

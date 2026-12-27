@@ -49,7 +49,9 @@ test('each language has a complete set of stage-specific questions and paired ti
       assert.ok(intro.trim());
       assert.equal(prompts.length, 3);
       assert.equal(copy[stage].length, 2);
-      prompts.forEach(({ question, tip }, index) => {
+      prompts.forEach(({ question, tip, action }, index) => {
+        assert.ok(action.trim());
+        assert.notEqual(action, copy.explore);
         assert.match(question, /\?$/);
         assert.ok(tip.trim());
         questions.add(question);
@@ -58,6 +60,7 @@ test('each language has a complete set of stage-specific questions and paired ti
           assert.notEqual(intro, original.intro);
           assert.notEqual(question, original.prompts[index].question);
           assert.notEqual(tip, original.prompts[index].tip);
+          assert.notEqual(action, original.prompts[index].action);
         }
       });
     }
@@ -72,13 +75,21 @@ test('home, guide opener and public links render in all four languages without a
     optimizeDeps: { noDiscovery: true },
   });
   t.after(() => server.close());
-  const { FamilyHome, WelcomeHeader, WelcomeFooter, ConversationStarters } =
+  const { FamilyHome, WelcomeHeader, WelcomeFooter, ConversationStarters, ReaderBookmark } =
     await server.ssrLoadModule('/src/features/main-guide/PublicWelcome.jsx');
   const render = (component, props) => renderToStaticMarkup(createElement(component, props));
   for (const language of locales) {
     const copy = welcomeCopy[language];
     const home = render(FamilyHome, { language });
     assert.ok(home.includes(copy.title) && home.includes(copy.accent));
+    assert.match(home, /id="explore-guide" href="#family-stage-title"/);
+    assert.match(home, /id="family-stage-title" tabindex="-1"/i);
+    assert.equal(render(ReaderBookmark, { language }), '');
+    const bookmark = render(ReaderBookmark, { language, position: { stage: 'homeSetup', step: 10 } });
+    assert.ok(bookmark.includes(copy.resume) && bookmark.includes(copy.clear));
+    assert.ok(bookmark.includes(copy.homeSetup) && bookmark.includes(copy.card + ' 11'));
+    assert.doesNotMatch(bookmark, /completed|progress|Visitor Boundaries/i);
+    assert.doesNotMatch(home, /reader-bookmark/);
     assert.match(home, /href="\/partner-dashboard"/);
     assert.match(home, /href="\/guide\/prenatal"/);
     assert.match(home, /family-first-768.webp 768w/);
@@ -97,6 +108,10 @@ test('home, guide opener and public links render in all four languages without a
       const guide = render(ConversationStarters, { stage, language });
       const first = stageConversations[language][stage].prompts[0];
       assert.ok(guide.includes(first.question) && guide.includes(first.tip));
+      stageConversations[language][stage].prompts.forEach((prompt, index) => {
+        const panel = render(ConversationStarters, { stage, language, index });
+        assert.ok(panel.includes(prompt.question) && panel.includes(prompt.action));
+      });
       assert.ok(guide.includes(copy.previous) && guide.includes(copy.next));
       assert.ok(guide.includes('1 ' + copy.of + ' 3'));
       assert.match(guide, /aria-live="polite" aria-atomic="true"/);

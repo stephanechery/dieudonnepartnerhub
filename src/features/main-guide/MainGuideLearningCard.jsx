@@ -84,6 +84,7 @@ const FrontState = ({
   canNext,
   cardNumber,
   darkMode,
+  featuredAction,
   item,
   onBack,
   onFlip,
@@ -111,7 +112,7 @@ const FrontState = ({
         {translateText(structured.bodyChanges)}
       </DetailBlock>
       <DetailBlock accent darkMode={darkMode} label={translateText('Partner action')} onClick={onFlip}>
-        <p>{translateText(item.checklist[0] || 'Choose one useful support action.')}</p>
+        <p>{translateText(featuredAction || item.checklist[0] || 'Choose one useful support action.')}</p>
         <span className={`mt-5 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.1em] ${darkMode ? 'text-cyan-300' : 'text-cyan-700'}`}>
           <RotateCcw className="h-4 w-4" aria-hidden="true" /> {translateText('View all actions')}
         </span>
@@ -218,6 +219,7 @@ export const MainGuideLearningCard = ({
   canNext,
   cardNumber,
   darkMode,
+  featuredAction,
   isFlipped,
   item,
   onBack,
@@ -229,7 +231,7 @@ export const MainGuideLearningCard = ({
   totalCards,
   translateText
 }) => (
-  <article className={`space-y-5 rounded-[1.4rem] border p-5 shadow-xl transition-colors sm:p-7 ${darkMode ? 'border-slate-800 bg-slate-900/92 shadow-black/20' : 'border-slate-200 bg-white shadow-slate-200/70'}`}>
+  <article tabIndex={-1} aria-label={translateText(item.title)} className={`space-y-5 rounded-[1.4rem] border p-5 shadow-xl transition-colors sm:p-7 ${darkMode ? 'border-slate-800 bg-slate-900/92 shadow-black/20' : 'border-slate-200 bg-white shadow-slate-200/70'}`}>
     {isFlipped ? (
       <TrainingState
         aiEnabled={aiEnabled}
@@ -251,6 +253,7 @@ export const MainGuideLearningCard = ({
         canNext={canNext}
         cardNumber={cardNumber}
         darkMode={darkMode}
+        featuredAction={featuredAction}
         item={item}
         onBack={onBack}
         onFlip={onFlip}
