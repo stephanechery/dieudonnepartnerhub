@@ -1,14 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Activity, ArrowDown, ArrowLeft, ArrowRight, BookOpen, CalendarDays,
-  Bookmark, ChevronDown, ExternalLink, Globe, House, Menu, Moon, Sun, X,
+  ArrowDown, ArrowLeft, ArrowRight, BookOpen, Bookmark, ChevronDown,
+  ExternalLink, Globe, Menu, Moon, Sun, X,
 } from 'lucide-react';
 import dieudonneDarkLogo from '../../assets/Dieudonne_Dark_Logo.png';
 import { publicGuidePath, supportStages, welcomeCopy } from './publicGuide';
 import { stageConversations } from './stageConversations';
 import './publicGuide.css';
-
-const stageIcons = { prenatal: CalendarDays, labor: Activity, postpartum: House };
 
 function HubLink({ text, className = '' }) {
   return (
@@ -132,11 +130,11 @@ export function FamilyHome({ language, onNavigate }) {
           <h2 id="family-stage-title" tabIndex={-1}>{copy.stageQuestion}</h2>
           <div className="family-links">
             {supportStages.map(stage => {
-              const Icon = stageIcons[stage];
+              const [filename] = photos[stage];
               const [label, hint] = copy[stage];
               return (
                 <a key={stage} id={'choose-' + stage} href={publicGuidePath(stage)} onClick={onNavigate}>
-                  <Icon aria-hidden="true" />
+                  <img src={'/assets/' + filename + '-stage.webp'} width="480" height="320" alt="" decoding="async" />
                   <span><strong>{label}</strong>{hint}</span>
                   <ArrowRight aria-hidden="true" />
                 </a>

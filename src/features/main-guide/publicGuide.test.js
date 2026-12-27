@@ -93,7 +93,7 @@ test('home, guide opener and public links render in all four languages without a
     assert.match(home, /href="\/partner-dashboard"/);
     assert.match(home, /href="\/guide\/prenatal"/);
     assert.match(home, /family-first-768.webp 768w/);
-    assert.doesNotMatch(home, /conversation-starters|owner-admin|<blockquote/);
+    assert.doesNotMatch(home, /owner-admin|<blockquote/);
     const choices = [...home.matchAll(/id="choose-([^"]+)" href="([^"]+)"/g)];
     assert.deepEqual(choices.map(([, id, path]) => [id, path]), supportStages.map(id => [id, publicGuidePath(id)]));
     const footer = render(WelcomeFooter, { language, matchUrl: 'https://dieudonnematch.org' });
@@ -117,10 +117,15 @@ test('home, guide opener and public links render in all four languages without a
       assert.match(guide, /aria-live="polite" aria-atomic="true"/);
       assert.match(guide, /aria-controls="guide-cards"/);
       const image = { prenatal: 'conversation-starters', labor: 'labor-support', postpartum: 'after-birth' }[stage];
+      const choice = home.split('id="choose-' + stage + '"')[1].split('</a>')[0];
+      assert.ok(choice.includes('src="/assets/' + image + '-stage.webp"'));
+      assert.match(choice, /<img [^>]*alt=""/);
+      assert.ok(!home.includes(image + '.webp') && !home.includes(image + '-768.webp'));
       assert.ok(guide.includes(image + '-768.webp 768w'));
-      for (const suffix of ['-768.webp', '.webp']) {
+      for (const suffix of ['-stage.webp', '-768.webp', '.webp']) {
         const webp = readFileSync(new URL('../../../public/assets/' + image + suffix, import.meta.url));
         assert.equal(webp.toString('ascii', 8, 12), 'WEBP');
+        if (suffix === '-stage.webp') assert.ok(webp.length < 40 * 1024, image + ' thumbnail exceeds 40 KiB');
       }
       assert.match(guide, new RegExp('value="' + stage + '" selected'));
       assert.doesNotMatch(guide, /<input|<textarea|<form/);
