@@ -11,9 +11,9 @@ let server, tools, reader, SupportPack;
 const render = (component, props) => renderToStaticMarkup(createElement(component, props));
 const translateText = text => text;
 const guideData = { prenatal: { title: 'Prenatal Support' }, labor: { title: 'Labor' } };
-const cards = ['One', 'Two'].map(title => ({ id: title, card: { title } }));
+const cards = ['One', 'Two'].map(title => ({ id: title, card: { title, checklist: ['Help'] } }));
 const props = {
-  guideData, cards, guideStep: 1, activeStage: 'prenatal', translateText,
+  guideData, cards, guideStep: 1, activeStage: 'prenatal', language: 'en', translateText,
   checklist: { a: true }, supportTasks: [{ id: 'a', label: 'First' }, { id: 'b', label: 'Second' }]
 };
 
@@ -50,7 +50,9 @@ test('checklist progress is independent of reading position and matches checked 
     assert.equal((html.match(/aria-pressed="true"/g) || []).length, n);
     assert.ok(html.includes('value="' + n + '" max="2"'));
     assert.ok(html.includes('role="status">' + n + ' of 2'));
-    for (const label of ['Partner Tips', 'Reminders', 'My Notes']) assert.ok(html.includes(label));
+    for (const label of ['Partner Tips', 'Copy a phrase', 'Today’s checklist']) assert.ok(html.includes(label));
+    assert.doesNotMatch(html, /Reminders|My Notes/);
+    assert.match(html, /aria-expanded="false" aria-controls="[^"]+"><svg[^>]+lucide-clipboard-list/);
   }
 });
 
@@ -63,6 +65,8 @@ test('each stage presents its own actions and a single full pack', () => {
   ]) {
     const html = render(tools.MainGuideDesktopPane, { ...props, mode: 'support', activeStage });
     assert.ok(html.includes(title) && html.includes(cta));
+    assert.ok(html.indexOf('Support for this moment') < html.indexOf(title));
+    assert.match(html, /<details class="guide-builder guide-more"><summary>/);
     assert.equal(html.match(/class="guide-primary"/g).length, 1);
     assert.equal(html.includes('Recovery Home Planner'), ['postpartum', 'homeSetup'].includes(activeStage));
   }
@@ -102,7 +106,7 @@ test('a lesson retains its position and care-team warning while revealing every 
 
 test('terms retain the exact supplied alert and the explanatory content on both sides', () => {
   const term = {
-    ...sample, sectionTitle: 'Definitions', canNext: false,
+    ...sample, sectionTitle: 'Definitions', canNext: false, nextStep: { label: 'Return to saved card' },
     item: { term: 'Example term', stage: 'Pregnancy', partnerTips: ['A', 'B'], deepDive: 'Details', redFlag: 'Exact supplied warning.' },
     structured: { ...sample.structured, clinicalSignificance: 'Significance', motherImpact: 'Impact' }
   };
@@ -111,11 +115,13 @@ test('terms retain the exact supplied alert and the explanatory content on both 
   for (const html of [front, back]) {
     assert.match(html, /Exact supplied warning\./);
     assert.match(html, /Term 2 of 7/);
-    assert.match(html, /class="guide-primary" disabled/);
+    assert.match(html, /class="guide-primary">Return to saved card/);
+    assert.doesNotMatch(html, /class="guide-primary" disabled/);
   }
   assert.match(front, /Significance/);
   assert.match(back, /<li lang="en">A<\/li><li lang="en">B<\/li>/);
-  for (const value of ['Clinical Meaning', 'Details', 'Mother Impact', 'Back to term', 'Next term']) assert.ok(back.includes(value));
+  for (const value of ['Clinical Meaning', 'Details', 'Mother Impact', 'Back to term']) assert.ok(back.includes(value));
+  assert.ok(render(reader.MainGuideTermCard, { ...term, canNext: true, isFlipped: true }).includes('Next term'));
 });
 
 test('App wires the existing support operations and does not start speech on flip', async () => {

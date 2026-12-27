@@ -45,6 +45,21 @@ export function promptPosition(guide, stage, index) {
   return position;
 }
 
+// Only an explicit click follows a suggestion. Urgent final lessons instead
+// keep the reader on the same card and open its existing actions in place.
+export function nextReading(guide, stage, bookmark) {
+  if (stage === 'keyterms' && bookmark) return { label: 'Return to saved card', position: bookmark };
+  const targets = {
+    prenatal: ['Prepare your home', 'homeSetup', 'Prenatal Home Prep'],
+    labor: ['Plan for recovery', 'postpartum', 'Recovery Home Base'],
+    keyterms: ['Start prenatal support', 'prenatal', 'Center of Gravity']
+  };
+  if (!Object.hasOwn(targets, stage)) return null;
+  const [label, destination, title] = targets[stage];
+  const step = cardsForStage(guide, destination).findIndex(({ card }) => card.title === title);
+  return step < 0 ? null : { label, position: { stage: destination, step } };
+}
+
 // A single device bookmark, not an account, completion record or browsing history.
 // Bump the version if the public stage or card order changes.
 export const readerKey = 'dph:public-reader:v1';

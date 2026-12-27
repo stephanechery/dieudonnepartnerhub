@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, Clock, HandHeart, ShieldAlert, Volume2
+  ArrowLeft, ArrowRight, BookOpen, Clock, HandHeart, ShieldAlert, Volume2
 } from 'lucide-react';
 import { promptForGuideCard } from './mainGuidePrompts';
 import { generalWarning } from './glossary/en';
+import GuideDialog, { openFromButton } from './GuideDialog';
+import GuideSupportPlan, { CareTeamWarning } from './GuideSupportPlan';
+import { lessonSupport, lessonTerms, termDefinition } from './lessonSupport';
 
 // Keep any future English fallback readable with the correct pronunciation.
 function ReaderText({ as: Tag = 'p', translateText, children }) {
@@ -30,22 +33,36 @@ function CardHeader({ stageTitle, title, cardNumber, totalCards, topic, isTerm, 
   );
 }
 
-function CareTeamWarning({ item, isTerm, translateText: t }) {
-  const message = isTerm
-    ? item.redFlag || generalWarning
-    : 'Call promptly for severe pain, bleeding, fluid leakage, fainting, or a concern that feels urgent.';
+function RelatedTerms({ title, translateText: t }) {
+  const [selected, setSelected] = useState(null);
+  const terms = lessonTerms(title);
+  if (!terms.length) return null;
   return (
-    <section className="guide-warning" data-urgent={Boolean(item.isEmergency)}>
-      <ShieldAlert aria-hidden="true" />
-      <div>
-        <h4>{t('When to contact the care team')}</h4>
-        <ReaderText translateText={t}>{message}</ReaderText>
-      </div>
-    </section>
+    <div className="guide-definitions">
+      {terms.map(item => (
+        <button
+          key={item.term}
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={t('Definition: {term}').replace('{term}', t(item.term))}
+          onClick={openFromButton(() => setSelected(item))}
+        >
+          <BookOpen size={18} aria-hidden="true" />{t(item.term)}
+        </button>
+      ))}
+      {selected && (
+        <GuideDialog reading className="guide-definition" title={t(selected.term)} closeLabel={t('Close')} onClose={() => setSelected(null)}>
+          <p>{t(termDefinition(selected))}</p>
+          <CareTeamWarning item={selected} isTerm translateText={t} />
+        </GuideDialog>
+      )}
+    </div>
   );
 }
 
-function CardNavigation({ canBack, canNext, isFlipped, isTerm, onBack, onFlip, onNext, translateText: t }) {
+function CardNavigation({ canBack, canNext, isFlipped, isTerm, item, language, onBack, onFlip, onNext, nextStep, translateText: t }) {
+  const [showActions, setShowActions] = useState(false);
+  const review = !canNext && item.isEmergency;
   const back = isTerm ? 'Back to term' : 'Back to lesson';
   const next = isTerm ? 'Next term' : 'Next card';
   return (
@@ -54,9 +71,23 @@ function CardNavigation({ canBack, canNext, isFlipped, isTerm, onBack, onFlip, o
         <button type="button" onClick={isFlipped ? onFlip : onBack} disabled={!isFlipped && !canBack}>
           <ArrowLeft size={18} aria-hidden="true" />{t(isFlipped ? back : 'Back')}
         </button>
-        <button type="button" className="guide-primary" onClick={onNext} disabled={!canNext}>
-          {t(isFlipped ? next : 'Next')}<ArrowRight size={18} aria-hidden="true" />
-        </button>
+        {review ? (
+          <button type="button" className="guide-primary" aria-haspopup="dialog" onClick={openFromButton(() => setShowActions(true))}>
+            <ShieldAlert size={19} aria-hidden="true" />{t('Review urgent actions')}
+          </button>
+        ) : (canNext || nextStep) && (
+          <button type="button" className="guide-primary" onClick={canNext ? onNext : nextStep.onClick}>
+            {t(canNext ? (isFlipped ? next : 'Next') : nextStep.label)}<ArrowRight size={18} aria-hidden="true" />
+          </button>
+        )}
+        {showActions && (
+          <GuideSupportPlan
+            item={item}
+            sections={lessonSupport(item, language, t).sections}
+            translateText={t}
+            onClose={() => setShowActions(false)}
+          />
+        )}
       </div>
     </footer>
   );
@@ -69,6 +100,7 @@ function Lesson({ item, stageTitle, structured, featuredAction, onFlip, isTerm, 
       <section className="guide-explanation">
         <h4>{t('What is happening')}</h4>
         <ReaderText translateText={t}>{structured.bodyChanges}</ReaderText>
+        {!isTerm && <RelatedTerms title={item.title} translateText={t} />}
       </section>
       <button type="button" className="guide-action" onClick={onFlip}>
         <HandHeart aria-hidden="true" />

@@ -42,7 +42,7 @@
   width: min(80rem, 100% - var(--gutter) * 2);
   margin-inline: auto;
 }
-.public-welcome :is(a,button,select):focus-visible,
+.public-welcome :is(a,button,select,summary,textarea):focus-visible,
 .public-welcome :is(label:has(select:focus-visible), .premium-guide-layout:focus-visible, .guide-reading article:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 3px;

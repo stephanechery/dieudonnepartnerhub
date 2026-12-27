@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { cardsForStage, promptPosition, readerKey, readPosition, savePosition } from './publicReader.js';
+import { cardsForStage, nextReading, promptPosition, readerKey, readPosition, savePosition } from './publicReader.js';
 import { supportStages } from './publicGuide.js';
 
 // Parse the existing editorial titles without importing browser-only React code.
@@ -40,6 +40,18 @@ test('the two visit prompts surface different actions from one unchanged checkli
   assert.equal(promptPosition(source, 'prenatal', 1).featuredAction, checklist[1]);
   assert.equal(checklist[0], 'Write questions before visits');
   assert.equal(promptPosition(guide, 'prenatal', 1).featuredAction, undefined);
+});
+
+test('each reading suggestion follows an existing card and leaves urgent endings in place', () => {
+  const bookmark = Object.freeze({ stage: 'homeSetup', step: 10 });
+  assert.deepEqual(nextReading(guide, 'prenatal', bookmark).position, { stage: 'homeSetup', step: 0 });
+  assert.deepEqual(nextReading(guide, 'labor', bookmark).position, { stage: 'postpartum', step: 4 });
+  assert.deepEqual(nextReading(guide, 'keyterms').position, { stage: 'prenatal', step: 0 });
+  assert.equal(nextReading(guide, 'keyterms', bookmark).position, bookmark);
+  for (const stage of ['postpartum', 'homeSetup', 'dashboard']) {
+    assert.equal(nextReading(guide, stage, bookmark), null);
+  }
+  assert.equal(nextReading({}, 'labor'), null);
 });
 
 test('the last selected card round-trips as one anonymous position, and clearing leaves other keys alone', () => {

@@ -83,6 +83,11 @@ test('home, guide opener and public links render in all four languages without a
     const home = render(FamilyHome, { language });
     assert.ok(home.includes(copy.title) && home.includes(copy.accent));
     assert.match(home, /id="explore-guide" href="#family-stage-title"/);
+    const returning = render(FamilyHome, { language, onResume: () => {} });
+    assert.ok(returning.includes(copy.continueGuide) && !returning.includes(copy.explore));
+    assert.ok(!home.includes(copy.continueGuide));
+    assert.equal(returning.match(/id="choose-/g).length, 3);
+    assert.doesNotMatch(returning, /reader-bookmark|Visitor Boundaries|<dialog/);
     assert.match(home, /id="family-stage-title" tabindex="-1"/i);
     assert.equal(render(ReaderBookmark, { language }), '');
     const bookmark = render(ReaderBookmark, { language, position: { stage: 'homeSetup', step: 10 } });

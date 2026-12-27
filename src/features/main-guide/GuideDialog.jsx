@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 
 // Native modal stacking lets a pack open above the mobile tools without
 // disabling the result or losing the position of the button that opened it.
-export default function GuideDialog({ title, closeLabel, onClose, children, className = '' }) {
+export default function GuideDialog({ title, closeLabel, onClose, children, className = '', reading = false }) {
   const ref = useRef(null);
   const titleId = useId();
 
@@ -21,8 +21,10 @@ export default function GuideDialog({ title, closeLabel, onClose, children, clas
   }, []);
 
   const cycleFocus = event => {
-    if (event.key !== 'Tab') return;
-    const controls = ref.current.querySelectorAll('button:enabled, a[href]');
+    if (event.key !== 'Tab' || event.target.closest('dialog') !== ref.current) return;
+    // Collapsed pack buttons are still in the DOM, but not in the tab order.
+    const controls = Array.from(ref.current.querySelectorAll('button:enabled, a[href], summary, textarea, [tabindex="0"]'))
+      .filter(control => control.getClientRects().length && control.closest('dialog') === ref.current);
     const first = controls[0];
     const last = controls[controls.length - 1];
     if (event.shiftKey ? event.target === first : event.target === last) {
@@ -38,7 +40,13 @@ export default function GuideDialog({ title, closeLabel, onClose, children, clas
       aria-modal="true"
       aria-labelledby={titleId}
       onKeyDown={cycleFocus}
-      onCancel={event => { event.preventDefault(); onClose(); }}
+      onCancel={event => {
+        // React bubbles cancel from a plan nested inside the mobile tools.
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}
     >
       <header>
@@ -47,7 +55,12 @@ export default function GuideDialog({ title, closeLabel, onClose, children, clas
           <X size={22} aria-hidden="true" />
         </button>
       </header>
-      <div className="guide-dialog-body">{children}</div>
+      <div
+        className="guide-dialog-body"
+        tabIndex={reading ? 0 : undefined}
+        role={reading ? 'region' : undefined}
+        aria-labelledby={reading ? titleId : undefined}
+      >{children}</div>
     </dialog>
   );
 }

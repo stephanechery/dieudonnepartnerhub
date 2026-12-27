@@ -41,7 +41,7 @@ import dieudonneDarkLogo from './assets/Dieudonne_Dark_Logo.png';
 import { getInitialPartnerDarkMode, persistPartnerTheme } from './features/partner-dashboard/utils/theme';
 import { ConversationStarters, FamilyHome, ReaderBookmark, WelcomeFooter, WelcomeHeader } from './features/main-guide/PublicWelcome';
 import { publicGuidePath, publicGuideStage, supportStages } from './features/main-guide/publicGuide';
-import { cardsForStage, promptPosition, readPosition, savePosition } from './features/main-guide/publicReader';
+import { cardsForStage, nextReading, promptPosition, readerKey, readPosition, savePosition } from './features/main-guide/publicReader';
 import {
   MainGuideDesktopPane,
   MainGuideMobileSupportTools
@@ -50,6 +50,7 @@ import { MainGuideLearningCard, MainGuideTermCard } from './features/main-guide/
 import GuideDialog from './features/main-guide/GuideDialog';
 import SupportPack from './features/main-guide/SupportPack';
 import { readerLabels } from './features/main-guide/readerLabels';
+import { lessonActionTranslations } from './features/main-guide/lessonActionTranslations';
 import { keyTermSections, keyTermStructuredContent } from './features/main-guide/glossary/en';
 import { glossaryMap } from './features/main-guide/glossary';
 import { supportPackTranslations } from './features/main-guide/supportPackTranslations';
@@ -289,7 +290,9 @@ const FlippableCard = ({
   canBack,
   canNext,
   onBack,
-  onNext
+  onNext,
+  nextStep,
+  language
 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const [audioState, setAudioState] = useState('idle');
@@ -325,6 +328,8 @@ const FlippableCard = ({
       onBack={onBack}
       onFlip={() => setIsFlipped((current) => !current)}
       onNext={onNext}
+      nextStep={nextStep}
+      language={language}
       onSpeak={handleSpeak}
       stageTitle={stageTitle}
       structured={structured}
@@ -955,7 +960,7 @@ const guideTerms = keyTermSections.flatMap(section =>
   }))
 );
 
-function KeyTermsPanel({ termStep, moveToTerm, translateText, language }) {
+function KeyTermsPanel({ termStep, moveToTerm, translateText, language, nextStep }) {
   const [training, setTraining] = useState(false);
   const { card, sectionTitle } = guideTerms[termStep];
   return (
@@ -969,6 +974,7 @@ function KeyTermsPanel({ termStep, moveToTerm, translateText, language }) {
       onBack={() => moveToTerm(termStep - 1)}
       onFlip={() => setTraining(current => !current)}
       onNext={() => moveToTerm(termStep + 1)}
+      nextStep={nextStep}
       sectionTitle={sectionTitle}
       structured={getKeyTermStructuredContent(card)}
       totalCards={guideTerms.length}
@@ -1957,7 +1963,7 @@ const OFFLINE_PHRASE_TRANSLATIONS = {
     'Clear walkways from bed to bathroom': 'Despeja el camino de la cama al baño',
     'Place night lights near pathways': 'Coloca luces nocturnas cerca de los caminos',
     'Wash baby and mom laundry early': 'Lava con anticipación la ropa del bebé y de mamá',
-    'Create a simple hospital return plan': 'Crea un plan sencillo para volver del hospital',
+    'Plan the trip home from the hospital after birth': 'Planifica el regreso a casa desde el hospital después del parto',
     'She worries the house will not be ready. You walk through the plan: clean sheets, stocked bathroom, freezer meals, and a clear path from bedroom to baby area.': 'Ella se preocupa de que la casa no esté lista. Tú repasas el plan: sábanas limpias, baño abastecido, comidas congeladas y camino despejado del dormitorio al área del bebé.',
     'Preparing the home is nesting work for mom.': 'Preparar el hogar es tarea de anidación para mamá.',
     'First 72-Hour Landing Plan': 'Plan de llegada para las primeras 72 horas',
@@ -2161,7 +2167,7 @@ const OFFLINE_PHRASE_TRANSLATIONS = {
     'Colostrum to mature milk transition.': 'Transición del calostro a la leche madura.',
     'The let-down reflex is triggered by oxytocin. Engorgement occurs around Day 3-5 as mature milk comes in, increasing tissue temperature.': 'El reflejo de bajada se activa por la oxitocina. La congestión suele aparecer alrededor del día 3 al 5 cuando llega la leche madura y aumenta la temperatura del tejido.',
     'Colostrum is high-density and low-volume; the baby\'s stomach is only the size of a marble on Day 1.': 'El calostro es denso y de bajo volumen. El estómago del bebé es del tamaño de una canica el día 1.',
-    'Ensure 128oz daily hydration': 'Asegura hidratación diaria abundante',
+    'Keep water within her reach while she breastfeeds': 'Deja agua a su alcance mientras amamanta al bebé',
     'Apply warm/cool compresses': 'Aplica compresas tibias o frías',
     'Watch for red breast streaks': 'Vigila líneas rojas en el pecho',
     'Hand-off baby post-feed': 'Toma al bebé después de alimentar',
@@ -2691,6 +2697,7 @@ const getPublicGuideMap = locale => ({
   ...glossaryMap(locale),
   ...supportPackTranslations[locale],
   ...readerLabels[locale],
+  ...lessonActionTranslations[locale],
 });
 
 function GuideWordmark({ darkMode }) {
@@ -3721,7 +3728,7 @@ ${cleanedResult}`,
               description: 'Colostrum to mature milk transition.',
               clinicalInfo:
                 'The let-down reflex is triggered by oxytocin. Engorgement occurs around Day 3-5 as mature milk comes in, increasing tissue temperature.',
-              checklist: ['Ensure 128oz daily hydration', 'Apply warm/cool compresses', 'Watch for red breast streaks', 'Hand-off baby post-feed'],
+              checklist: ['Keep water within her reach while she breastfeeds', 'Apply warm/cool compresses', 'Watch for red breast streaks', 'Hand-off baby post-feed'],
               scenario:
                 'Her breasts feel rock hard and hot on Day 4. You bring her a cool compress and a large water bottle, encouraging her to nurse or pump to relieve the pressure.',
               myth: 'If she is not leaking, she has no milk.',
@@ -3884,7 +3891,7 @@ ${cleanedResult}`,
               description: 'Prepare the house before labor so she does not manage setup while exhausted.',
               clinicalInfo:
                 'The final weeks of pregnancy can bring pelvic pain, swelling, sleep loss, and shortness of breath. Home setup should remove stairs, clutter, and repeated decisions from her day.',
-              checklist: ['Clear walkways from bed to bathroom', 'Place night lights near pathways', 'Wash baby and mom laundry early', 'Create a simple hospital return plan'],
+              checklist: ['Clear walkways from bed to bathroom', 'Place night lights near pathways', 'Wash baby and mom laundry early', 'Plan the trip home from the hospital after birth'],
               scenario:
                 'She worries the house will not be ready. You walk through the plan: clean sheets, stocked bathroom, freezer meals, and a clear path from bedroom to baby area.',
               myth: 'Preparing the home is nesting work for mom.',
@@ -4495,6 +4502,21 @@ ${cleanedResult}`,
   const featuredAction = selection?.stage === activeStage ? selection.featuredAction : null;
   const [bookmark, setBookmark] = useState(() => readPosition(guideData));
 
+  // Clearing a place in another tab must also remove its resume button here.
+  useEffect(() => {
+    const syncPlace = event => {
+      if (event.key === readerKey || event.key === null || event.persisted) {
+        setBookmark(readPosition(guideData));
+      }
+    };
+    window.addEventListener('storage', syncPlace);
+    window.addEventListener('pageshow', syncPlace);
+    return () => {
+      window.removeEventListener('storage', syncPlace);
+      window.removeEventListener('pageshow', syncPlace);
+    };
+  }, []);
+
   // Only an explicit reading action moves the bookmark. Opening a stage,
   // changing language or browsing questions never replaces a saved place.
   const openPosition = position => {
@@ -4549,8 +4571,14 @@ ${cleanedResult}`,
     window.requestAnimationFrame(() => exploreCards('card'));
   };
 
+  const suggestion = nextReading(guideData, activeStage, bookmark);
+  const nextStep = suggestion && {
+    label: suggestion.label,
+    onClick: () => openPosition(suggestion.position)
+  };
   const paneProps = {
     activeStage,
+    language,
     guideData,
     cards: isKeyTermsStage ? guideTerms : mobileGuideCards,
     guideStep: isKeyTermsStage ? termStep : guideStep,
@@ -4560,7 +4588,6 @@ ${cleanedResult}`,
     supportTasks,
     onToggleTask: toggleTask,
     onPartnerTips: openCurrentPartnerTips,
-    onOpenNotes: () => navigate('/partner-dashboard'),
     onLaborAction: focus => handleAiAction('coach', focus),
     onMealAction: focus => handleAiAction('meal', focus),
     onPrenatalAction: focus => openPrenatalSupportPack('', focus),
@@ -4579,7 +4606,14 @@ ${cleanedResult}`,
         <MainGuideMobileSupportTools key={activeStage} {...paneProps} />
         <div className="guide-content">
           {isKeyTermsStage ? (
-            <KeyTermsPanel key={termStep} termStep={termStep} moveToTerm={selectTerm} translateText={translateText} language={language} />
+            <KeyTermsPanel
+              key={termStep}
+              termStep={termStep}
+              moveToTerm={selectTerm}
+              translateText={translateText}
+              language={language}
+              nextStep={nextStep}
+            />
           ) : (
             <>
               {currentGuideCard && (
@@ -4595,6 +4629,8 @@ ${cleanedResult}`,
                   canNext={guideStep < mobileGuideCards.length - 1}
                   onBack={() => selectCard(guideStep - 1)}
                   onNext={() => selectCard(guideStep + 1)}
+                  nextStep={nextStep}
+                  language={language}
                 />
               )}
               <section className="guide-protocol">
@@ -4647,7 +4683,14 @@ ${cleanedResult}`,
       />
       {!inGuide ? (
         <>
-          <FamilyHome language={language} onNavigate={openWelcomeLink} />
+          <FamilyHome
+            language={language}
+            onNavigate={openWelcomeLink}
+            onResume={bookmark && (() => {
+              homeOrigin.current = 'explore-guide';
+              openPosition(bookmark);
+            })}
+          />
           <WelcomeFooter language={language} matchUrl={DOULA_MATCH_URL} />
         </>
       ) : (
@@ -4677,7 +4720,7 @@ ${cleanedResult}`,
         <footer className="guide-end welcome-frame">
           <GuideWordmark darkMode={darkMode} />
           <div>
-            <p>© 2026 Dieudonne Foundation</p>
+            <p data-no-translate="true">{translateText('© 2026 Dieudonne Foundation')}</p>
             <p>{translateText("Equipping every mother's champion for the journey ahead.")}</p>
             <p>{translateText('Site built by Chery Talent Management Agency')}</p>
           </div>

@@ -108,7 +108,7 @@ function FamilyPhoto({ stage = 'home', copy }) {
   );
 }
 
-export function FamilyHome({ language, onNavigate }) {
+export function FamilyHome({ language, onNavigate, onResume }) {
   const copy = welcomeCopy[language];
   return (
     <main id="public-main" tabIndex={-1} data-no-translate="true">
@@ -118,9 +118,15 @@ export function FamilyHome({ language, onNavigate }) {
           <p>{copy.intro}</p>
           <div className="family-actions">
             <HubLink text={copy.enter} />
-            <a className="family-explore" id="explore-guide" href="#family-stage-title" onClick={onNavigate}>
-              <BookOpen aria-hidden="true" />{copy.explore}
-            </a>
+            {onResume ? (
+              <button className="family-explore" type="button" id="explore-guide" onClick={onResume}>
+                <BookOpen aria-hidden="true" />{copy.continueGuide}
+              </button>
+            ) : (
+              <a className="family-explore" id="explore-guide" href="#family-stage-title" onClick={onNavigate}>
+                <BookOpen aria-hidden="true" />{copy.explore}
+              </a>
+            )}
           </div>
         </div>
         <FamilyPhoto copy={copy} />

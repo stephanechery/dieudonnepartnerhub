@@ -1,10 +1,12 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
-  Activity, Baby, Bell, BookOpen, BookText, CalendarCheck, Check, ChevronDown,
+  Activity, Baby, BookOpen, BookText, CalendarCheck, Check, ChevronDown, Copy,
   ChevronRight, CircleHelp, ClipboardList, Droplets, HandHeart, Heart, HeartHandshake,
   House, MessageCircle, MessagesSquare, NotebookPen, Package, ShieldCheck, Utensils, Wrench
 } from 'lucide-react';
 import { openFromButton } from './GuideDialog';
+import GuideSupportPlan, { CareTeamWarning } from './GuideSupportPlan';
+import { lessonSupport } from './lessonSupport';
 import MainGuideMobilePathNav, { GuideSheet } from './MainGuideMobilePathNav';
 
 const stages = {
@@ -155,14 +157,14 @@ function StageSupportBuilder({ activeStage, onLaborAction, onMealAction, onOpenR
   const open = { prenatal: onPrenatalAction, labor: onLaborAction, after: onMealAction }[variant];
 
   return (
-    <section className="guide-builder">
-      <h3><Icon aria-hidden="true" />{t(title)}</h3>
+    <details className="guide-builder guide-more">
+      <summary><Icon aria-hidden="true" />{t(title)}<ChevronDown aria-hidden="true" /></summary>
       {actions.map(([label, RowIcon, focus]) => (
         <button key={label} type="button" aria-haspopup="dialog" onClick={openFromButton(() => open(focus))}>
           <RowIcon aria-hidden="true" />{t(label)}<ChevronRight aria-hidden="true" />
         </button>
       ))}
-      <button type="button" className="guide-primary" aria-haspopup="dialog" onClick={openFromButton(() => open())}>
+      <button type="button" className="guide-pack-link" aria-haspopup="dialog" onClick={openFromButton(() => open())}>
         <Package size={21} aria-hidden="true" />{t(button)}
       </button>
       {after && (
@@ -172,37 +174,110 @@ function StageSupportBuilder({ activeStage, onLaborAction, onMealAction, onOpenR
           <ChevronRight aria-hidden="true" />
         </button>
       )}
-    </section>
+    </details>
   );
 }
 
-function SupportToolsContent(props) {
-  const { onOpenNotes, onPartnerTips, translateText: t } = props;
+function QuickTools(props) {
+  const { phrase, onPartnerTips, translateText: t } = props;
+  const [showChecklist, setShowChecklist] = useState(false);
+  const [copyState, setCopyState] = useState('idle');
   const focusRef = useRef(null);
-  const showFocus = () => {
-    focusRef.current.focus({ preventScroll: true });
-    focusRef.current.scrollIntoView({ block: 'nearest' });
+  const copyRef = useRef(null);
+  const checklistId = useId();
+  const messageId = useId();
+
+  useEffect(() => {
+    if (showChecklist) focusRef.current.focus();
+  }, [showChecklist]);
+
+  useEffect(() => {
+    if (copyState === 'manual') {
+      copyRef.current.focus();
+      copyRef.current.select();
+    }
+  }, [copyState]);
+
+  const copyPhrase = async () => {
+    try {
+      await navigator.clipboard.writeText(phrase);
+      setCopyState('copied');
+    } catch {
+      setCopyState('manual');
+    }
   };
 
   return (
-    <div className="guide-tools">
-      <PartnerFocus {...props} focusRef={focusRef} />
-      <StageSupportBuilder {...props} />
+    <>
       <section className="guide-quick">
         <h3>{t('Quick Tools')}</h3>
         <div>
+          <button type="button" onClick={copyPhrase} aria-describedby={messageId}>
+            {copyState === 'copied' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+            {t('Copy a phrase')}
+          </button>
+          <button type="button" aria-expanded={showChecklist} aria-controls={checklistId} onClick={() => setShowChecklist(!showChecklist)}>
+            <ClipboardList aria-hidden="true" />{t('Today’s checklist')}
+          </button>
           <button type="button" aria-haspopup="dialog" onClick={openFromButton(onPartnerTips)}>
             <Heart aria-hidden="true" />{t('Partner Tips')}
           </button>
-          <button type="button" onClick={showFocus}>
-            <Bell aria-hidden="true" />{t('Reminders')}
-          </button>
-          <button type="button" onClick={onOpenNotes}>
-            <NotebookPen aria-hidden="true" />{t('My Notes')}
-          </button>
         </div>
+        <p role="status" id={messageId}>
+          {copyState === 'copied' && t('Phrase copied')}
+          {copyState === 'manual' && t('Select the phrase and copy it manually.')}
+        </p>
+        {copyState === 'manual' && (
+          <textarea readOnly rows={4} ref={copyRef} aria-label={t('Copy a phrase')} aria-describedby={messageId} value={phrase} />
+        )}
       </section>
-    </div>
+      <div hidden={!showChecklist} id={checklistId}>
+        <PartnerFocus {...props} focusRef={focusRef} />
+      </div>
+    </>
+  );
+}
+
+const planIcons = { meaning: BookOpen, say: MessageCircle, ask: CircleHelp, help: HandHeart };
+
+function SupportToolsContent(props) {
+  const { guideStep, cards, language, translateText: t } = props;
+  const item = cards[guideStep].card;
+  const { phrase, sections } = lessonSupport(item, language, t);
+  const [plan, setPlan] = useState(null);
+
+  return (
+    <>
+      <div className="guide-tools">
+        <section className="guide-builder guide-context">
+          <p>{t('Support for this moment')}</p>
+          <h3>{t(item.title)}</h3>
+          {item.isEmergency && <CareTeamWarning support item={item} translateText={t} />}
+          {sections.map(section => {
+            const Icon = planIcons[section.kind];
+            return (
+              <button key={section.name} type="button" aria-haspopup="dialog" onClick={openFromButton(() => setPlan(section.name))}>
+                <Icon aria-hidden="true" />{t(section.name)}<ChevronRight aria-hidden="true" />
+              </button>
+            );
+          })}
+          <button type="button" className="guide-primary" aria-haspopup="dialog" onClick={openFromButton(() => setPlan('all'))}>
+            <ClipboardList size={20} aria-hidden="true" />{t('View support plan')}
+          </button>
+        </section>
+        <QuickTools {...props} phrase={phrase} />
+        <StageSupportBuilder {...props} />
+      </div>
+      {plan && (
+        <GuideSupportPlan
+          item={item}
+          sections={sections}
+          selected={sections.find(section => section.name === plan)}
+          translateText={t}
+          onClose={() => setPlan(null)}
+        />
+      )}
+    </>
   );
 }
 
@@ -245,7 +320,7 @@ export function MainGuideDesktopPane({ mode, onModeChange, ...props }) {
         <GuideOutline key={props.activeStage} {...props} />
       </div>
       <div id={prefix + 'support-pane'} role="tabpanel" aria-labelledby={prefix + 'support'} hidden={mode !== 'support'}>
-        <SupportToolsContent {...props} />
+        <SupportToolsContent key={props.cards[props.guideStep].id + props.language} {...props} />
       </div>
     </aside>
   );
