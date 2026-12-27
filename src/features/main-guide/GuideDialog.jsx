@@ -1,5 +1,8 @@
-import React, { useId, useLayoutEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import React, { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { ChevronDown, X } from 'lucide-react';
+
+// The public browser needs synchronous focus; static renders have no dialog to open.
+const useDialogLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 // Native modal stacking lets a pack open above the mobile tools without
 // disabling the result or losing the position of the button that opened it.
@@ -7,7 +10,7 @@ export default function GuideDialog({ title, closeLabel, onClose, children, clas
   const ref = useRef(null);
   const titleId = useId();
 
-  useLayoutEffect(() => {
+  useDialogLayout(() => {
     const dialog = ref.current;
     const trigger = document.activeElement;
     dialog.showModal();
@@ -23,7 +26,7 @@ export default function GuideDialog({ title, closeLabel, onClose, children, clas
   const cycleFocus = event => {
     if (event.key !== 'Tab' || event.target.closest('dialog') !== ref.current) return;
     // Collapsed pack buttons are still in the DOM, but not in the tab order.
-    const controls = Array.from(ref.current.querySelectorAll('button:enabled, a[href], summary, textarea, [tabindex="0"]'))
+    const controls = Array.from(ref.current.querySelectorAll('button:enabled, a[href], summary, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]'))
       .filter(control => control.getClientRects().length && control.closest('dialog') === ref.current);
     const first = controls[0];
     const last = controls[controls.length - 1];
@@ -62,6 +65,18 @@ export default function GuideDialog({ title, closeLabel, onClose, children, clas
         aria-labelledby={reading ? titleId : undefined}
       >{children}</div>
     </dialog>
+  );
+}
+
+// Keep the native picker and its keyboard behavior. Unlike the platform's
+// single-line value, this visible copy can wrap on narrow, zoomed displays.
+export function GuideSelect({ display, children, ...props }) {
+  return (
+    <span className="guide-selector">
+      <span aria-hidden="true">{display}</span>
+      <ChevronDown size={18} aria-hidden="true" />
+      <select {...props}>{children}</select>
+    </span>
   );
 }
 

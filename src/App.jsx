@@ -47,6 +47,7 @@ import {
   MainGuideMobileSupportTools
 } from './features/main-guide/MainGuideSupportTools';
 import { MainGuideLearningCard, MainGuideTermCard } from './features/main-guide/MainGuideLearningCard';
+import { GuideActions } from './features/main-guide/GuideActions';
 import GuideDialog from './features/main-guide/GuideDialog';
 import SupportPack from './features/main-guide/SupportPack';
 import { readerLabels } from './features/main-guide/readerLabels';
@@ -2700,6 +2701,13 @@ const getPublicGuideMap = locale => ({
   ...lessonActionTranslations[locale],
 });
 
+// Use the same published strings as a full language switch, without changing
+// the page language, calling a service or saving a second preference.
+function guideTranslator(locale) {
+  const map = getPublicGuideMap(locale);
+  return value => localizeUiString(value, locale, map);
+}
+
 function GuideWordmark({ darkMode }) {
   const [format, setFormat] = useState('webp');
   if (!format) return null;
@@ -2727,6 +2735,7 @@ const App = ({ pathname = '/', navigate }) => {
   }, [inGuide]);
   const [language, setLanguage] = useState(getStoredLanguage);
   const [translationMap, setTranslationMap] = useState(() => getPublicGuideMap(language));
+  const [todayFocus, setTodayFocus] = useState(null);
   const [checklist, setChecklist] = useState({
     water: false,
     meal: false,
@@ -4580,6 +4589,13 @@ ${cleanedResult}`,
     activeStage,
     language,
     guideData,
+    guideTerms,
+    onSelectTopic: (destination, step) => {
+      if (destination !== 'keyterms') return openPosition({ stage: destination, step });
+      if (isKeyTermsStage) return selectTerm(step);
+      setTermStep(step);
+      setActiveStage('keyterms', 'card');
+    },
     cards: isKeyTermsStage ? guideTerms : mobileGuideCards,
     guideStep: isKeyTermsStage ? termStep : guideStep,
     onSelectCard: isKeyTermsStage ? selectTerm : selectCard,
@@ -4712,17 +4728,28 @@ ${cleanedResult}`,
             onResume={() => openPosition(bookmark)}
             onClear={clearBookmark}
           />
-          {guideReader}
+          <GuideActions
+            focus={todayFocus}
+            setFocus={setTodayFocus}
+            language={language}
+            options={LANGUAGE_OPTIONS}
+            translator={guideTranslator}
+            translateText={translateText}
+          >
+            {guideReader}
+          </GuideActions>
         </main>
       )}
 
       {inGuide && (
         <footer className="guide-end welcome-frame">
-          <GuideWordmark darkMode={darkMode} />
-          <div>
-            <p data-no-translate="true">{translateText('© 2026 Dieudonne Foundation')}</p>
-            <p>{translateText("Equipping every mother's champion for the journey ahead.")}</p>
-            <p>{translateText('Site built by Chery Talent Management Agency')}</p>
+          <div className="guide-credits" data-no-translate="true">
+            <GuideWordmark darkMode={darkMode} />
+            <div>
+              <p data-no-translate="true">{translateText('© 2026 Dieudonne Foundation')}</p>
+              <p>{translateText("Equipping every mother's champion for the journey ahead.")}</p>
+              <p>{translateText('Site built by Chery Talent Management Agency')}</p>
+            </div>
           </div>
           <a href="/privacy">{translateText('Privacy')}</a>
         </footer>

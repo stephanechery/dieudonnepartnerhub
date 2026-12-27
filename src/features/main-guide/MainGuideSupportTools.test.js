@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { readerLabels } from './readerLabels.js';
 
-let server, tools, reader, SupportPack;
+let server, tools, reader, SupportPack, GuideActions, GuideSupportPlan, HelpRequest;
 const render = (component, props) => renderToStaticMarkup(createElement(component, props));
 const translateText = text => text;
 const guideData = { prenatal: { title: 'Prenatal Support' }, labor: { title: 'Labor' } };
@@ -27,6 +27,9 @@ before(async () => {
   tools = await load('MainGuideSupportTools');
   reader = await load('MainGuideLearningCard');
   SupportPack = (await load('SupportPack')).default;
+  GuideActions = (await load('GuideActions')).GuideActions;
+  GuideSupportPlan = (await load('GuideSupportPlan')).default;
+  HelpRequest = (await load('HelpRequest')).default;
 });
 after(() => server?.close());
 
@@ -53,6 +56,62 @@ test('checklist progress is independent of reading position and matches checked 
     for (const label of ['Partner Tips', 'Copy a phrase', 'Today’s checklist']) assert.ok(html.includes(label));
     assert.doesNotMatch(html, /Reminders|My Notes/);
     assert.match(html, /aria-expanded="false" aria-controls="[^"]+"><svg[^>]+lucide-clipboard-list/);
+  }
+});
+
+test('search is inside the outline, and one optional focus counts independently from the five daily tasks', () => {
+  for (const done of [true, false]) {
+    const focus = { title: 'Two', action: 'Help', done };
+    const html = render(GuideActions, {
+      focus, translateText,
+      children: createElement(tools.MainGuideDesktopPane, { ...props, mode: 'support' })
+    });
+    assert.match(html, /role="search"[\s\S]*type="search"[^>]*aria-label="Find a topic"/);
+    assert.equal(html.match(/class="guide-chosen"/g).length, 1);
+    assert.ok(html.includes('value="' + (done ? 2 : 1) + '" max="3"'));
+    assert.match(html, /Remove focus/);
+    assert.match(html, /Ask someone for help/);
+    assert.doesNotMatch(html, /sms:|<textarea/);
+  }
+});
+
+test('a quick answer keeps the warning, without rendering the other answers until requested', () => {
+  const selected = { kind: 'say', name: 'What to say', text: 'Sample phrase' };
+  const sections = [selected, { kind: 'ask', name: 'What to ask', text: 'Sample question' }];
+  const plan = { item: { title: 'One' }, sections, translateText };
+  const quick = render(GuideSupportPlan, { ...plan, selected });
+  assert.match(quick, /Sample phrase/);
+  assert.doesNotMatch(quick, /Sample question/);
+  assert.match(quick, /View support plan/);
+  assert.match(quick, /When to contact the care team/);
+  const full = render(GuideSupportPlan, plan);
+  assert.match(full, /Sample phrase[\s\S]*Sample question/);
+  assert.doesNotMatch(full, /View support plan/);
+});
+
+test('urgent actions stay visible in quick answers and cannot become deferred tasks or requests', () => {
+  const item = { title: 'Urgent example', isEmergency: true, checklist: ['Immediate example action'] };
+  const selected = { kind: 'say', name: 'What to say', text: 'Sample phrase' };
+  const sections = [{ kind: 'help', name: 'Ways to help', actions: item.checklist }, selected];
+  const html = render(GuideActions, {
+    language: 'en', options: [{ code: 'en', label: 'English' }, { code: 'fr', label: 'Français' }], translateText,
+    children: createElement(GuideSupportPlan, { item, sections, translateText, selected })
+  });
+  assert.match(html, /data-urgent="true"[\s\S]*Sample phrase[\s\S]*<li lang="en">Immediate example action<\/li>/);
+  assert.equal(html.match(/class="guide-pin"/g).length, 1);
+  assert.match(html, /For preparation only/);
+  assert.match(html, /<option lang="fr" value="fr">Français/);
+  assert.doesNotMatch(html, /Ask someone for help|<option lang="en"/);
+});
+
+test('the four localized task editors offer a preview before any handoff', () => {
+  for (const language of ['en', 'es', 'fr', 'ht']) {
+    const t = value => readerLabels[language]?.[value] || value;
+    const html = render(HelpRequest, { initialId: 'dinner', language, translateText: t });
+    assert.ok(html.includes(t('Preview message')));
+    assert.ok(html.includes(t('Leave out private details. Closing discards your draft.')));
+    assert.equal(html.match(/<option /g).length, 7);
+    assert.doesNotMatch(html, /sms:|mailto:|<form/);
   }
 });
 

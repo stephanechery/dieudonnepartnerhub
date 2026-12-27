@@ -2,11 +2,14 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   Activity, Baby, BookOpen, BookText, CalendarCheck, Check, ChevronDown, Copy,
   ChevronRight, CircleHelp, ClipboardList, Droplets, HandHeart, Heart, HeartHandshake,
-  House, MessageCircle, MessagesSquare, NotebookPen, Package, ShieldCheck, Utensils, Wrench
+  House, MessageCircle, MessagesSquare, NotebookPen, Package, Search, ShieldCheck, Utensils, Wrench, X
 } from 'lucide-react';
 import { openFromButton } from './GuideDialog';
 import GuideSupportPlan, { CareTeamWarning } from './GuideSupportPlan';
-import { lessonSupport } from './lessonSupport';
+import { lessonSupport, termDefinition } from './lessonSupport';
+import { cardsForStage } from './publicReader';
+import { searchGuideTopics } from './guideTopicSearch';
+import { AskForHelp, useGuideActions } from './GuideActions';
 import MainGuideMobilePathNav, { GuideSheet } from './MainGuideMobilePathNav';
 
 const stages = {
@@ -18,7 +21,45 @@ const stages = {
   dashboard: ClipboardList
 };
 
-function GuideOutline({ activeStage, cards, guideData, guideStep, onSelectCard, onSelectStage, translateText: t, dismiss }) {
+function GuideOutline({ activeStage, cards, guideData, guideTerms, guideStep, onSelectCard, onSelectStage, onSelectTopic, translateText: t, dismiss }) {
+  const [query, setQuery] = useState('');
+  const input = useRef(null);
+  const searching = Boolean(query.trim());
+  const results = searching ? searchGuideTopics(
+    ['prenatal', 'labor', 'postpartum', 'homeSetup', 'keyterms'].flatMap(stage =>
+      (stage === 'keyterms' ? guideTerms : cardsForStage(guideData, stage)).map(({ card }, step) => ({
+        stage, step, title: t(card.title), sourceTitle: card.title,
+        description: t(card.term ? termDefinition(card) : card.description)
+      }))
+    ), query
+  ) : [];
+
+  const clear = () => {
+    setQuery('');
+    input.current.focus();
+  };
+  const choose = ({ stage, step }) => {
+    setQuery('');
+    setCollapsed(false);
+    dismiss?.();
+    onSelectTopic(stage, step);
+  };
+  const searchKey = event => {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === 'Escape' && query) {
+      event.preventDefault();
+      clear();
+    } else if (event.key === 'Enter' && event.target === input.current && results.length) {
+      event.preventDefault();
+      // Some localized lessons and definitions have the very same title.
+      // Keep the stage labels on screen so Enter doesn't silently pick one.
+      if (results[0].title === results[1]?.title) {
+        event.currentTarget.querySelector('.guide-matches button')?.focus();
+      } else {
+        choose(results[0]);
+      }
+    }
+  };
   const [collapsed, setCollapsed] = useState(false);
   const listId = useId();
   const selected = useRef(null);
@@ -33,7 +74,8 @@ function GuideOutline({ activeStage, cards, guideData, guideStep, onSelectCard, 
       if (!panel.clientHeight) return;
       const row = button.getBoundingClientRect();
       const pane = panel.getBoundingClientRect();
-      if (row.top < pane.top || row.bottom > pane.bottom) {
+      const bar = panel.querySelector('.guide-find');
+      if (row.top < (bar?.getBoundingClientRect().bottom ?? pane.top) || row.bottom > pane.bottom) {
         panel.scrollTop += row.top - pane.top - (pane.height - row.height) / 2;
       }
     };
@@ -41,11 +83,37 @@ function GuideOutline({ activeStage, cards, guideData, guideStep, onSelectCard, 
     observer.observe(panel);
     reveal();
     return () => observer.disconnect();
-  }, [guideStep, collapsed]);
+  }, [guideStep, collapsed, searching]);
 
   return (
-    <nav aria-label={t('Explore main guide')} className="guide-outline">
-      {Object.entries(stages).map(([key, Icon]) => {
+    <nav aria-label={t('Explore main guide')} className="guide-outline" data-no-translate="true" onKeyDown={searchKey}>
+      <div className="guide-find" role="search">
+        <Search aria-hidden="true" size={19} />
+        <input ref={input} type="search" value={query}
+          onChange={event => {
+            // A long outline may be scrolled to a saved card under the sticky field.
+            event.target.closest('[role="tabpanel"], .guide-dialog-body').scrollTop = 0;
+            setQuery(event.target.value);
+          }}
+          autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={100} enterKeyHint="search"
+          aria-label={t('Find a topic')} placeholder={t('Find a topic')} />
+        {query && <button type="button" aria-label={t('Clear search')} onClick={clear}><X size={18} aria-hidden="true" /></button>}
+      </div>
+      <p role="status" className="guide-match-count">
+        {searching && (results.length ? t('Results: {count}').replace('{count}', results.length) : t('No match. Try another word.'))}
+      </p>
+      {searching ? (
+        <ul className="guide-matches">
+          {results.map(result => (
+            <li key={result.stage + result.step}>
+              <button type="button" onClick={() => choose(result)}>
+                <span>{result.title}<small>{t(guideData[result.stage].title)}</small></span>
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : Object.entries(stages).map(([key, Icon]) => {
         if (!guideData[key] || (!dismiss && key === 'dashboard')) return null;
         const current = key === activeStage;
         const expanded = current && !collapsed;
@@ -89,18 +157,33 @@ function GuideOutline({ activeStage, cards, guideData, guideStep, onSelectCard, 
   );
 }
 
-function PartnerFocus({ checklist, onToggleTask, supportTasks, translateText: t, focusRef }) {
+function PartnerFocus({ checklist, onToggleTask, supportTasks, translateText: t, focusRef, urgent }) {
   const headingId = useId();
-  const completed = supportTasks.filter(task => checklist[task.id]).length;
+  const today = useGuideActions();
+  const focus = today?.focus;
+  const total = supportTasks.length + (focus ? 1 : 0);
+  const completed = supportTasks.filter(task => checklist[task.id]).length + (focus?.done ? 1 : 0);
   return (
-    <section className="guide-focus" aria-labelledby={headingId}>
+    <section className="guide-focus" aria-labelledby={headingId} data-no-translate="true">
       <h3 id={headingId} ref={focusRef} tabIndex={-1}>
-        <CalendarCheck aria-hidden="true" />{t("Today's Partner Focus")}
+        <CalendarCheck aria-hidden="true" />{t(focus ? 'Today’s checklist' : "Today's Partner Focus")}
       </h3>
       <div>
-        <progress aria-labelledby={headingId} value={completed} max={supportTasks.length} />
-        <span role="status">{completed} {t('of')} {supportTasks.length}</span>
+        <progress aria-labelledby={headingId} value={completed} max={total} />
+        <span role="status">{completed} {t('of')} {total}</span>
       </div>
+      {focus && (
+        <section className="guide-chosen">
+          <h4>{t('My focus today')}</h4>
+          <button type="button" aria-pressed={focus.done} onClick={() => today.setFocus({ ...focus, done: !focus.done })}>
+            <span><Check size={16} strokeWidth={3} aria-hidden="true" /></span>
+            {t(focus.action)}
+          </button>
+          <button type="button" onClick={() => { today.setFocus(null); focusRef.current.focus(); }}>
+            {t('Remove focus')}
+          </button>
+        </section>
+      )}
       {supportTasks.map(task => (
         <button
           type="button"
@@ -112,6 +195,7 @@ function PartnerFocus({ checklist, onToggleTask, supportTasks, translateText: t,
           {t(task.label)}
         </button>
       ))}
+      {today && !urgent && <AskForHelp />}
     </section>
   );
 }
@@ -252,7 +336,7 @@ function SupportToolsContent(props) {
         <section className="guide-builder guide-context">
           <p>{t('Support for this moment')}</p>
           <h3>{t(item.title)}</h3>
-          {item.isEmergency && <CareTeamWarning support item={item} translateText={t} />}
+          {(item.isEmergency || item.redFlag) && <CareTeamWarning support item={item} isTerm={Boolean(item.term)} translateText={t} />}
           {sections.map(section => {
             const Icon = planIcons[section.kind];
             return (
@@ -265,7 +349,7 @@ function SupportToolsContent(props) {
             <ClipboardList size={20} aria-hidden="true" />{t('View support plan')}
           </button>
         </section>
-        <QuickTools {...props} phrase={phrase} />
+        <QuickTools {...props} phrase={phrase} urgent={item.isEmergency || item.redFlag} />
         <StageSupportBuilder {...props} />
       </div>
       {plan && (

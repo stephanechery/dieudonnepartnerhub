@@ -7,6 +7,7 @@ import { generalWarning } from './glossary/en';
 import GuideDialog, { openFromButton } from './GuideDialog';
 import GuideSupportPlan, { CareTeamWarning } from './GuideSupportPlan';
 import { lessonSupport, lessonTerms, termDefinition } from './lessonSupport';
+import { LessonActions } from './GuideActions';
 
 // Keep any future English fallback readable with the correct pronunciation.
 function ReaderText({ as: Tag = 'p', translateText, children }) {
@@ -127,7 +128,6 @@ function Lesson({ item, stageTitle, structured, featuredAction, onFlip, isTerm, 
 
 function Training({ aiEnabled, audioState, item, isTerm, onSpeak, structured, translateText: t }) {
   const audioLabel = t(aiEnabled ? 'Play checklist audio' : 'AI support is disabled');
-  const task = value => <ReaderText key={value} as="li" translateText={t}>{value}</ReaderText>;
   return (
     <>
       <section className="guide-instructions">
@@ -147,7 +147,7 @@ function Training({ aiEnabled, audioState, item, isTerm, onSpeak, structured, tr
             </button>
           )}
         </div>
-        <ol>{isTerm ? item.partnerTips.map(task) : item.checklist.map(task)}</ol>
+        <LessonActions ordered item={item} translateText={t} />
       </section>
       {isTerm ? (
         <>
