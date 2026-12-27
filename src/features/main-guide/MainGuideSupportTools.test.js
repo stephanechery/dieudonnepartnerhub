@@ -1,104 +1,141 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import test from 'node:test';
+import { createServer as http } from 'node:http';
+import { after, before, test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
+import { readerLabels } from './readerLabels.js';
 
-const componentSource = await readFile(
-  new URL('./MainGuideSupportTools.jsx', import.meta.url),
-  'utf8'
-);
-const learningCardSource = await readFile(
-  new URL('./MainGuideLearningCard.jsx', import.meta.url),
-  'utf8'
-);
-const appSource = await readFile(new URL('../../App.jsx', import.meta.url), 'utf8');
+let server, tools, reader, SupportPack;
+const render = (component, props) => renderToStaticMarkup(createElement(component, props));
+const translateText = text => text;
+const guideData = { prenatal: { title: 'Prenatal Support' }, labor: { title: 'Labor' } };
+const cards = ['One', 'Two'].map(title => ({ id: title, card: { title } }));
+const props = {
+  guideData, cards, guideStep: 1, activeStage: 'prenatal', translateText,
+  checklist: { a: true }, supportTasks: [{ id: 'a', label: 'First' }, { id: 'b', label: 'Second' }]
+};
 
-test('desktop pane keeps guide and support tools as explicit modes', () => {
-  assert.match(componentSource, /MainGuideDesktopPane/);
-  assert.match(componentSource, /\['guide', 'support'\]/);
-  assert.match(componentSource, /aria-pressed=\{mode === value\}/);
-  assert.match(componentSource, /GuideOutline/);
-  assert.match(componentSource, /SupportToolsContent/);
+before(async () => {
+  server = await createServer({
+    configFile: false, envFile: false, appType: 'custom',
+    server: { middlewareMode: true, hmr: { server: http() }, watch: null },
+    optimizeDeps: { noDiscovery: true }
+  });
+  const load = file => server.ssrLoadModule('/src/features/main-guide/' + file + '.jsx');
+  tools = await load('MainGuideSupportTools');
+  reader = await load('MainGuideLearningCard');
+  SupportPack = (await load('SupportPack')).default;
 });
+after(() => server?.close());
 
-test('support tools retain current task and stage actions', () => {
-  for (const label of [
-    "Today's Partner Focus",
-    'Prenatal Support Builder',
-    'Labor Coaching Pack',
-    'Postpartum Meal Builder',
-    'Recovery Home Planner',
-    'Partner Tips',
-    'Reminders',
-    'My Notes'
-  ]) {
-    assert.ok(`${componentSource}\n${appSource}`.includes(label), `${label} should remain available`);
+test('the selected desktop tab owns a visible pane and the current step is named', () => {
+  for (const mode of ['guide', 'support']) {
+    const html = render(tools.MainGuideDesktopPane, { ...props, mode });
+    assert.equal(html.match(/role="tab"/g).length, 2);
+    assert.equal(html.match(/role="tabpanel"/g).length, 2);
+    assert.equal(html.match(/aria-selected="true"/g).length, 1);
+    const [, id, panel] = html.match(/id="([^"]+)" role="tab" aria-controls="([^"]+)" aria-selected="true"/);
+    assert.ok(id.endsWith(mode));
+    assert.ok(html.includes('id="' + panel + '" role="tabpanel" aria-labelledby="' + id + '">'));
+    assert.match(html, /aria-current="true"><span>2<\/span>Two/);
+    assert.match(html, /aria-expanded="true"/);
   }
-
-  assert.match(componentSource, /onToggleTask\(task\.id\)/);
-  assert.match(componentSource, /onPrenatalAction/);
-  assert.match(componentSource, /onLaborAction/);
-  assert.match(componentSource, /onMealAction/);
-  assert.match(componentSource, /onOpenRecoveryPlanner/);
 });
 
-test('mobile support tools use a safe, keyboard-accessible bottom sheet', () => {
-  assert.match(componentSource, /role="dialog"/);
-  assert.match(componentSource, /aria-modal="true"/);
-  assert.match(componentSource, /event\.key === 'Escape'/);
-  assert.match(componentSource, /event\.key !== 'Tab'/);
-  assert.match(componentSource, /document\.body\.style\.overflow = 'hidden'/);
-  assert.match(componentSource, /createPortal/);
-  assert.match(componentSource, /appRoot\.inert = true/);
-  assert.match(componentSource, /max-h-\[calc\(100dvh-1rem\)\]/);
-  assert.match(componentSource, /env\(safe-area-inset-bottom\)/);
-  assert.match(componentSource, /lg:hidden/);
-});
-
-test('App wires the approved guide shell without changing data or access services', () => {
-  assert.match(appSource, /MainGuideDesktopPane/);
-  assert.match(appSource, /MainGuideMobileSupportTools/);
-  assert.match(appSource, /lg:grid-cols-\[minmax\(22rem,26\.25rem\)_minmax\(0,1fr\)\]/);
-  assert.match(appSource, /onToggleTask=\{toggleTask\}/);
-  assert.match(appSource, /onLaborAction=\{\(\) => handleAiAction\('coach'\)\}/);
-  assert.match(appSource, /onMealAction=\{\(\) => handleAiAction\('meal'\)\}/);
-  assert.match(appSource, /onPrenatalAction=\{openPrenatalSupportPack\}/);
-});
-
-test('learning cards use the approved surface while retaining detailed training', () => {
-  for (const label of [
-    'What is happening',
-    'Partner action',
-    'What to say',
-    'When to contact the care team',
-    'Partner Action',
-    'Real-World Scenario',
-    'Myth',
-    'Fact'
-  ]) {
-    assert.ok(learningCardSource.includes(label), `${label} should be present in the redesigned card`);
+test('checklist progress is independent of reading position and matches checked items', () => {
+  for (const [checklist, n] of [[{}, 0], [{ b: true }, 1], [{ a: true, b: true }, 2]]) {
+    const html = render(tools.MainGuideDesktopPane, { ...props, mode: 'support', checklist });
+    assert.equal((html.match(/aria-pressed="true"/g) || []).length, n);
+    assert.ok(html.includes('value="' + n + '" max="2"'));
+    assert.ok(html.includes('role="status">' + n + ' of 2'));
+    for (const label of ['Partner Tips', 'Reminders', 'My Notes']) assert.ok(html.includes(label));
   }
-
-  assert.match(learningCardSource, /item\.checklist\.map/);
-  assert.match(learningCardSource, /isFlipped \?/);
-  assert.match(appSource, /MainGuideLearningCard/);
-  assert.match(appSource, /lg:hidden/);
-  assert.doesNotMatch(appSource, /guideStepPercent/);
-  assert.doesNotMatch(appSource, /if \(!isFlipped\) return;\s*primeTtsAudio/);
 });
 
-test('key terms use the approved learning-card surface and keep term training', () => {
-  for (const label of [
-    'Term training',
-    'Clinical Meaning',
-    'Mother Impact',
-    'Partner Actions',
-    'Next term'
+test('each stage presents its own actions and a single full pack', () => {
+  for (const [activeStage, title, cta] of [
+    ['prenatal', 'Prenatal Support Builder', 'Get Support Pack'],
+    ['labor', 'Labor Coaching Pack', 'Get Instant Coach Pack'],
+    ['postpartum', 'Postpartum Meal Builder', 'Get Instant Meal Pack'],
+    ['homeSetup', 'Postpartum Meal Builder', 'Get Instant Meal Pack']
   ]) {
-    assert.ok(learningCardSource.includes(label), `${label} should remain in term training`);
+    const html = render(tools.MainGuideDesktopPane, { ...props, mode: 'support', activeStage });
+    assert.ok(html.includes(title) && html.includes(cta));
+    assert.equal(html.match(/class="guide-primary"/g).length, 1);
+    assert.equal(html.includes('Recovery Home Planner'), ['postpartum', 'homeSetup'].includes(activeStage));
   }
+});
 
-  assert.match(learningCardSource, /export const MainGuideTermCard/);
-  assert.match(learningCardSource, /item\.partnerTips\.map/);
-  assert.match(appSource, /<MainGuideTermCard/);
-  assert.doesNotMatch(appSource, /termStepPercent/);
+test('selected pack topic is addressable without losing the rest of the text', () => {
+  const text = 'Topic\n\nFirst:\n- First option\n\nSecond:\n- Second option';
+  const markup = render(SupportPack, { text, focus: 'Second', translateText });
+  assert.match(markup, /data-pack-focus="true">Second/);
+  assert.equal(markup.match(/data-pack-focus/g).length, 1);
+  assert.ok(markup.includes('<li>First option</li>') && markup.includes('<li>Second option</li>'));
+  assert.ok(markup.indexOf('Second option') < markup.indexOf('First option'));
+});
+
+const sample = {
+  stageTitle: 'Prenatal Support', cardNumber: 2, totalCards: 7, canBack: true, canNext: true, translateText,
+  item: { title: 'Example', checklist: ['One', 'Two'], scenario: 'Example situation', myth: 'Example myth', fact: 'Example fact' },
+  structured: { definition: 'Example summary', bodyChanges: 'Example details' }
+};
+
+test('a lesson retains its position and care-team warning while revealing every action, scenario and comparison', () => {
+  const front = render(reader.MainGuideLearningCard, { ...sample, featuredAction: 'Two' });
+  const back = render(reader.MainGuideLearningCard, { ...sample, isFlipped: true });
+  assert.match(front, /What is happening/);
+  assert.match(front, /<strong lang="en">Two<\/strong>/);
+  assert.match(front, /What to say/);
+  for (const html of [front, back]) {
+    assert.ok(html.includes('Card 2 of 7'));
+    assert.equal(html.match(/data-read-to="true"/g).length, 2);
+    assert.equal(html.match(/When to contact the care team/g).length, 1);
+    assert.match(html, /Call promptly for severe pain, bleeding, fluid leakage, fainting, or a concern that feels urgent\./);
+    assert.doesNotMatch(html, /completed|progress/i);
+  }
+  assert.match(back, /<li lang="en">One<\/li><li lang="en">Two<\/li>/);
+  for (const value of ['Example situation', 'Example myth', 'Example fact', 'Back to lesson', 'Next card']) assert.ok(back.includes(value));
+});
+
+test('terms retain the exact supplied alert and the explanatory content on both sides', () => {
+  const term = {
+    ...sample, sectionTitle: 'Definitions', canNext: false,
+    item: { term: 'Example term', stage: 'Pregnancy', partnerTips: ['A', 'B'], deepDive: 'Details', redFlag: 'Exact supplied warning.' },
+    structured: { ...sample.structured, clinicalSignificance: 'Significance', motherImpact: 'Impact' }
+  };
+  const front = render(reader.MainGuideTermCard, term);
+  const back = render(reader.MainGuideTermCard, { ...term, isFlipped: true });
+  for (const html of [front, back]) {
+    assert.match(html, /Exact supplied warning\./);
+    assert.match(html, /Term 2 of 7/);
+    assert.match(html, /class="guide-primary" disabled/);
+  }
+  assert.match(front, /Significance/);
+  assert.match(back, /<li lang="en">A<\/li><li lang="en">B<\/li>/);
+  for (const value of ['Clinical Meaning', 'Details', 'Mother Impact', 'Back to term', 'Next term']) assert.ok(back.includes(value));
+});
+
+test('App wires the existing support operations and does not start speech on flip', async () => {
+  const app = await readFile(new URL('../../App.jsx', import.meta.url), 'utf8');
+  for (const operation of ['toggleTask', "handleAiAction('coach', focus)", "handleAiAction('meal', focus)", "openPrenatalSupportPack('', focus)", 'openCurrentPartnerTips']) {
+    assert.ok(app.includes(operation));
+  }
+  assert.doesNotMatch(app, /guideStepPercent|termStepPercent|if \(!isFlipped\) return;\s*primeTtsAudio/);
+});
+
+test('all reader controls have a label in each supported locale and glossary fallbacks retain a language', () => {
+  for (const language of ['es', 'fr', 'ht']) {
+    const labels = readerLabels[language];
+    for (const key of Object.keys(readerLabels.es)) assert.ok(labels[key]?.trim(), language + ': ' + key);
+    const term = {
+      ...sample, language, translateText: key => labels[key] || key,
+      sectionTitle: 'Definitions', item: { term: 'Example', stage: 'Pregnancy', partnerTips: ['One'], redFlag: 'Original text.' }
+    };
+    const html = render(reader.MainGuideTermCard, term);
+    assert.ok(html.includes(labels['Some details are in English.']));
+    assert.ok(html.includes('<p lang="en">Original text.</p>'));
+  }
 });

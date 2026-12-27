@@ -13,7 +13,6 @@ import resourcesTranslationPack from './features/language/resources-translations
 import supportTranslationPack from './features/language/support-translations.json';
 import {
   Heart,
-  Brain,
   Baby,
   BookOpen,
   ClipboardList,
@@ -30,7 +29,6 @@ import {
   Timer,
   Layers,
   Sparkles,
-  X,
   MessageSquare,
   Mail,
   Search,
@@ -49,7 +47,16 @@ import {
   MainGuideMobileSupportTools
 } from './features/main-guide/MainGuideSupportTools';
 import { MainGuideLearningCard, MainGuideTermCard } from './features/main-guide/MainGuideLearningCard';
-import MainGuideMobilePathNav from './features/main-guide/MainGuideMobilePathNav';
+import GuideDialog from './features/main-guide/GuideDialog';
+import SupportPack from './features/main-guide/SupportPack';
+import { readerLabels } from './features/main-guide/readerLabels';
+import { keyTermSections, keyTermStructuredContent } from './features/main-guide/glossary/en';
+import { glossaryMap } from './features/main-guide/glossary';
+import { supportPackTranslations } from './features/main-guide/supportPackTranslations';
+import {
+  buildLaborCoachPack, buildPostpartumMealIdea, buildPrenatalSupportPack, coachFocusModes, mealFocusModes
+} from './features/main-guide/supportPacks';
+import './features/main-guide/guideReader.css';
 import { partnerCurriculum } from './features/partner-dashboard/data/curriculum';
 
 const DOULA_MATCH_URL = 'https://dieudonnematch.org';
@@ -275,7 +282,6 @@ const primeTtsAudio = async (speechText) => {
 const FlippableCard = ({
   item,
   featuredAction,
-  darkMode,
   translateText = (value) => value,
   stageTitle,
   cardNumber,
@@ -313,7 +319,6 @@ const FlippableCard = ({
       canBack={canBack}
       canNext={canNext}
       cardNumber={cardNumber}
-      darkMode={darkMode}
       isFlipped={isFlipped}
       item={item}
       featuredAction={featuredAction}
@@ -759,454 +764,6 @@ const keyTermTone = {
   }
 };
 
-const keyTermSections = [
-  {
-    id: 'hormones',
-    title: 'Hormones & Neurochemistry',
-    icon: Brain,
-    tone: 'violet',
-    terms: [
-      {
-        term: 'Estrogen',
-        stage: 'Pregnancy',
-        definition:
-          'Increases steadily to support uterine growth and blood flow; also modulates serotonin and dopamine pathways.',
-        deepDive:
-          'Higher estrogen supports placental and uterine development, but changes in neurotransmitter signaling can increase mood sensitivity, nausea, and headaches in some mothers.',
-        hormoneImpact:
-          'Hormone Impact: Estrogen shifts can amplify emotional sensitivity and headache thresholds during pregnancy.',
-        partnerTips: ['Give hydration and protein snacks before nausea worsens', 'Use low-stimulus environments on headache days', 'Validate mood shifts as biological, not dramatic']
-      },
-      {
-        term: 'Progesterone',
-        stage: 'Pregnancy',
-        definition:
-          'Relaxes smooth muscle to reduce early contractions and sustain pregnancy.',
-        deepDive:
-          'This same smooth-muscle relaxation slows gut motility, causing bloating, constipation, and reflux; it also has sedating effects that contribute to early fatigue.',
-        hormoneImpact:
-          'Hormone Impact: When progesterone rises, digestion slows. If she feels full or constipated, this is physiology, not exaggeration.',
-        partnerTips: ['Prioritize smaller high-fiber meals', 'Encourage warm fluids and daily movement', 'Plan extra rest windows in first trimester']
-      },
-      {
-        term: 'Human Chorionic Gonadotropin (hCG)',
-        stage: 'First Trimester',
-        definition:
-          'Rapidly rising placental hormone that preserves corpus luteum function so progesterone remains high.',
-        deepDive:
-          'hCG peaks in early pregnancy and is strongly associated with nausea and vomiting, especially between weeks 6 and 12.',
-        hormoneImpact:
-          'Hormone Impact: Fast hCG rise often matches peak nausea intensity in early pregnancy.',
-        partnerTips: ['Keep bland snacks near bedside', 'Front-load fluids between nausea waves', 'Escalate for persistent vomiting or dehydration signs']
-      },
-      {
-        term: 'Relaxin',
-        stage: 'Pregnancy',
-        definition:
-          'Softens cervix and loosens ligaments to prepare the pelvis for birth.',
-        deepDive:
-          'Ligament laxity improves birth readiness but can create pelvic instability, low-back discomfort, and greater strain risk during routine movement.',
-        hormoneImpact:
-          'Hormone Impact: Increased joint mobility can feel like pain or instability, especially at hips and pubic symphysis.',
-        partnerTips: ['Assist with stairs and single-leg movements', 'Set up seated dressing routines', 'Use belly support band for walking tolerance']
-      },
-      {
-        term: 'Oxytocin',
-        stage: 'Labor/Postpartum',
-        definition:
-          'Stimulates uterine contractions, supports milk letdown, and strengthens bonding physiology.',
-        deepDive:
-          'Oxytocin release is sensitive to stress state. Calm, warmth, privacy, and touch can support endogenous oxytocin during labor and feeding.',
-        hormoneImpact:
-          'Hormone Impact: Fear and overstimulation can dampen oxytocin response and labor rhythm.',
-        partnerTips: ['Dim lighting and reduce room interruptions', 'Use low rhythmic voice during contractions', 'Promote skin-to-skin after birth']
-      },
-      {
-        term: 'Prolactin',
-        stage: 'Pregnancy/Postpartum',
-        definition:
-          'Primary milk-production hormone; rises in pregnancy but functionally activates after delivery.',
-        deepDive:
-          'Prolactin works with postpartum hormone changes and frequent feeding/pumping signals to establish supply in the first days to weeks.',
-        hormoneImpact:
-          'Hormone Impact: Frequent breast stimulation drives prolactin signaling and supports supply establishment.',
-        partnerTips: ['Protect feeding or pumping intervals', 'Set hydration reminders', 'Handle logistics so mother can rest between feeds']
-      },
-      {
-        term: 'Cortisol',
-        stage: 'Pregnancy',
-        definition:
-          'Naturally increases in pregnancy and contributes to fetal developmental signaling.',
-        deepDive:
-          'When baseline stress is high and support is low, elevated cortisol can increase reactivity, poor sleep, and overwhelm.',
-        hormoneImpact:
-          'Hormone Impact: Unsupported stress can increase emotional volatility and fatigue load.',
-        partnerTips: ['Reduce noise and social pressure', 'Build predictable rest and meal routines', 'Use calm reassurance over rapid problem-solving']
-      },
-      {
-        term: 'Thyroid Hormones',
-        stage: 'Pregnancy/Postpartum',
-        definition:
-          'Increase to match maternal and fetal metabolic demand, especially early in pregnancy.',
-        deepDive:
-          'Thyroid shifts can affect energy, temperature tolerance, and mood; abnormal trends may mimic normal postpartum fatigue.',
-        hormoneImpact:
-          'Hormone Impact: Persistent fatigue, anxiety, or cold intolerance may reflect thyroid dysregulation, not just sleep loss.',
-        partnerTips: ['Track symptom patterns beyond newborn sleep disruption', 'Support follow-up labs when symptoms persist', 'Avoid dismissing severe fatigue as normal']
-      },
-      {
-        term: 'Postpartum Hormonal Shift',
-        stage: 'First 24-48 Hours Postpartum',
-        definition:
-          'Estrogen and progesterone drop rapidly after delivery, producing abrupt neurochemical transition.',
-        deepDive:
-          'This sudden withdrawal is a primary driver of tearfulness and mood lability (baby blues). Persistent or worsening symptoms beyond two weeks warrant screening for PPD/PPA.',
-        hormoneImpact:
-          'Hormone Impact: When estrogen drops postpartum, serotonin tone may dip, so emotional sensitivity is biologically driven.',
-        partnerTips: ['Protect one 4-hour sleep block daily', 'Screen mood trajectory through week two', 'Escalate for hopelessness, panic, or intrusive thoughts'],
-        redFlag: 'Mood symptoms beyond 14 days or any self-harm thoughts require immediate clinical follow-up.'
-      }
-    ]
-  },
-  {
-    id: 'anatomy',
-    title: 'Anatomy & Physiology Terms',
-    icon: Activity,
-    tone: 'rose',
-    terms: [
-      {
-        term: 'Effacement',
-        stage: 'Labor',
-        definition: 'Cervical thinning from thick to paper-thin (0% to 100%) before birth.',
-        deepDive:
-          'Effacement and dilation progress together but not always linearly. A mother can be working hard physiologically before large dilation jumps.',
-        partnerTips: ['Reframe progress beyond a single number', 'Coach breathing through each contraction wave', 'Encourage rest between checks']
-      },
-      {
-        term: 'Dilation',
-        stage: 'Labor',
-        definition: 'Cervical opening from 0 to 10 centimeters.',
-        deepDive:
-          'Dilation can stall temporarily without indicating failure. Position changes, hydration, and reduced stress can help labor dynamics.',
-        partnerTips: ['Offer fluids every hour', 'Support position changes q30-60 minutes', 'Use calm, short affirmations during transition']
-      },
-      {
-        term: 'Fetal Station',
-        stage: 'Labor',
-        definition: "Measures baby's head descent in pelvis from -3 to +3.",
-        deepDive:
-          'Descent depends on fetal rotation, pelvic dynamics, and contraction pattern; back labor often reflects less favorable fetal orientation.',
-        partnerTips: ['Apply sacral counter-pressure', 'Use hands-and-knees and side-lying positions', 'Coordinate with nurse on movement plan']
-      },
-      {
-        term: 'Lochia',
-        stage: 'Postpartum',
-        definition: 'Normal postpartum discharge as the uterine lining heals over 4-6 weeks.',
-        deepDive:
-          'Typical sequence is rubra to serosa to alba. Sudden heavy bleeding, large clots, or foul odor can indicate clinical complications.',
-        partnerTips: ['Track pad count and clot size daily', 'Keep bathroom supplies continuously stocked', 'Report abrupt bleeding pattern changes early']
-      }
-    ]
-  },
-  {
-    id: 'clinical',
-    title: 'Clinical Safety Terms',
-    icon: Stethoscope,
-    tone: 'cyan',
-    terms: [
-      {
-        term: 'Preeclampsia',
-        stage: 'Pregnancy/Postpartum',
-        definition: 'Hypertensive disorder that can affect brain, liver, kidneys, and placenta.',
-        deepDive:
-          'Postpartum preeclampsia can appear after discharge. Early recognition prevents seizure, stroke, and end-organ injury.',
-        partnerTips: ['Watch severe headache and visual changes', 'Monitor swelling in face/hands', 'Escalate same day for concerning BP symptoms'],
-        redFlag: 'Headache with vision changes or right upper abdominal pain is an emergency pattern.'
-      },
-      {
-        term: 'Gestational Diabetes',
-        stage: 'Pregnancy',
-        definition: 'Pregnancy-specific glucose intolerance affecting maternal and fetal outcomes.',
-        deepDive:
-          'Uncontrolled glucose can increase risk of larger birth weight, delivery complications, and neonatal hypoglycemia.',
-        partnerTips: ['Support meal structure and glucose checks', 'Attend diabetes education visits', 'Normalize care plan adherence without shame']
-      },
-      {
-        term: 'Postpartum Hemorrhage',
-        stage: 'Postpartum',
-        definition: 'Excessive bleeding after birth, commonly due to poor uterine contraction.',
-        deepDive:
-          'Hemorrhage may develop at home after discharge. Early response is time-critical and should not wait for worsening symptoms.',
-        partnerTips: ['Use the 1-pad-per-hour threshold', 'Track dizziness, faintness, pallor', 'Call emergency services when bleeding is heavy'],
-        redFlag: 'Soaking one heavy pad in an hour is emergency-level blood loss until proven otherwise.'
-      },
-      {
-        term: 'DVT / Pulmonary Embolism',
-        stage: 'Pregnancy/Postpartum',
-        definition: 'Blood clot risk rises in pregnancy; clots can move from leg to lungs.',
-        deepDive:
-          'Unilateral leg swelling, warmth, and pain may precede pulmonary embolism, which can present with sudden breathlessness or chest pain.',
-        partnerTips: ['Compare both legs when swelling appears', 'Escalate one-sided calf pain promptly', 'Treat sudden shortness of breath as 911-level'],
-        redFlag: 'Acute chest pain or gasping in postpartum period is a true emergency.'
-      }
-    ]
-  },
-  {
-    id: 'emotional',
-    title: 'Emotional & Clinical Language',
-    icon: ClipboardList,
-    tone: 'emerald',
-    terms: [
-      {
-        term: 'Baby Blues',
-        stage: 'First 14 Days Postpartum',
-        definition: 'Short-lived tearfulness and emotional lability tied to abrupt hormonal transition.',
-        deepDive:
-          'Most mothers improve with sleep protection, social buffering, and reassurance. Monitoring trend direction is more useful than judging isolated moments.',
-        partnerTips: ['Normalize tears without dismissing distress', 'Protect naps and reduce visitors', 'Track whether symptoms are improving daily']
-      },
-      {
-        term: 'Postpartum Depression / Anxiety',
-        stage: 'Postpartum',
-        definition: 'Persistent mood or anxiety symptoms that impair sleep, function, bonding, or safety.',
-        deepDive:
-          'This is a treatable medical condition driven by neurobiology, sleep disruption, and psychosocial load, not a character weakness.',
-        partnerTips: ['Ask direct safety questions calmly', 'Coordinate screening with OB or PCP', 'Stay practical: meals, sleep coverage, appointments'],
-        redFlag: 'Any suicidal ideation, intrusive harm thoughts, or inability to care for self/baby requires immediate escalation.'
-      },
-      {
-        term: 'Informed Consent',
-        stage: 'All Stages',
-        definition: 'Legal and ethical right to understand benefits, risks, and alternatives before procedures.',
-        deepDive:
-          'Shared decision-making lowers trauma risk and improves trust. Clarifying questions are appropriate even in high-pressure moments.',
-        partnerTips: ['Use B.R.A.I.N. questions', 'Request brief pause for family discussion', 'Document responses for continuity']
-      },
-      {
-        term: 'Golden Hour',
-        stage: 'Immediate Postpartum',
-        definition: 'First hour after birth prioritized for skin-to-skin, thermal stability, and early feeding cues.',
-        deepDive:
-          'When mother and baby are stable, uninterrupted early contact supports bonding physiology and breastfeeding initiation.',
-        partnerTips: ['Hold boundary on non-urgent interruptions', 'Support latch setup and comfort', 'Coordinate with staff without conflict']
-      }
-    ]
-  }
-];
-
-const keyTermStructuredContent = {
-  Estrogen: {
-    definition:
-      'Estrogen is a hormone produced by the ovaries early and the placenta later that supports uterine and placental growth.',
-    bodyChanges:
-      'Levels increase across pregnancy, expanding uterine blood flow and modulating serotonin and dopamine signaling in the brain.',
-    clinicalSignificance:
-      'Shifts in estrogen can change nausea, migraine, and sleep patterns, so tracking symptoms helps prevent dehydration and missed nutrition.',
-    motherImpact:
-      'She may experience smell sensitivity, nausea, headaches, and increased emotional sensitivity when estrogen is rapidly changing.'
-  },
-  Progesterone: {
-    definition:
-      'Progesterone is a hormone produced primarily by the ovaries and placenta that supports and maintains pregnancy.',
-    bodyChanges:
-      'Levels rise through pregnancy, stabilizing the uterine lining and relaxing smooth muscle in the uterus, bowel, and blood vessels.',
-    clinicalSignificance:
-      'It helps prevent early contractions, but slowed gut motility raises constipation and reflux risk that can reduce appetite and hydration.',
-    motherImpact:
-      'She may feel fatigue, bloating, constipation, reflux, and mood shifts due to progesterone\'s sedating and neurochemical effects.'
-  },
-  'Human Chorionic Gonadotropin (hCG)': {
-    definition:
-      'hCG is a hormone made by the placenta that sustains early pregnancy by supporting corpus luteum progesterone production.',
-    bodyChanges:
-      'hCG rises rapidly in the first trimester, then tapers as placental hormone production becomes more stable later in pregnancy.',
-    clinicalSignificance:
-      'Rapid hCG rise is strongly associated with nausea and vomiting; severe or persistent vomiting needs clinical assessment for dehydration.',
-    motherImpact:
-      'She may have intense nausea, food aversions, and low daytime energy during peak hCG weeks.'
-  },
-  Relaxin: {
-    definition:
-      'Relaxin is a pregnancy hormone that softens the cervix and loosens ligaments to prepare the pelvis for birth.',
-    bodyChanges:
-      'As ligament laxity increases, pelvic joints become more mobile and less stable under normal daily movement loads.',
-    clinicalSignificance:
-      'Greater joint mobility raises risk of pelvic girdle pain, pubic symphysis strain, and lower-back pain that can limit mobility.',
-    motherImpact:
-      'She may feel hip pain, groin pulling, or instability when walking, climbing stairs, or standing on one leg.'
-  },
-  Oxytocin: {
-    definition:
-      'Oxytocin is a hormone that drives uterine contractions in labor and supports milk letdown and bonding after birth.',
-    bodyChanges:
-      'Release increases with calm touch, safety, and nipple stimulation, but can be inhibited by stress and high adrenaline states.',
-    clinicalSignificance:
-      'Oxytocin efficiency influences contraction quality, labor progression, and postpartum feeding dynamics.',
-    motherImpact:
-      'She may labor more effectively and feel calmer when the environment is quiet, warm, and emotionally safe.'
-  },
-  Prolactin: {
-    definition:
-      'Prolactin is the primary hormone that regulates breast milk production.',
-    bodyChanges:
-      'Levels rise in pregnancy and become functionally dominant after delivery when estrogen and progesterone drop.',
-    clinicalSignificance:
-      'Frequent feeding or pumping stimulates prolactin signaling, which is critical for establishing milk supply in early postpartum.',
-    motherImpact:
-      'She may feel breast fullness, engorgement pressure, and fatigue during the transition to mature milk production.'
-  },
-  Cortisol: {
-    definition:
-      'Cortisol is a stress-response hormone that naturally rises during pregnancy to support maternal and fetal metabolic adaptation.',
-    bodyChanges:
-      'Baseline cortisol increases as pregnancy progresses, and acute psychosocial stress can amplify that physiologic rise.',
-    clinicalSignificance:
-      'Persistent high stress load worsens sleep quality and emotional regulation, which can reduce coping capacity during pregnancy and postpartum.',
-    motherImpact:
-      'She may feel more overwhelmed, reactive, and exhausted when support is low or environmental stress is high.'
-  },
-  'Thyroid Hormones': {
-    definition:
-      'Thyroid hormones regulate metabolism, temperature control, and energy use for both mother and fetal development.',
-    bodyChanges:
-      'Pregnancy increases thyroid demand, and postpartum shifts can temporarily dysregulate thyroid signaling in some mothers.',
-    clinicalSignificance:
-      'Undetected thyroid dysfunction can mimic anxiety, depression, or severe fatigue, so persistent symptoms warrant laboratory follow-up.',
-    motherImpact:
-      'She may experience temperature sensitivity, fatigue, palpitations, or mood instability that feels disproportionate to sleep loss.'
-  },
-  'Postpartum Hormonal Shift': {
-    definition:
-      'Postpartum hormonal shift is the rapid drop in estrogen and progesterone after delivery.',
-    bodyChanges:
-      'Within 24 to 48 hours postpartum, abrupt endocrine withdrawal changes neurotransmitter tone and sleep architecture.',
-    clinicalSignificance:
-      'This transition drives baby blues in many mothers; symptoms persisting beyond two weeks require screening for postpartum mood disorders.',
-    motherImpact:
-      'She may experience tearfulness, mood swings, anxiety, and emotional fragility even when physically recovering well.'
-  },
-  Effacement: {
-    definition:
-      'Effacement is the thinning and shortening of the cervix from thick to paper-thin as labor progresses.',
-    bodyChanges:
-      'Cervical tissue remodels under contraction pressure and hormonal signaling so the baby can descend through the birth canal.',
-    clinicalSignificance:
-      'Incomplete effacement before pushing increases risk of cervical swelling and slower labor progress.',
-    motherImpact:
-      'She may feel intense pressure and fatigue while progress appears numerically slow, which can be emotionally discouraging.'
-  },
-  Dilation: {
-    definition:
-      'Dilation is the opening of the cervix from 0 to 10 centimeters to allow birth.',
-    bodyChanges:
-      'Contractions, fetal pressure, and cervical softening gradually widen the cervical opening in active labor.',
-    clinicalSignificance:
-      'Dilation trends guide timing of interventions and pushing, but short plateaus can still be physiologically normal.',
-    motherImpact:
-      'She may cycle between confidence and frustration as labor intensity rises before large number changes occur.'
-  },
-  'Fetal Station': {
-    definition:
-      'Fetal station describes how far the baby\'s head has descended in the pelvis relative to the ischial spines.',
-    bodyChanges:
-      'Descent depends on contraction strength, maternal positioning, and fetal rotation through the pelvic diameters.',
-    clinicalSignificance:
-      'Station trends help identify labor progress or malposition patterns such as persistent back labor.',
-    motherImpact:
-      'She may experience stronger rectal pressure, back pain, or urge-to-push sensations as station advances.'
-  },
-  Lochia: {
-    definition:
-      'Lochia is normal postpartum vaginal discharge from uterine healing and shedding of placental-site tissue.',
-    bodyChanges:
-      'Discharge typically changes from red (rubra) to pink-brown (serosa) to yellow-white (alba) over several weeks.',
-    clinicalSignificance:
-      'Volume, clot size, odor, and timing help identify hemorrhage or infection early during home recovery.',
-    motherImpact:
-      'She may feel physically drained, uncomfortable, and emotionally worried when bleeding patterns seem unpredictable.'
-  },
-  Preeclampsia: {
-    definition:
-      'Preeclampsia is a hypertensive disorder of pregnancy or postpartum that can affect multiple organs.',
-    bodyChanges:
-      'Abnormal vascular and inflammatory signaling can elevate blood pressure and impair brain, liver, kidney, and placental perfusion.',
-    clinicalSignificance:
-      'Untreated severe disease can progress to seizure, stroke, or organ injury, requiring urgent escalation.',
-    motherImpact:
-      'She may report severe headache, visual changes, upper abdominal pain, swelling, and significant anxiety about worsening symptoms.'
-  },
-  'Gestational Diabetes': {
-    definition:
-      'Gestational diabetes is glucose intolerance first recognized during pregnancy.',
-    bodyChanges:
-      'Placental hormones increase insulin resistance, making blood sugar harder to regulate without targeted nutrition and monitoring.',
-    clinicalSignificance:
-      'Poor glucose control raises risk of larger birth weight, operative delivery, and neonatal blood sugar instability.',
-    motherImpact:
-      'She may feel worried, fatigued, and restricted by frequent testing, meal planning, and appointment demands.'
-  },
-  'Postpartum Hemorrhage': {
-    definition:
-      'Postpartum hemorrhage is excessive bleeding after birth, often caused by inadequate uterine contraction.',
-    bodyChanges:
-      'If the uterus does not contract firmly, placental-site vessels continue bleeding and blood loss can escalate quickly.',
-    clinicalSignificance:
-      'Early recognition using pad-count thresholds is critical because delayed treatment increases shock and transfusion risk.',
-    motherImpact:
-      'She may feel sudden weakness, dizziness, fear, and exhaustion during rapid blood loss.'
-  },
-  'DVT / Pulmonary Embolism': {
-    definition:
-      'DVT is a blood clot in a deep vein, and pulmonary embolism occurs when a clot travels to the lungs.',
-    bodyChanges:
-      'Pregnancy and postpartum physiology increase clotting tendency, and reduced mobility can further raise clot risk.',
-    clinicalSignificance:
-      'One-sided leg swelling or sudden chest symptoms require urgent evaluation because pulmonary embolism can be fatal.',
-    motherImpact:
-      'She may feel unilateral leg pain, breathlessness, chest discomfort, and high fear if symptoms emerge suddenly.'
-  },
-  'Baby Blues': {
-    definition:
-      'Baby blues are short-term emotional changes in the first two postpartum weeks linked to hormonal withdrawal and sleep disruption.',
-    bodyChanges:
-      'Rapid endocrine changes and fragmented sleep alter stress regulation and emotional processing during early recovery.',
-    clinicalSignificance:
-      'Symptoms should improve over days; worsening or persistent symptoms signal need for postpartum depression or anxiety screening.',
-    motherImpact:
-      'She may cry easily, feel emotionally fragile, and become overwhelmed by routine caregiving demands.'
-  },
-  'Postpartum Depression / Anxiety': {
-    definition:
-      'Postpartum depression or anxiety is a clinical mood disorder affecting function, bonding, and safety after birth.',
-    bodyChanges:
-      'Neurochemical shifts, sleep deprivation, and psychosocial stress can dysregulate mood circuits beyond expected postpartum adjustment.',
-    clinicalSignificance:
-      'Early identification and treatment reduce risk of maternal harm and improve infant bonding and long-term family health outcomes.',
-    motherImpact:
-      'She may feel persistent sadness, panic, hopelessness, guilt, or fear that does not improve with rest.'
-  },
-  'Informed Consent': {
-    definition:
-      'Informed consent is the patient\'s right to understand benefits, risks, and alternatives before any medical intervention.',
-    bodyChanges:
-      'This is a decision-making process, not a physiologic change, and it should occur before procedures whenever possible.',
-    clinicalSignificance:
-      'Clear consent discussions improve safety, reduce trauma perception, and align treatment with patient goals and values.',
-    motherImpact:
-      'She often feels safer, more respected, and less overwhelmed when decisions are explained clearly and collaboratively.'
-  },
-  'Golden Hour': {
-    definition:
-      'The golden hour is the first hour after birth focused on uninterrupted skin-to-skin contact when medically safe.',
-    bodyChanges:
-      'Early contact supports thermoregulation, cardiorespiratory stabilization, oxytocin release, and breastfeeding cue activation.',
-    clinicalSignificance:
-      'Protecting this window improves latch success, bonding physiology, and newborn transition outcomes.',
-    motherImpact:
-      'She may feel calmer, more connected, and emotionally reassured with immediate uninterrupted contact.'
-  }
-};
-
 const getKeyTermStructuredContent = (item) => {
   const mapped = keyTermStructuredContent[item.term];
   if (mapped) {
@@ -1390,45 +947,35 @@ const KeyTermFlippableCard = ({ item, sectionTone, darkMode, translateText = (va
   );
 };
 
-const KeyTermsPanel = ({ darkMode, translateText = (value) => value }) => {
-  const [termStep, setTermStep] = useState(0);
-  const [termTrainingOpen, setTermTrainingOpen] = useState(false);
-  const terms = keyTermSections.flatMap((section) =>
-    section.terms.map((item) => ({
-      item,
-      sectionTitle: section.title
-    }))
-  );
-  const currentTerm = terms[termStep] || terms[0];
+const guideTerms = keyTermSections.flatMap(section =>
+  section.terms.map(item => ({
+    id: section.id + '-' + item.term,
+    card: { ...item, title: item.term },
+    sectionTitle: section.title
+  }))
+);
 
-  const moveToTerm = (nextStep) => {
-    setTermTrainingOpen(false);
-    setTermStep(nextStep);
-  };
-
+function KeyTermsPanel({ termStep, moveToTerm, translateText, language }) {
+  const [training, setTraining] = useState(false);
+  const { card, sectionTitle } = guideTerms[termStep];
   return (
-    <div className="space-y-8">
-      {currentTerm && (
-        <MainGuideTermCard
-          key={`${currentTerm.sectionTitle}-${currentTerm.item.term}`}
-          canBack={termStep > 0}
-          canNext={termStep < terms.length - 1}
-          cardNumber={termStep + 1}
-          darkMode={darkMode}
-          isFlipped={termTrainingOpen}
-          item={currentTerm.item}
-          onBack={() => moveToTerm(Math.max(0, termStep - 1))}
-          onFlip={() => setTermTrainingOpen((current) => !current)}
-          onNext={() => moveToTerm(Math.min(terms.length - 1, termStep + 1))}
-          sectionTitle={currentTerm.sectionTitle}
-          structured={getKeyTermStructuredContent(currentTerm.item)}
-          totalCards={terms.length}
-          translateText={translateText}
-        />
-      )}
-    </div>
+    <MainGuideTermCard
+      canBack={termStep > 0}
+      canNext={termStep < guideTerms.length - 1}
+      cardNumber={termStep + 1}
+      isFlipped={training}
+      item={card}
+      language={language}
+      onBack={() => moveToTerm(termStep - 1)}
+      onFlip={() => setTraining(current => !current)}
+      onNext={() => moveToTerm(termStep + 1)}
+      sectionTitle={sectionTitle}
+      structured={getKeyTermStructuredContent(card)}
+      totalCards={guideTerms.length}
+      translateText={translateText}
+    />
   );
-};
+}
 
 const supportTasks = [
   { id: 'water', label: 'Hydration Goal Met' },
@@ -1437,278 +984,6 @@ const supportTasks = [
   { id: 'baby', label: 'Bonding/Soothing Time' },
   { id: 'listen', label: 'Active Listening Time' }
 ];
-
-const winCelebrationMessages = [
-  'Excellent support move. Momentum is building.',
-  'Strong partner leadership. Keep this rhythm.',
-  'That consistency protects recovery and trust.',
-  'Great execution. Small wins compound quickly.'
-];
-
-const coachFocusModes = [
-  'Breathing rhythm, anxiety de-escalation, and emotional anchoring',
-  'Back labor comfort, hip squeeze technique, and position changes',
-  'Transition phase language, confidence cues, and stamina support',
-  'Hospital communication, B.R.A.I.N. advocacy, and calm decision prompts',
-  'Pushing-stage coaching, rest-between-waves strategy, and hydration cadence'
-];
-
-const mealFocusModes = [
-  'Iron repletion and blood-loss recovery',
-  'Fiber and gentle digestion support',
-  'High-protein tissue repair and energy stability',
-  'Hydration-forward breastfeeding support',
-  'Fast, one-pan recovery meals for low-energy days'
-];
-
-const postpartumMealIdeas = [
-  {
-    focus: 'Iron repletion and blood-loss recovery',
-    title: 'Turkey Lentil Recovery Bowl',
-    options: [
-      'Ground turkey, lentils, spinach, brown rice, and lemon yogurt sauce. Simmer lentils ahead, then warm everything in one skillet for a 15-minute bowl.',
-      'Beef and black bean taco rice with avocado and salsa. Use microwave rice and canned beans so the meal lands fast without extra cleanup.',
-      'Egg, spinach, and sweet potato hash with pumpkin seeds. Roast extra sweet potato once, then reheat portions with eggs through the week.'
-    ],
-    helps: [
-      'Iron supports blood-loss recovery.',
-      'Protein supports tissue repair and energy stability.',
-      'Vitamin C from citrus or salsa helps iron absorption.',
-      'Complex carbs help steady appetite during broken sleep.'
-    ],
-    execution: [
-      'Buy pre-washed greens and microwave grains.',
-      'Serve with a full water bottle before she asks.',
-      'Pack leftovers in single-serving containers.'
-    ]
-  },
-  {
-    focus: 'Fiber and gentle digestion support',
-    title: 'White Bean Chicken Soup',
-    options: [
-      'Rotisserie chicken, white beans, carrots, celery, broth, and parsley. Simmer for 20 minutes and keep it mild for an easier postpartum stomach.',
-      'Oatmeal bowl with chia, berries, peanut butter, and Greek yogurt. Prep dry jars so breakfast only needs hot water or milk.',
-      'Salmon, quinoa, cucumber, olive oil, and lemon. Use canned salmon when the household needs a no-cook option.'
-    ],
-    helps: [
-      'Fiber supports constipation recovery.',
-      'Warm fluids support hydration and comfort.',
-      'Protein reduces blood sugar dips.',
-      'Omega-3 fats support inflammation balance.'
-    ],
-    execution: [
-      'Keep stool-softener-friendly meals soft and hydrated.',
-      'Offer small portions more often.',
-      'Avoid spicy experiments unless she asks for them.'
-    ]
-  },
-  {
-    focus: 'High-protein tissue repair and energy stability',
-    title: 'Sheet-Pan Chicken and Sweet Potato',
-    options: [
-      'Chicken thighs, sweet potatoes, broccoli, olive oil, and garlic. Roast one tray and serve with yogurt sauce for extra protein.',
-      'Cottage cheese toast with avocado, tomato, and boiled eggs. It works as a fast meal when no one has energy to cook.',
-      'Bean and cheese quesadilla with spinach and guacamole. Use whole-grain tortillas and serve with fruit on the side.'
-    ],
-    helps: [
-      'Protein supports incision, perineal, and muscle repair.',
-      'Potassium-rich foods support fluid shifts.',
-      'Healthy fats help satiety during feeding windows.',
-      'A predictable meal prevents skipped eating.'
-    ],
-    execution: [
-      'Cook once and portion twice.',
-      'Bring food to her recovery spot.',
-      'Set a 3-hour food check during the day.'
-    ]
-  },
-  {
-    focus: 'Hydration-forward breastfeeding support',
-    title: 'Brothy Noodle and Egg Bowl',
-    options: [
-      'Low-sodium broth, noodles, soft-boiled egg, shredded chicken, greens, and sesame oil. Keep broth ready so the bowl comes together quickly.',
-      'Greek yogurt smoothie with berries, oats, peanut butter, and milk. Blend and serve with a straw during feeding or pumping.',
-      'Tuna avocado rice bowl with cucumber and seaweed snacks. Use pouches and microwave rice for a low-effort meal.'
-    ],
-    helps: [
-      'Fluids support hydration during feeding.',
-      'Protein supports milk production demands.',
-      'Sodium and potassium support fluid balance.',
-      'Easy-to-eat meals reduce skipped calories.'
-    ],
-    execution: [
-      'Refill water every time baby feeds.',
-      'Set snacks within arm reach.',
-      'Keep one one-handed meal ready daily.'
-    ]
-  },
-  {
-    focus: 'Fast, one-pan recovery meals for low-energy days',
-    title: 'One-Pan Sausage, Beans, and Greens',
-    options: [
-      'Chicken sausage, cannellini beans, kale, tomatoes, and olive oil. Warm everything in one pan and finish with lemon.',
-      'Frozen veggie fried rice with scrambled eggs and edamame. Add extra eggs for protein and keep seasoning gentle.',
-      'Pesto chickpea pasta with peas and parmesan. Use one pot and save half for tomorrow.'
-    ],
-    helps: [
-      'One-pan meals reduce partner execution friction.',
-      'Beans and greens support iron, fiber, and minerals.',
-      'Protein and carbs help stabilize energy.',
-      'Leftovers protect the next recovery window.'
-    ],
-    execution: [
-      'Keep two emergency meals in the pantry.',
-      'Clean as the meal cooks.',
-      'Serve before visitors or chores get attention.'
-    ]
-  }
-];
-
-const buildPostpartumMealIdea = (historyLength = 0) => {
-  const idea = postpartumMealIdeas[historyLength % postpartumMealIdeas.length];
-  const optionOffset = historyLength % idea.options.length;
-  const orderedOptions = [
-    ...idea.options.slice(optionOffset),
-    ...idea.options.slice(0, optionOffset)
-  ];
-
-  return `Recovery focus: ${idea.focus}
-
-Meal Option A: ${orderedOptions[0]}
-
-Meal Option B: ${orderedOptions[1]}
-
-Meal Option C: ${orderedOptions[2]}
-
-Why It Helps:
-${idea.helps.map((item) => `- ${item}`).join('\n')}
-
-Partner Execution Tip:
-${idea.execution.map((item) => `- ${item}`).join('\n')}`;
-};
-
-const prenatalSupportPacks = [
-  {
-    focus: 'Appointment language and next-step clarity',
-    explain:
-      'If a term from an appointment feels unclear, write it down, repeat back what you heard, and ask the care team what it means for mom today.',
-    examples: [
-      'Ask: What should we watch for before the next appointment?',
-      'Ask: Is this expected, or does it change her care plan?',
-      'Ask: What would make this urgent tonight?'
-    ],
-    support: [
-      'Take notes during the visit so mom does not have to hold every detail.',
-      'Confirm the pharmacy, lab, or follow-up task before leaving.',
-      'Keep the explanation calm and plain when you talk about it later.'
-    ]
-  },
-  {
-    focus: 'Comfort, hydration, and body-change support',
-    explain:
-      'Pregnancy symptoms can shift quickly. Your job is to lower friction: water nearby, food before she crashes, rest protected, and comfort options ready.',
-    examples: [
-      'For back or hip pain: offer pillows, warm packs, and slower transitions.',
-      'For nausea: keep bland snacks close and reduce strong smells.',
-      'For fatigue: handle one household task before she asks.'
-    ],
-    support: [
-      'Set up her rest spot with water, charger, and snacks.',
-      'Track symptom patterns without making her feel monitored.',
-      'Call the provider when symptoms feel new, severe, or concerning.'
-    ]
-  },
-  {
-    focus: 'Warning-sign awareness',
-    explain:
-      'Some prenatal symptoms need fast action. Partners help by noticing changes early and making the call without waiting for mom to carry the decision alone.',
-    examples: [
-      'Call for heavy bleeding, severe headache, chest pain, or trouble breathing.',
-      'Call for regular contractions before 37 weeks.',
-      'Call for decreased fetal movement after mom has started tracking movement.'
-    ],
-    support: [
-      'Keep the provider number and hospital location saved.',
-      'Use clear language: We are concerned and need guidance now.',
-      'If symptoms feel urgent, choose emergency care over waiting.'
-    ]
-  },
-  {
-    focus: 'Emotional steadiness before birth',
-    explain:
-      'Pregnancy can bring excitement and fear at the same time. Steady support means listening first, validating what she says, and helping turn worry into a next action.',
-    examples: [
-      'Say: I hear you. What would feel most helpful in the next hour?',
-      'Say: Let us write that question down for the provider.',
-      'Say: You do not have to figure this out alone.'
-    ],
-    support: [
-      'Avoid fixing before listening.',
-      'Protect quiet time after hard appointments.',
-      'Bring up mental health support early if fear or sadness starts taking over daily life.'
-    ]
-  }
-];
-
-const buildPrenatalSupportPack = (term = '', historyLength = 0) => {
-  const cleanTerm = term.trim();
-  const pack = prenatalSupportPacks[historyLength % prenatalSupportPacks.length];
-
-  return `Prenatal focus: ${cleanTerm || pack.focus}
-
-Plain-language explanation:
-${cleanTerm ? `${cleanTerm} is worth clarifying with the care team in plain terms. Ask what it means for mom, baby, and the next care step.` : pack.explain}
-
-Applied examples:
-${pack.examples.map((item) => `- ${item}`).join('\n')}
-
-Partner support actions:
-${pack.support.map((item) => `- ${item}`).join('\n')}
-
-Quick check:
-- What is the one question you should ask next?
-- What symptom or instruction should you track?
-- What can you take off mom's plate today?`;
-};
-
-const buildLaborCoachPack = (historyLength = 0) => {
-  const focus = coachFocusModes[historyLength % coachFocusModes.length];
-  const packs = [
-    {
-      affirmations: ['Breathe low and slow.', 'You are doing this.', 'One wave at a time.', 'I am right here.', 'This contraction is ending.'],
-      support: ['Offer water between contractions.', 'Use a hip squeeze during back pressure.', 'Dim lights and reduce room noise.', 'Guide her into a new position every 30 minutes.', 'Keep your voice slow and low.'],
-      scripts: ['Your body knows this rhythm.', 'Let your shoulders drop.', 'We only have to do this one wave.', 'You are safe and supported.'],
-      prompts: ['What are the benefits of this option?', 'What are the risks if we wait?', 'Can we have a minute to talk privately?']
-    },
-    {
-      affirmations: ['Your breath is leading us.', 'You are powerful.', 'Let the wave pass through.', 'I have you.', 'Rest your jaw and hands.'],
-      support: ['Apply sacral counter-pressure during back labor.', 'Offer cool cloths after each contraction.', 'Remind her to empty her bladder.', 'Ask staff about position options.', 'Protect quiet between checks.'],
-      scripts: ['You do not have to answer anyone quickly.', 'I can ask the question for us.', 'Let us take the next breath together.', 'You are making progress.'],
-      prompts: ['Are there alternatives we can try first?', 'What happens if we do nothing for now?', 'Is this urgent, or do we have time to decide?']
-    },
-    {
-      affirmations: ['Stay with my voice.', 'You can soften into this.', 'Your baby is moving closer.', 'I see how hard you are working.', 'The next rest is coming.'],
-      support: ['Count four slow breaths with her.', 'Anchor eye contact during transition.', 'Offer ice chips or sips if allowed.', 'Support side-lying or hands-and-knees positions.', 'Repeat only the phrase that calms her.'],
-      scripts: ['I am proud of you.', 'You are not alone in this room.', 'The wave is peaking, now it is coming down.', 'Let us ask what this means before we decide.'],
-      prompts: ['What is the medical reason for this recommendation?', 'How will this affect her pain or mobility?', 'What signs are you watching before the next step?']
-    }
-  ];
-  const pack = packs[historyLength % packs.length];
-
-  return `Labor focus: ${focus}
-
-Affirmations:
-${pack.affirmations.map((item) => `- ${item}`).join('\n')}
-
-Hands-On Support:
-${pack.support.map((item) => `- ${item}`).join('\n')}
-
-Real-Time Scripts:
-${pack.scripts.map((item) => `- ${item}`).join('\n')}
-
-Advocacy Prompts:
-${pack.prompts.map((item) => `- ${item}`).join('\n')}`;
-};
 
 const buildShareHref = ({ type, subject, body }) => {
   const encodedSubject = encodeURIComponent(subject || 'Dieudonne Partner Hub meal idea');
@@ -3413,7 +2688,28 @@ const isMappedLocalizedText = (value, locale, translationMap) => {
 const getPublicGuideMap = locale => ({
   ...getStaticTranslationMap(locale),
   ...laborCardTranslations[locale],
+  ...glossaryMap(locale),
+  ...supportPackTranslations[locale],
+  ...readerLabels[locale],
 });
+
+function GuideWordmark({ darkMode }) {
+  const [format, setFormat] = useState('webp');
+  if (!format) return null;
+  return (
+    <picture key={format}>
+      {format === 'webp' && <source type="image/webp" srcSet="/assets/partner-wordmark.webp" />}
+      <img
+        src={dieudonneDarkLogo}
+        alt=""
+        width="3172"
+        height="1041"
+        className={`h-11 w-auto object-contain sm:h-12 ${darkMode ? 'brightness-150' : ''}`}
+        onError={() => setFormat(format === 'webp' ? 'png' : null)}
+      />
+    </picture>
+  );
+}
 
 const App = ({ pathname = '/', navigate }) => {
   const stage = publicGuideStage(pathname);
@@ -3443,14 +2739,10 @@ const App = ({ pathname = '/', navigate }) => {
   const [prompts, setPrompts] = useState({});
   const promptIndex = prompts[stage] ?? 0;
   const [guidePaneMode, setGuidePaneMode] = useState('guide');
-  const [mobileSupportToolsOpen, setMobileSupportToolsOpen] = useState(false);
-  const [partnerTipStep, setPartnerTipStep] = useState(0);
-  const [winCelebration, setWinCelebration] = useState(null);
+  const [termStep, setTermStep] = useState(0);
   const [prenatalSupportHistory, setPrenatalSupportHistory] = useState([]);
   const [coachHistory, setCoachHistory] = useState([]);
   const [mealHistory, setMealHistory] = useState([]);
-  const celebrationTimerRef = useRef(null);
-  const insightScrollRef = useRef(null);
   const appRootRef = useRef(null);
   const mainContentRef = useRef(null);
   const homeOrigin = useRef(null);
@@ -3771,33 +3063,7 @@ ${JSON.stringify(keyedSource)}`,
   }, [language, applyLanguageToDom]);
 
   useEffect(() => {
-    if (!aiResult) {
-      return undefined;
-    }
-
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
     return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousHtmlOverflow;
-    };
-  }, [aiResult]);
-
-  useEffect(() => {
-    if (aiResult && insightScrollRef.current) {
-      insightScrollRef.current.scrollTop = 0;
-    }
-  }, [aiResult]);
-
-  useEffect(() => {
-    return () => {
-      if (celebrationTimerRef.current) {
-        clearTimeout(celebrationTimerRef.current);
-      }
       if (translationRetryTimerRef.current) {
         clearTimeout(translationRetryTimerRef.current);
       }
@@ -3813,34 +3079,7 @@ ${JSON.stringify(keyedSource)}`,
     setLanguage(nextLanguage);
   }, []);
 
-  const triggerWinCelebration = (taskId) => {
-    const task = supportTasks.find((item) => item.id === taskId);
-    const message = winCelebrationMessages[Math.floor(Math.random() * winCelebrationMessages.length)];
-
-    setWinCelebration({
-      taskId,
-      message,
-      label: task?.label || 'Support win',
-      token: Date.now()
-    });
-
-    if (celebrationTimerRef.current) {
-      clearTimeout(celebrationTimerRef.current);
-    }
-
-    celebrationTimerRef.current = setTimeout(() => {
-      setWinCelebration(null);
-    }, 4000);
-  };
-
-  const toggleTask = (id) =>
-    setChecklist((prev) => {
-      const nextValue = !prev[id];
-      if (nextValue) {
-        triggerWinCelebration(id);
-      }
-      return { ...prev, [id]: nextValue };
-    });
+  const toggleTask = id => setChecklist(prev => ({ ...prev, [id]: !prev[id] }));
 
   const openWelcomeLink = event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -3877,9 +3116,13 @@ ${JSON.stringify(keyedSource)}`,
   };
 
   useEffect(() => {
-    if (previousPath.current === pathname) return;
+    if (previousPath.current === pathname) {
+      if (!inGuide || window.location.hash !== '#guide-cards') return;
+      const frame = window.requestAnimationFrame(() => exploreCards());
+      return () => window.cancelAnimationFrame(frame);
+    }
     previousPath.current = pathname;
-    setMobileSupportToolsOpen(false);
+    setGuidePaneMode('guide');
     setAiResult(null);
     const reading = readingTarget.current;
     readingTarget.current = false;
@@ -3902,11 +3145,11 @@ ${JSON.stringify(keyedSource)}`,
     return text.replace(/\*/g, '');
   };
 
-  const handleAiAction = async (type) => {
+  const handleAiAction = async (type, focus) => {
     const languageMeta = LANGUAGE_OPTIONS.find((item) => item.code === language) || LANGUAGE_OPTIONS[0];
 
     if (type === 'meal') {
-      const generatedMeal = buildPostpartumMealIdea(mealHistory.length);
+      const generatedMeal = buildPostpartumMealIdea(mealHistory.length, focus, translateText);
       setAiResultMeta({
         type: 'meal',
         title: 'Postpartum Recovery Meal Idea',
@@ -3924,9 +3167,10 @@ ${JSON.stringify(keyedSource)}`,
     }
 
     if (type === 'coach') {
-      const generatedCoachPack = buildLaborCoachPack(coachHistory.length);
+      const generatedCoachPack = buildLaborCoachPack(coachHistory.length, translateText);
       setAiResultMeta({
         type: 'coach',
+        focus,
         title: 'Labor Coaching Pack',
         eyebrow: 'Instant Labor Coach',
         shareSubject: 'Labor coaching pack from Dieudonne Partner Hub'
@@ -4093,10 +3337,11 @@ ${cleanedResult}`,
     }
   };
 
-  const openPrenatalSupportPack = (term = userInput) => {
-    const generatedSupport = buildPrenatalSupportPack(term, prenatalSupportHistory.length);
+  const openPrenatalSupportPack = (term = userInput, focus) => {
+    const generatedSupport = buildPrenatalSupportPack(term, prenatalSupportHistory.length, translateText);
     setAiResultMeta({
       type: 'clarify',
+      focus,
       title: 'Prenatal Support Pack',
       eyebrow: 'Instant Prenatal Support',
       shareSubject: 'Prenatal support pack from Dieudonne Partner Hub'
@@ -5243,10 +4488,6 @@ ${cleanedResult}`,
     return () => window.clearTimeout(timer);
   }, [language, queueTranslations]);
 
-  useEffect(() => {
-    setPartnerTipStep(0);
-  }, [stage]);
-
   const isKeyTermsStage = activeStage === 'keyterms';
   const mobileGuideCards = cardsForStage(guideData, activeStage);
   const guideStep = selection?.stage === activeStage ? selection.step : 0;
@@ -5278,37 +4519,23 @@ ${cleanedResult}`,
     }
   };
   const openCurrentPartnerTips = () => {
-    if (!mobileGuideCards.length) return;
-
-    const tipCard = mobileGuideCards[partnerTipStep % mobileGuideCards.length] || currentGuideCard;
-    const card = tipCard.card;
-    const checklistItems = card.checklist || [];
-    const tips = `Partner tip focus: ${card.title}
-
-Plain-language why it matters:
-${card.description}
-
-Support actions:
-${checklistItems.map((item) => `- ${item}`).join('\n')}
-
-Try this today:
-${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
+    const term = isKeyTermsStage ? guideTerms[termStep].card : null;
+    const card = term || currentGuideCard.card;
+    const tips = [
+      translateText(card.title),
+      translateText(term ? term.definition : card.description),
+      translateText('Support actions') + ':\n' + (term ? term.partnerTips : card.checklist)
+        .map(item => '- ' + translateText(item)).join('\n'),
+      !term && translateText(card.scenario)
+    ].filter(Boolean).join('\n\n');
 
     setAiResultMeta({
       type: 'partner-tips',
       title: 'Partner Tips',
-      eyebrow: 'Quick Tools',
       shareSubject: 'Partner tips from Dieudonne Partner Hub'
     });
     setAiResult(tips);
-    setPartnerTipStep((current) => (current + 1) % mobileGuideCards.length);
   };
-
-  const quickToolCards = [
-    { label: 'Partner Tips', icon: <Heart className="h-5 w-5" />, detail: 'Open tips for the current card', action: openCurrentPartnerTips },
-    { label: 'Reminders', icon: <Calendar className="h-5 w-5" />, detail: 'Jump to daily support wins' },
-    { label: 'My Notes', icon: <ClipboardList className="h-5 w-5" />, detail: 'Open your saved dashboard', action: () => navigate('/partner-dashboard') }
-  ];
 
   const pageTitle = inGuide ? translateText(guideData[activeStage].title) + ' | Dieudonne Partner Hub' : 'Dieudonne Partner Hub';
   useEffect(() => {
@@ -5317,119 +4544,49 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
     return () => { document.title = original; };
   }, [pageTitle]);
 
+  const selectTerm = next => {
+    setTermStep(next);
+    window.requestAnimationFrame(() => exploreCards('card'));
+  };
+
+  const paneProps = {
+    activeStage,
+    guideData,
+    cards: isKeyTermsStage ? guideTerms : mobileGuideCards,
+    guideStep: isKeyTermsStage ? termStep : guideStep,
+    onSelectCard: isKeyTermsStage ? selectTerm : selectCard,
+    onSelectStage: setActiveStage,
+    checklist,
+    supportTasks,
+    onToggleTask: toggleTask,
+    onPartnerTips: openCurrentPartnerTips,
+    onOpenNotes: () => navigate('/partner-dashboard'),
+    onLaborAction: focus => handleAiAction('coach', focus),
+    onMealAction: focus => handleAiAction('meal', focus),
+    onPrenatalAction: focus => openPrenatalSupportPack('', focus),
+    onOpenRecoveryPlanner: () => {
+      if (activeStage === 'homeSetup') exploreCards('card');
+      else setActiveStage('homeSetup');
+    },
+    translateText
+  };
+  const StageHeading = supportStages.includes(stage) ? 'h2' : 'h1';
   const guideReader = inGuide && (
     <div className={`guide-reading ${darkMode ? 'bg-slate-900' : 'bg-slate-50'}`}>
-      <section id="guide-cards" aria-labelledby="guide-stage-title" tabIndex={-1} ref={mainContentRef} className="premium-guide-layout mx-auto grid max-w-7xl grid-cols-1 gap-5 md:gap-7 lg:grid-cols-[minmax(22rem,26.25rem)_minmax(0,1fr)]">
-        <div className="hidden lg:sticky lg:top-6 lg:block lg:self-start">
-          <MainGuideDesktopPane
-            activeStage={activeStage}
-            cards={mobileGuideCards}
-            checklist={checklist}
-            darkMode={darkMode}
-            guideData={guideData}
-            guideStep={guideStep}
-            mode={guidePaneMode}
-            onLaborAction={() => handleAiAction('coach')}
-            onMealAction={() => handleAiAction('meal')}
-            onModeChange={setGuidePaneMode}
-            onOpenRecoveryPlanner={() => setActiveStage('homeSetup')}
-            onPrenatalAction={openPrenatalSupportPack}
-            onSelectCard={selectCard}
-            onSelectStage={setActiveStage}
-            onToggleTask={toggleTask}
-            quickTools={quickToolCards}
-            supportTasks={supportTasks}
-            translateText={translateText}
-            winCelebration={winCelebration}
-          />
-        </div>
-
-        <MainGuideMobileSupportTools
-          activeStage={activeStage}
-          checklist={checklist}
-          darkMode={darkMode}
-          onClose={() => setMobileSupportToolsOpen(false)}
-          onLaborAction={() => {
-            setMobileSupportToolsOpen(false);
-            handleAiAction('coach');
-          }}
-          onMealAction={() => {
-            setMobileSupportToolsOpen(false);
-            handleAiAction('meal');
-          }}
-          onOpen={() => setMobileSupportToolsOpen(true)}
-          onOpenRecoveryPlanner={() => {
-            setMobileSupportToolsOpen(false);
-            setActiveStage('homeSetup');
-          }}
-          onPrenatalAction={(term) => {
-            setMobileSupportToolsOpen(false);
-            openPrenatalSupportPack(term);
-          }}
-          onToggleTask={toggleTask}
-          open={mobileSupportToolsOpen}
-          quickTools={quickToolCards}
-          supportTasks={supportTasks}
-          translateText={translateText}
-          winCelebration={winCelebration}
-        />
-
-        <div className="min-w-0 space-y-6 md:space-y-8">
-          <MainGuideMobilePathNav
-            activeStage={activeStage}
-            currentCard={mobileGuideCards.length ? guideStep + 1 : 0}
-            darkMode={darkMode}
-            onSelectStage={setActiveStage}
-            stages={Object.entries(guideData).map(([id, data]) => ({ id, icon: data.icon, title: data.title }))}
-            totalCards={mobileGuideCards.length}
-            translateText={translateText}
-          />
-
-          <div className={`premium-tab-rail hidden grid-cols-6 gap-2 rounded-[1.55rem] border p-1.5 transition-colors md:grid lg:hidden ${darkMode ? 'border-slate-800 bg-slate-900/92 shadow-xl' : 'border-slate-200 bg-white shadow-sm'}`}>
-            {Object.entries(guideData).map(([key, data]) => (
-              <button
-                key={key}
-                aria-current={activeStage === key ? 'step' : undefined}
-                onClick={() => setActiveStage(key)}
-                className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-[1.15rem] px-3 py-4 text-sm font-extrabold transition-all ${
-                  activeStage === key
-                    ? 'scale-[1.01] bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white shadow-xl shadow-indigo-950/15'
-                    : darkMode
-                      ? 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
-                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
-                }`}
-              >
-                <div className={`rounded-xl p-2 transition-all ${activeStage === key ? 'bg-white/20' : darkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
-                  {React.cloneElement(data.icon, { className: 'h-5 w-5' })}
-                </div>
-                <span>{translateText(data.title)}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="px-1 sm:px-2">
-            <h2 id="guide-stage-title" className={`text-2xl font-black tracking-tight transition-colors sm:text-3xl ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              {translateText(guideData[activeStage].title)}
-            </h2>
-            <p className={`mt-2 max-w-2xl text-sm font-semibold leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>{translateText(guideData[activeStage].description)}</p>
-          </div>
-
+      <section id="guide-cards" aria-labelledby="guide-stage-title" tabIndex={-1} ref={mainContentRef} className="premium-guide-layout">
+        <StageHeading className="sr-only" id="guide-stage-title">{translateText(guideData[activeStage].title)}</StageHeading>
+        <MainGuideDesktopPane {...paneProps} mode={guidePaneMode} onModeChange={setGuidePaneMode} />
+        <MainGuideMobileSupportTools key={activeStage} {...paneProps} />
+        <div className="guide-content">
           {isKeyTermsStage ? (
-            <KeyTermsPanel darkMode={darkMode} translateText={translateText} />
+            <KeyTermsPanel key={termStep} termStep={termStep} moveToTerm={selectTerm} translateText={translateText} language={language} />
           ) : (
             <>
-              <div className="hidden">
-                {activeStage === 'prenatal' && <PregnancyAnatomy darkMode={darkMode} translateText={translateText} />}
-                {activeStage === 'labor' && <LaborDeliveryGuide darkMode={darkMode} translateText={translateText} />}
-                {activeStage === 'postpartum' && <PostpartumRecoveryGuide darkMode={darkMode} translateText={translateText} />}
-              </div>
-
               {currentGuideCard && (
                 <FlippableCard
                   key={currentGuideCard.id + (featuredAction ? '-action' : '')}
                   item={currentGuideCard.card}
                   featuredAction={featuredAction}
-                  darkMode={darkMode}
                   translateText={translateText}
                   stageTitle={guideData[activeStage].title}
                   cardNumber={guideStep + 1}
@@ -5440,29 +4597,10 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
                   onNext={() => selectCard(guideStep + 1)}
                 />
               )}
-
-              <div className={`premium-surface group relative overflow-hidden rounded-[1.75rem] border p-6 transition-colors sm:p-7 ${darkMode ? 'border-slate-800 bg-slate-900/92 shadow-xl' : 'border-slate-200 bg-white shadow-sm'}`}>
-                <div className="absolute -right-32 -top-32 h-64 w-64 rounded-full bg-rose-500/5 blur-[100px]" />
-                <div className="relative z-10">
-                  <h3 className={`mb-3 text-xl font-black transition-colors sm:text-2xl ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-                    {translateText('Mastering')} {translateText(guideData[activeStage].title)}
-                  </h3>
-                  <p className={`mb-5 max-w-2xl text-sm font-medium leading-relaxed transition-colors sm:text-base ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                    {translateText('Flip the cards above to see actionable tips for this stage. As a partner, your education is just as vital as hers to ensure a safe transition for the entire family.')}
-                  </p>
-                  <div className={`flex items-start gap-4 rounded-2xl border p-4 transition-colors ${darkMode ? 'border-slate-700 bg-slate-800/50' : 'border-slate-100 bg-slate-50'}`}>
-                    <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border shadow-sm transition-colors ${darkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-200 bg-white'}`}>
-                      <ShieldAlert className="h-6 w-6 text-rose-500" />
-                    </div>
-                    <div>
-                      <h4 className={`mb-1 font-bold transition-colors ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>{translateText('Support Protocol')}</h4>
-                      <p className={`text-sm leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-                        {translateText('Every pregnancy and labor is unique. Use these guidelines as a baseline, but always defer to the specific instructions given by your medical team.')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <section className="guide-protocol">
+                <h3>{translateText('Support Protocol')}</h3>
+                <p>{translateText('Every pregnancy and labor is unique. Use these guidelines as a baseline, but always defer to the specific instructions given by your medical team.')}</p>
+              </section>
             </>
           )}
         </div>
@@ -5470,78 +4608,31 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
     </div>
   );
 
+  const closeResult = () => {
+    setAiResult(null);
+    setAiResultMeta(null);
+  };
+
   return (
     <div ref={appRootRef} data-main-guide-app lang={language} data-theme={darkMode ? 'dark' : 'light'} className="public-welcome min-h-screen">
       {aiResult && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-md">
-          <div className={`flex min-h-0 max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl shadow-2xl ${darkMode ? 'border border-slate-800 bg-slate-900' : 'border border-slate-200 bg-white'}`}>
-            <div className={`flex items-center justify-between border-b p-5 ${darkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-950'}`}>
-              <div className="min-w-0">
-                <p className={`mb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] ${darkMode ? 'text-cyan-300' : 'text-cyan-700'}`}>
-                  <Sparkles className="h-4 w-4" />
-                  {translateText(aiResultMeta?.eyebrow || 'Gemini Intelligent Insight')}
-                </p>
-                <h3 className="truncate text-lg font-black">
-                  {translateText(aiResultMeta?.title || 'Gemini Intelligent Insight')}
-                </h3>
-              </div>
-              <button
-                onClick={() => {
-                  setAiResult(null);
-                  setAiResultMeta(null);
-                }}
-                className={`rounded-full p-2 transition-colors ${darkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-200'}`}
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div
-              ref={insightScrollRef}
-              className="custom-scrollbar h-[56vh] min-h-[240px] overflow-y-auto overscroll-contain p-6 sm:p-8"
-            >
-              <p className={`whitespace-pre-wrap leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>{aiResult}</p>
-            </div>
-            <div className={`space-y-3 border-t p-4 sm:p-5 ${darkMode ? 'border-slate-800 bg-slate-950/70' : 'border-slate-200 bg-slate-50'}`}>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <a
-                  href={buildShareHref({
-                    type: 'email',
-                    subject: aiResultMeta?.shareSubject,
-                    body: aiResult
-                  })}
-                  className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-black transition ${
-                    darkMode ? 'border-slate-700 bg-slate-900 text-slate-100 hover:bg-slate-800' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
-                  }`}
-                >
-                  <Mail className="h-4 w-4" /> {translateText('Send by Email')}
-                </a>
-                <a
-                  href={buildShareHref({
-                    type: 'sms',
-                    subject: aiResultMeta?.shareSubject,
-                    body: aiResult
-                  })}
-                  className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-black transition ${
-                    darkMode ? 'border-slate-700 bg-slate-900 text-slate-100 hover:bg-slate-800' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
-                  }`}
-                >
-                  <MessageSquare className="h-4 w-4" /> {translateText('Send by Text')}
-                </a>
-              </div>
-              <button
-                onClick={() => {
-                  setAiResult(null);
-                  setAiResultMeta(null);
-                }}
-                className={`w-full rounded-xl py-3 font-bold text-white shadow-lg transition-all active:scale-95 ${
-                  darkMode ? 'bg-rose-600 shadow-rose-900/20 hover:bg-rose-500' : 'bg-rose-600 shadow-rose-200 hover:bg-rose-700'
-                }`}
-              >
-                {translateText('Got it')}
-              </button>
-            </div>
+        <GuideDialog
+          className="guide-result"
+          title={translateText(aiResultMeta?.title || 'Gemini Intelligent Insight')}
+          closeLabel={translateText('Close')}
+          onClose={closeResult}
+        >
+          <SupportPack text={aiResult} focus={translateText(aiResultMeta?.focus)} />
+          <div className="guide-share">
+            <a href={buildShareHref({ type: 'email', subject: translateText(aiResultMeta?.shareSubject), body: aiResult })}>
+              <Mail size={19} aria-hidden="true" />{translateText('Send by Email')}
+            </a>
+            <a href={buildShareHref({ type: 'sms', body: aiResult })}>
+              <MessageSquare size={19} aria-hidden="true" />{translateText('Send by Text')}
+            </a>
+            <button type="button" className="guide-primary" onClick={closeResult}>{translateText('Got it')}</button>
           </div>
-        </div>
+        </GuideDialog>
       )}
 
       <WelcomeHeader
@@ -5582,32 +4673,17 @@ ${card.scenario || 'Pick one support action and do it before she has to ask.'}`;
         </main>
       )}
 
-      {inGuide && <footer className={`mx-auto max-w-7xl px-4 pb-10 pt-10 text-center transition-colors ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-        <div className="flex flex-col items-center gap-4">
-          <picture>
-            <source type="image/webp" srcSet="/assets/partner-wordmark.webp" />
-            <img
-              src={dieudonneDarkLogo}
-              alt="Dieudonne logo"
-              width="3172"
-              height="1041"
-              className={`h-11 w-auto object-contain sm:h-12 ${darkMode ? 'brightness-150' : ''}`}
-            />
-          </picture>
-          <p className={`text-lg font-bold tracking-tight ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-            © 2026 Dieudonne Foundation
-          </p>
-          <a href="/privacy" className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'text-cyan-200' : 'text-cyan-800'}`}>
-            {translateText('Privacy')}
-          </a>
-          <p className={`text-sm font-medium uppercase tracking-[0.16em] ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-            EQUIPPING EVERY MOTHER'S CHAMPION FOR THE JOURNEY AHEAD.
-          </p>
-          <p className={`text-xs uppercase tracking-wide ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-            SITE BUILT BY CHERY TALENT MANAGEMENT AGENCY
-          </p>
-        </div>
-      </footer>}
+      {inGuide && (
+        <footer className="guide-end welcome-frame">
+          <GuideWordmark darkMode={darkMode} />
+          <div>
+            <p>© 2026 Dieudonne Foundation</p>
+            <p>{translateText("Equipping every mother's champion for the journey ahead.")}</p>
+            <p>{translateText('Site built by Chery Talent Management Agency')}</p>
+          </div>
+          <a href="/privacy">{translateText('Privacy')}</a>
+        </footer>
+      )}
     </div>
   );
 };

@@ -306,7 +306,6 @@
 .reader-resume svg { flex: none; width: 1.25rem; }
 .reader-resume span span { display: block; color: var(--copy); font-weight: 500; }
 .reader-clear { text-decoration: underline; text-underline-offset: .18em; }
-.guide-reading { padding: 2rem var(--gutter); border-top: 1px solid var(--rule); }
 .welcome-footer { border-top: 1px solid var(--rule); padding-block: 1.15rem; font-weight: 500; }
 .welcome-footer .welcome-frame { gap: 2vw; }
 .welcome-footer p { margin-right: auto; }
@@ -459,7 +458,6 @@
   .welcome-footer p { flex-basis: 100%; text-align: center; }
   .welcome-footer { font-size: .925rem; }
   .welcome-footer a + a { border-left: none; padding: 0; }
-  .guide-reading { padding-top: 1rem; }
 }
 @container public-bar (max-width: 35rem) {
   .welcome-bar, .welcome-bar:has(.welcome-outline) { gap: 0; min-height: 3.4rem; padding-block: .3rem; }
@@ -480,22 +478,6 @@
   .family-links a { gap: .65rem; }
   .conversation-content { padding-inline: .8rem; }
   .conversation-controls { font-size: .94rem; }
-}
-/* Text zoom can leave a guide column narrower than its viewport breakpoint. */
-.guide-reading article { container: reading-card / inline-size; min-width: 0; scroll-margin-top: 1.5rem; }
-.guide-reading [aria-haspopup="dialog"] .truncate { white-space: normal; }
-.guide-reading article footer > div { flex-wrap: wrap; }
-.guide-reading .premium-tab-rail button { padding-inline: .35rem; }
-.guide-reading .premium-tab-rail button:not([aria-current]) { color: var(--copy); }
-.guide-reading .premium-tab-rail button[aria-current] { background: var(--button); color: var(--on-button); }
-@container reading-card (max-width: 32rem) {
-  .guide-reading article > .grid { grid-template-columns: minmax(0, 1fr); }
-  .guide-reading article > .grid > * { min-height: auto; }
-}
-@container welcome (max-width: 60rem) {
-  .guide-reading .premium-guide-layout { grid-template-columns: minmax(0, 1fr); }
-  .guide-reading .premium-guide-layout > div:first-child { position: static; }
-  .premium-guide-layout .premium-tab-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @container welcome (max-width: 28rem) {
   .conversation-controls { flex-wrap: wrap; }
@@ -521,13 +503,6 @@
   .conversation-controls button { width: 44px; height: 44px; }
   .conversation-content { padding: .45rem; }
   .public-welcome .conversation-message blockquote { font-size: 1.35rem; }
-  .guide-reading { padding-inline: .45rem; }
-  .guide-reading button[aria-haspopup="dialog"] { flex-wrap: wrap; padding-inline: .4rem; }
-  .guide-reading button[aria-haspopup="dialog"] > span:first-child:not(:only-child) { display: none; }
-  .guide-reading button[aria-haspopup="dialog"] > span:nth-child(2) { flex-basis: 100%; }
-  .guide-reading .truncate { white-space: normal; }
-  .guide-reading article { padding: .35rem; }
-  .guide-reading article footer button { padding-inline: .4rem; }
 }
 @media (forced-colors: active) {
   .welcome-button, .conversation-stage, .welcome-language { border: 1px solid ButtonText; }

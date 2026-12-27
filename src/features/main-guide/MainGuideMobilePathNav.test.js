@@ -1,25 +1,32 @@
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import test from "node:test";
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
 
-const source = fs.readFileSync(
-  new URL("./MainGuideMobilePathNav.jsx", import.meta.url),
-  "utf8"
-);
+const source = name => readFile(new URL(name, import.meta.url), 'utf8');
+const sheet = await source('./MainGuideMobilePathNav.jsx');
+const dialog = await source('./GuideDialog.jsx');
+const reader = await source('./guideReader.css');
 
-test("mobile learning path uses a compact premium control", () => {
-  assert.match(source, /min-h-\[76px\]/);
-  assert.match(source, /md:hidden/);
-  assert.match(source, /min-h-11/);
-  assert.match(source, /translateText\("Learning path"\)/);
-  assert.match(source, /translateText\("Change"\)/);
+test('compact views expose the path and tools without expanding a full navigation rail', () => {
+  assert.match(sheet, /aria-haspopup="dialog"/);
+  assert.match(sheet, /aria-expanded=\{open\}/);
+  assert.match(sheet, /t\('Choose a stage'\)/);
+  assert.match(sheet, /t\('Close stage chooser'\)/);
+  assert.match(sheet, /observer\.disconnect\(\)/);
+  assert.match(reader, /min-height: 44px/);
+  assert.match(reader, /@container welcome \(min-width: 64rem\)/);
 });
 
-test("stage chooser is keyboard and screen-reader accessible", () => {
-  assert.match(source, /role="dialog"/);
-  assert.match(source, /aria-modal="true"/);
-  assert.match(source, /aria-current=\{selected \? "step" : undefined\}/);
-  assert.match(source, /event\.key === "Escape"/);
-  assert.match(source, /event\.key !== "Tab"/);
-  assert.match(source, /triggerRef\.current\?\.focus\(\{ preventScroll: true \}\)/);
+test('both mobile sheets and the result use labelled native modals with keyboard return', () => {
+  assert.match(dialog, /<dialog/);
+  assert.match(dialog, /dialog\.showModal\(\)/);
+  assert.match(dialog, /aria-modal="true"/);
+  assert.match(dialog, /aria-labelledby=\{titleId\}/);
+  assert.match(dialog, /onCancel=/);
+  assert.match(dialog, /event\.key !== 'Tab'/);
+  assert.match(dialog, /dialog\.close\(\)/);
+  assert.match(dialog, /trigger\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(reader, /html:has\(\.guide-dialog\[open\]\) \{ overflow: hidden/);
+  assert.match(reader, /max-height: calc\(100dvh - 1rem\)/);
+  assert.match(reader, /env\(safe-area-inset-bottom\)/);
 });
