@@ -26,9 +26,8 @@ export function CareTeamWarning({ item, isTerm, support = false, translateText: 
 
 function Conversation({ item, kind, text, translateText: t }) {
   const guide = useGuideActions();
-  const [second, setSecond] = useState('');
   if (!guide || kind === 'meaning') return <p>{text}</p>;
-  const { options, language, translator } = guide;
+  const { options, language, translator, second, setSecond } = guide;
   const translated = second && lessonSupport(item, second, translator(second))
     .sections.find(section => section.kind === kind)?.text;
   return (

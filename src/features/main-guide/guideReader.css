@@ -413,7 +413,7 @@
 .guide-instructions .guide-choices, .guide-pack .guide-choices { margin-block: .375rem; }
 .guide-choices li:has(.guide-pin) { padding-block: 0; }
 .guide-choices li:has(.guide-pin) + li:has(.guide-pin) { margin-top: .125rem; }
-.guide-pin, .guide-request-link, .guide-expand, .guide-request button:not(.guide-primary) {
+.guide-pin, .guide-open-checklist, .guide-request-link, .guide-expand, .guide-request button:not(.guide-primary) {
   display: flex;
   align-items: center;
   gap: .625rem;
@@ -432,6 +432,60 @@
   line-height: 1.55;
   padding-inline-start: .25rem;
 }
+.guide-open-checklist {
+  padding-inline-start: .25rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.guide-checklist .guide-focus { border: 0; padding-block: 0; }
+.guide-checklist .guide-focus h3[hidden] { display: none; }
+.guide-checklist .guide-focus > div:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
+.guide-remember {
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  min-height: 44px;
+  padding: .875rem .375rem;
+  margin-block-start: .5rem;
+  border-block-start: 1px solid var(--guide-divider);
+  color: var(--ink);
+  cursor: pointer;
+  font: 650 1rem/1.4 var(--display);
+}
+.guide-remember small {
+  display: block;
+  font-family: inherit;
+  font-size: .9375rem;
+  line-height: 1.5;
+  font-weight: 500;
+  margin-top: .25rem;
+  color: var(--guide-muted);
+}
+.guide-remember input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex: none;
+  align-self: start;
+  margin-top: .1rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: .3rem;
+  border: 2px solid var(--guide-muted);
+  background: var(--paper);
+  cursor: pointer;
+}
+.guide-remember input:checked { background: var(--button); border-color: var(--button); }
+.guide-remember input:checked::after {
+  content: "";
+  width: .4rem;
+  height: .75rem;
+  margin-bottom: .15rem;
+  border: solid var(--on-button);
+  border-width: 0 .14rem .14rem 0;
+  transform: rotate(45deg);
+}
+.guide-remember:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .guide-pin svg { color: var(--accent); }
 .guide-pin[aria-pressed="true"] { color: var(--ink); font-weight: 750; background: var(--wash); }
 .guide-instructions .guide-pin[aria-pressed="true"] { background: var(--paper); }
@@ -725,6 +779,8 @@ html:has(.guide-dialog[open]) { overflow: hidden; }
   .guide-primary:enabled:active { scale: .96; }
 }
 @media (forced-colors: active) {
+  .guide-remember input { appearance: auto; }
+  .guide-remember input:checked::after { content: none; }
   .guide-selector { border-color: ButtonText; }
   .guide-selector:has(select:focus-visible) { outline-color: Highlight; }
   .guide-outline [aria-current="true"], .guide-focus [aria-pressed="true"], .guide-primary { outline: 1px solid ButtonText; }

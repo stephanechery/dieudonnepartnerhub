@@ -31,6 +31,28 @@ test('common feeding synonyms target the existing lactation lesson', () => {
   }
 });
 
+test('everyday situations lead to the relevant existing household lesson', () => {
+  const topics = ['Kitchen and Meal Support', 'Bedroom Recovery Setup', 'Laundry and Cleaning Support', 'Prenatal Home Prep']
+    .map(title => ({ title, sourceTitle: title, description: '' }));
+  const cases = [
+    [visitor, ['family wants to come over', 'people coming over', 'friends dropping by', 'mi familia quiere venir', 'ma famille veut venir', 'fanmi m vle vin wè nou']],
+    [topics[0], ['prepare meals', 'cocinar para ella', 'préparer les repas', 'kwit manje pou li']],
+    [topics[1], ['help her rest', 'ayudarla a descansar', 'aider à se reposer', 'ede l repoze',
+      'How can I help her rest?', '¿Cómo puedo ayudarla a descansar?', 'Comment puis-je l’aider à se reposer ?', 'Kijan m ka ede l pran repo?']],
+    [topics[2], ['do the laundry', 'lavar la ropa', 'faire la lessive', 'fè lesiv']],
+    [topics[3], ['prepare the house for baby', 'preparar la casa para el bebé', 'préparer la maison pour bébé', 'prepare kay la pou tibebe a']],
+  ];
+  const all = [visitor, ...topics];
+  for (const [expected, queries] of cases) {
+    for (const query of queries) assert.equal(searchGuideTopics(all, query)[0], expected, query);
+  }
+  for (const query of ['family', 'danger', 'chest pain', 'baby']) {
+    assert.notEqual(searchGuideTopics(all, query)[0], visitor, query);
+  }
+  const exactPhrase = { title: 'People coming over', sourceTitle: 'Another lesson', description: '' };
+  assert.equal(searchGuideTopics([visitor, exactPhrase], 'people coming over')[0], exactPhrase);
+});
+
 test('a literal title wins a punctuation tie and both destinations remain reachable', () => {
   const lesson = { stage: 'postpartum', title: 'DVT & Pulmonary Embolism' };
   const term = { stage: 'keyterms', title: 'DVT / Pulmonary Embolism' };

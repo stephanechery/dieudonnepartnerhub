@@ -4,7 +4,7 @@ import {
   ChevronRight, CircleHelp, ClipboardList, Droplets, HandHeart, Heart, HeartHandshake,
   House, MessageCircle, MessagesSquare, NotebookPen, Package, Search, ShieldCheck, Utensils, Wrench, X
 } from 'lucide-react';
-import { openFromButton } from './GuideDialog';
+import GuideDialog, { openFromButton } from './GuideDialog';
 import GuideSupportPlan, { CareTeamWarning } from './GuideSupportPlan';
 import { lessonSupport, termDefinition } from './lessonSupport';
 import { cardsForStage } from './publicReader';
@@ -157,7 +157,23 @@ function GuideOutline({ activeStage, cards, guideData, guideTerms, guideStep, on
   );
 }
 
-function PartnerFocus({ checklist, onToggleTask, supportTasks, translateText: t, focusRef, urgent }) {
+export function GuideChecklistDialog(props) {
+  const today = useGuideActions();
+  const focusRef = useRef(null);
+  const t = props.translateText;
+  if (!today.checklistDialog) return null;
+  const { urgent, fallback } = today.checklistDialog;
+  return (
+    <GuideDialog className="guide-result guide-checklist" title={t('Today’s checklist')} closeLabel={t('Close')}
+      onClose={() => today.setChecklistDialog(null)} fallbackFocus={fallback}>
+      <div className="guide-tools">
+        <PartnerFocus {...props} focusRef={focusRef} urgent={urgent} dialog />
+      </div>
+    </GuideDialog>
+  );
+}
+
+function PartnerFocus({ checklist, onToggleTask, supportTasks, translateText: t, focusRef, urgent, dialog }) {
   const headingId = useId();
   const today = useGuideActions();
   const focus = today?.focus;
@@ -165,10 +181,10 @@ function PartnerFocus({ checklist, onToggleTask, supportTasks, translateText: t,
   const completed = supportTasks.filter(task => checklist[task.id]).length + (focus?.done ? 1 : 0);
   return (
     <section className="guide-focus" aria-labelledby={headingId} data-no-translate="true">
-      <h3 id={headingId} ref={focusRef} tabIndex={-1}>
-        <CalendarCheck aria-hidden="true" />{t(focus ? 'Today’s checklist' : "Today's Partner Focus")}
+      <h3 id={headingId} hidden={dialog} ref={dialog ? null : focusRef} tabIndex={-1}>
+        <CalendarCheck aria-hidden="true" />{t(focus || dialog ? 'Today’s checklist' : "Today's Partner Focus")}
       </h3>
-      <div>
+      <div ref={dialog ? focusRef : null} tabIndex={dialog ? -1 : undefined}>
         <progress aria-labelledby={headingId} value={completed} max={total} />
         <span role="status">{completed} {t('of')} {total}</span>
       </div>
@@ -195,6 +211,21 @@ function PartnerFocus({ checklist, onToggleTask, supportTasks, translateText: t,
           {t(task.label)}
         </button>
       ))}
+      {today && (
+        <>
+          <label className="guide-remember">
+            <input type="checkbox" checked={today.remember} onChange={event => today.setRemember(event.target.checked)} />
+            <span>{t('Remember this checklist on this device until midnight')}
+              <small>{t('Leave off on a shared device. Uncheck to remove the saved copy.')}</small>
+            </span>
+          </label>
+          {today.problem && (
+            <p className="guide-hint" role="status">{t(today.problem === 'clear'
+              ? 'Could not remove the old copy. Clear site data on this device.'
+              : 'Could not save on this device. You can still use the checklist here.')}</p>
+          )}
+        </>
+      )}
       {today && !urgent && <AskForHelp />}
     </section>
   );

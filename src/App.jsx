@@ -43,11 +43,13 @@ import { ConversationStarters, FamilyHome, ReaderBookmark, WelcomeFooter, Welcom
 import { publicGuidePath, publicGuideStage, supportStages } from './features/main-guide/publicGuide';
 import { cardsForStage, nextReading, promptPosition, readerKey, readPosition, savePosition } from './features/main-guide/publicReader';
 import {
+  GuideChecklistDialog,
   MainGuideDesktopPane,
   MainGuideMobileSupportTools
 } from './features/main-guide/MainGuideSupportTools';
 import { MainGuideLearningCard, MainGuideTermCard } from './features/main-guide/MainGuideLearningCard';
 import { GuideActions } from './features/main-guide/GuideActions';
+import { useGuideDay } from './features/main-guide/useGuideDay';
 import GuideDialog from './features/main-guide/GuideDialog';
 import SupportPack from './features/main-guide/SupportPack';
 import { readerLabels } from './features/main-guide/readerLabels';
@@ -2735,14 +2737,7 @@ const App = ({ pathname = '/', navigate }) => {
   }, [inGuide]);
   const [language, setLanguage] = useState(getStoredLanguage);
   const [translationMap, setTranslationMap] = useState(() => getPublicGuideMap(language));
-  const [todayFocus, setTodayFocus] = useState(null);
-  const [checklist, setChecklist] = useState({
-    water: false,
-    meal: false,
-    laundry: false,
-    baby: false,
-    listen: false
-  });
+  const [second, setSecond] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiResult, setAiResult] = useState(null);
   const [aiResultMeta, setAiResultMeta] = useState(null);
@@ -3094,8 +3089,6 @@ ${JSON.stringify(keyedSource)}`,
     setTranslationMap(getPublicGuideMap(nextLanguage));
     setLanguage(nextLanguage);
   }, []);
-
-  const toggleTask = id => setChecklist(prev => ({ ...prev, [id]: !prev[id] }));
 
   const openWelcomeLink = event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -4580,6 +4573,7 @@ ${cleanedResult}`,
     window.requestAnimationFrame(() => exploreCards('card'));
   };
 
+  const today = useGuideDay(guideData);
   const suggestion = nextReading(guideData, activeStage, bookmark);
   const nextStep = suggestion && {
     label: suggestion.label,
@@ -4600,9 +4594,9 @@ ${cleanedResult}`,
     guideStep: isKeyTermsStage ? termStep : guideStep,
     onSelectCard: isKeyTermsStage ? selectTerm : selectCard,
     onSelectStage: setActiveStage,
-    checklist,
+    checklist: today.checklist,
     supportTasks,
-    onToggleTask: toggleTask,
+    onToggleTask: today.onToggleTask,
     onPartnerTips: openCurrentPartnerTips,
     onLaborAction: focus => handleAiAction('coach', focus),
     onMealAction: focus => handleAiAction('meal', focus),
@@ -4729,14 +4723,16 @@ ${cleanedResult}`,
             onClear={clearBookmark}
           />
           <GuideActions
-            focus={todayFocus}
-            setFocus={setTodayFocus}
+            {...today}
+            second={second === language ? '' : second}
+            setSecond={setSecond}
             language={language}
             options={LANGUAGE_OPTIONS}
             translator={guideTranslator}
             translateText={translateText}
           >
             {guideReader}
+            <GuideChecklistDialog {...paneProps} />
           </GuideActions>
         </main>
       )}

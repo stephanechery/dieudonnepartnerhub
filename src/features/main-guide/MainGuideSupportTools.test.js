@@ -107,10 +107,14 @@ test('urgent actions stay visible in quick answers and cannot become deferred ta
 test('the four localized task editors offer a preview before any handoff', () => {
   for (const language of ['en', 'es', 'fr', 'ht']) {
     const t = value => readerLabels[language]?.[value] || value;
-    const html = render(HelpRequest, { initialId: 'dinner', language, translateText: t });
+    const options = ['en', 'es', 'fr', 'ht'].map(code => ({ code, label: code }));
+    const html = render(HelpRequest, { initialId: 'dinner', language, options, translateText: t });
+    assert.ok(html.includes(t('Message language')));
+    assert.match(html, new RegExp('<textarea[^>]*lang="' + language + '"'));
     assert.ok(html.includes(t('Preview message')));
     assert.ok(html.includes(t('Leave out private details. Closing discards your draft.')));
-    assert.equal(html.match(/<option /g).length, 7);
+    assert.equal(html.match(/<select/g).length, 2);
+    assert.equal(html.match(/<option /g).length, 7 + 4);
     assert.doesNotMatch(html, /sms:|mailto:|<form/);
   }
 });
@@ -185,7 +189,7 @@ test('terms retain the exact supplied alert and the explanatory content on both 
 
 test('App wires the existing support operations and does not start speech on flip', async () => {
   const app = await readFile(new URL('../../App.jsx', import.meta.url), 'utf8');
-  for (const operation of ['toggleTask', "handleAiAction('coach', focus)", "handleAiAction('meal', focus)", "openPrenatalSupportPack('', focus)", 'openCurrentPartnerTips']) {
+  for (const operation of ['useGuideDay(guideData)', 'onToggleTask: today.onToggleTask', "handleAiAction('coach', focus)", "handleAiAction('meal', focus)", "openPrenatalSupportPack('', focus)", 'openCurrentPartnerTips']) {
     assert.ok(app.includes(operation));
   }
   assert.doesNotMatch(app, /guideStepPercent|termStepPercent|if \(!isFlipped\) return;\s*primeTtsAudio/);

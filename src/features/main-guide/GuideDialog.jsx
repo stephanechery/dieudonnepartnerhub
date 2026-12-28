@@ -6,7 +6,7 @@ const useDialogLayout = typeof window === 'undefined' ? useEffect : useLayoutEff
 
 // Native modal stacking lets a pack open above the mobile tools without
 // disabling the result or losing the position of the button that opened it.
-export default function GuideDialog({ title, closeLabel, onClose, children, className = '', reading = false }) {
+export default function GuideDialog({ title, closeLabel, onClose, children, className = '', reading = false, fallbackFocus }) {
   const ref = useRef(null);
   const titleId = useId();
 
@@ -20,6 +20,7 @@ export default function GuideDialog({ title, closeLabel, onClose, children, clas
     return () => {
       dialog.close();
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+      else if (fallbackFocus?.isConnected) fallbackFocus.focus();
     };
   }, []);
 

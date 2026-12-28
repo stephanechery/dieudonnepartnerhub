@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  emptyDay, guideChoices, guideDayKey, midnight, preparation, readDay, writeDay
+} from './guideDay.js';
+
+const choices = guideChoices({ prenatal: { subsections: [{ cards: [
+  { title: 'Test', checklist: ['Bring dinner', 'Monitor for large clots'] },
+  { title: 'Warning', isEmergency: true, checklist: ['Call now'] }
+] }] } });
+const until = midnight(new Date(2026, 11, 31, 23, 59, 59));
+const day = { ...emptyDay(until), remember: true, focus: { ...choices[1], done: true },
+  checklist: { meal: true, laundry: true, listen: true } };
+
+function fixture() {
+  const store = new Map([['another-key', 'untouched']]);
+  const browser = { localStorage: {
+    getItem: key => store.get(key), setItem: (key, value) => store.set(key, value),
+    removeItem: key => store.delete(key)
+  } };
+  return { browser, store };
+}
+
+test('off by default; save just the chosen public action and five checkmarks until local midnight', () => {
+  const { browser, store } = fixture();
+  assert.equal(until, new Date(2027, 0, 1).getTime());
+  assert.equal(emptyDay().remember, false);
+  assert.equal(readDay(choices, browser, until), null);
+  assert.equal(store.size, 1);
+  assert.equal(writeDay(choices, { ...day, text: 'private', query: 'private' }, browser, until), true);
+  assert.equal(store.get(guideDayKey), until + ':22:2:1');
+  assert.deepEqual(readDay(choices, browser, until), {
+    ...day, checklist: { ...day.checklist, water: false, baby: false }
+  });
+  assert.equal(writeDay(choices, { ...day, remember: false }, browser, until), true);
+  assert.deepEqual([...store], [['another-key', 'untouched']]);
+});
+
+test('a saved checklist can be used without a focus; only the generic step may come from an urgent card', () => {
+  assert.deepEqual(choices, [{ title: null, action: preparation }, { title: 'Test', action: 'Bring dinner' }]);
+  const { browser } = fixture();
+  for (const focus of [null, { ...choices[0], done: false }]) {
+    assert.equal(writeDay(choices, { ...day, focus }, browser, until), true);
+    assert.deepEqual(readDay(choices, browser, until).focus, focus);
+  }
+  for (const action of ['Call now', 'Monitor for large clots', 'arbitrary input']) {
+    assert.equal(writeDay(choices, { ...day, focus: { title: 'Test', action } }, browser, until), false);
+  }
+});
+
+test('expired, future, malformed and unknown choices are never restored or carried into another day', () => {
+  const { browser, store } = fixture();
+  for (const raw of ['invalid', '123', 'text:0:1:0', until + ':32:1:1', until + ':0:99:0', until + ':0:0:1',
+    until + ':0:0:2', (until - 86400000) + ':0:0:0', (until + 86400000) + ':5:2:1']) {
+    store.set(guideDayKey, raw);
+    assert.equal(readDay(choices, browser, until), null);
+    assert.equal(store.has(guideDayKey), false);
+  }
+  assert.equal(writeDay(choices, day, browser, until + 1), false);
+  assert.equal(store.has(guideDayKey), false);
+});
+
+test('no storage, access denial and full storage are nonfatal and never report a successful save', () => {
+  for (const browser of [{}, { get localStorage() { throw Error('blocked'); } },
+    { localStorage: { setItem() { throw Error('full'); } } }]) {
+    assert.equal(readDay(choices, browser, until), undefined);
+    assert.equal(writeDay(choices, day, browser, until), false);
+  }
+});

@@ -5,7 +5,8 @@ import { helpRequests } from './helpRequests';
 
 // Do not put the draft in a page URL, storage, translation queue or analytics.
 // A recipient-free SMS handoff is available only after reviewing the message.
-export default function HelpRequest({ initialId, language, translateText: t, onClose }) {
+export default function HelpRequest({ initialId, language, options, translateText: t, onClose }) {
+  const [messageLanguage, setMessageLanguage] = useState(language);
   const [request, setRequest] = useState(initialId);
   const [drafts, setDrafts] = useState({});
   const [preview, setPreview] = useState(false);
@@ -15,7 +16,9 @@ export default function HelpRequest({ initialId, language, translateText: t, onC
   const returning = useRef(false);
   const help = useId();
   const template = helpRequests.find(entry => entry.id === request);
-  const draft = drafts[request] ?? template.message[language];
+  // Change templates, never machine-translate a person's edits.
+  const key = request + ':' + messageLanguage;
+  const draft = drafts[key] ?? template.message[messageLanguage];
   const message = draft.trim();
   const valid = Boolean(message) && !/[\uD800-\uDFFF]/u.test(message);
 
@@ -50,12 +53,18 @@ export default function HelpRequest({ initialId, language, translateText: t, onC
                 {helpRequests.map(({ id, label }) => <option key={id} value={id}>{label[language]}</option>)}
               </GuideSelect>
             </label>
+            <label>{t('Message language')}
+              <GuideSelect display={options.find(option => option.code === messageLanguage).label}
+                value={messageLanguage} onChange={event => setMessageLanguage(event.target.value)}>
+                {options.map(({ code, label }) => <option key={code} value={code} lang={code}>{label}</option>)}
+              </GuideSelect>
+            </label>
             <label>{t('Your message')}
               <textarea ref={editor} rows={5} maxLength={480} autoComplete="off" spellCheck={false}
-                value={draft} aria-describedby={help}
-                onChange={event => setDrafts({ ...drafts, [request]: event.target.value })} />
+                lang={messageLanguage} value={draft} aria-describedby={help}
+                onChange={event => setDrafts({ ...drafts, [key]: event.target.value })} />
             </label>
-            <p className="guide-hint" id={help}>{t('Leave out private details. Closing discards your draft.')}</p>
+            <p className="guide-hint" id={help}>{t('Edits stay in each language.')} {t('Leave out private details. Closing discards your draft.')}</p>
             <button className="guide-primary" type="button" disabled={!valid} onClick={() => setPreview(true)}>
               {t('Preview message')}
             </button>
@@ -63,7 +72,7 @@ export default function HelpRequest({ initialId, language, translateText: t, onC
         ) : (
           <>
             <label>{t('Message preview')}
-              <textarea ref={review} readOnly rows={5} value={message} aria-describedby={help} />
+              <textarea ref={review} lang={messageLanguage} readOnly rows={5} value={message} aria-describedby={help} />
             </label>
             <p className="guide-hint" id={help}>{t('Nothing has been sent. Choose who receives it in your messaging app.')}</p>
             <a className="guide-primary" href={'sms:?&body=' + encodeURIComponent(message)}>
