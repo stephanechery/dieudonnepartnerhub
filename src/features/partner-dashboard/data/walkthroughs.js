@@ -38,9 +38,15 @@ export const walkthroughs = [
   {
     id: "main-guide",
     title: "Explore the Main Guide",
-    transcript: "You can use the Main Guide even before you sign in. On the Partner Hub home page, find “Where are you now?” and choose Labor and Delivery. Here’s a question you can ask her. “What helps you feel comfortable right now?” Give her a moment to answer. Then choose Explore the guide. See that first card? Choose Next. This one explains what’s happening and gives you one thing you can do. Look under What to Say. Try this out loud. “I will quiet the room and stay close. You focus on one breath at a time.” Want more ideas? Open Support Tools and look for the Labor Coaching Pack. You’ll find more prompts right there.",
-    seconds: 47,
-    keywords: "stages labor delivery conversation starters tools prompts coaching pack",
+    transcript: "You can use the Main Guide even before you sign in. Now imagine you’re home, and family wants to come over. Open Guide. Type “family wants to come over” into Find a topic. Choose Visitor Boundaries. In Support Tools, choose View support plan. Before you answer the family, ask her, “How would you like me to handle visits today?” Want to see that in Spanish, too? Choose Spanish under Also show in. The next prompt will remember your choice for this visit. If she wants to set visiting hours, choose that action. Then tap View my checklist. On your own device, you can keep the list until midnight. Tap Ask someone for help. Pick a language for the message. Make it your own, then preview it together. You choose who gets it in Messages.",
+    seconds: 57,
+    keywords: [
+      "after birth family wants to come over visitor boundaries support tools view support plan find a topic",
+      "bilingual prompts also show in view my checklist midnight ask someone for help message language Spanish",
+      "mi familia quiere venir visitas familiares buscar un tema ver plan de apoyo mostrar también en ver mi lista pedir ayuda a alguien idioma",
+      "ma famille veut venir visites chercher un sujet voir le plan de soutien afficher aussi en voir ma liste demander de l’aide demander un coup de main langue",
+      "fanmi m vle vin wè nou vizit chèche yon sijè gade plan sipò a montre l tou an gade lis mwen an mande èd mande yon moun èd lang",
+    ].join(" "),
   },
 ];
 
