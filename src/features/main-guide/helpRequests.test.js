@@ -1,18 +1,48 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dailyTasks } from './dailyFocus.js';
-import { helpRequests, suggestedRequestId } from './helpRequests.js';
+import { helpRequests, requestMessage, suggestedRequestId } from './helpRequests.js';
 
 test('curated requests have unique IDs and complete stand-alone translations', () => {
   assert.equal(helpRequests.length, 12);
   assert.equal(new Set(helpRequests.map(({ id }) => id)).size, helpRequests.length);
-  assert.equal(helpRequests[0].message.en, 'Could you bring dinner tomorrow so we can spend more time resting?');
+  assert.equal(requestMessage('dinner', 'en', 'tomorrow'), 'Could you bring dinner tomorrow so we can spend more time resting?');
   for (const request of helpRequests) {
     for (const locale of ['en', 'es', 'fr', 'ht']) {
       assert.ok(request.label[locale]?.trim());
       assert.ok(request.message[locale]?.trim());
     }
   }
+});
+
+test('each curated task has distinct, unmixed timing and task-specific copy in every language', () => {
+  const markers = {
+    en: ['today', 'tomorrow', 'this week'], es: ['hoy', 'mañana', 'esta semana'],
+    fr: ['aujourd’hui', 'demain', 'cette semaine'], ht: ['jodi a', 'demen', 'semèn sa a']
+  };
+  const taskWords = {
+    dinner: ['dinner', 'cena', 'dîner', 'manje'], laundry: ['laundry', 'ropa', 'lessive', 'rad'],
+    'short-visit': ['visit', 'visita', 'visite', 'vizit'], errands: ['store', 'tienda', 'magasin', 'magazen'],
+    tidying: ['tidy', 'ordenar', 'ranger', 'ranje'], ride: ['ride', 'llevarnos', 'conduire', 'woulib'],
+    dishes: ['dishes', 'platos', 'vaisselle', 'asyèt'], snack: ['snack', 'comer', 'collation', 'goute'],
+    space: ['text', 'escribirnos', 'message', 'mesaj'], encouragement: ['encouragement', 'ánimo', 'encouragement', 'ankourajman'],
+    'check-in': ['check in', 'escribirías', 'nouvelles', 'nouvèl'], general: ['hand', 'mano', 'main', 'koutmen']
+  };
+  const locales = ['en', 'es', 'fr', 'ht'];
+  for (const request of helpRequests) {
+    for (const [localeIndex, locale] of locales.entries()) {
+      const variants = ['today', 'tomorrow', 'week'].map(timing => requestMessage(request.id, locale, timing));
+      assert.equal(new Set(variants).size, 3, `${request.id} ${locale}`);
+      assert.equal(request.message[locale], variants[0]);
+      assert.equal(requestMessage(request.id, locale), variants[0]);
+      variants.forEach((message, index) => {
+        assert.ok(message.includes(taskWords[request.id][localeIndex]), `${request.id} ${locale} task`);
+        markers[locale].forEach((marker, markerIndex) => assert.equal(message.includes(marker), index === markerIndex, `${request.id} ${locale} ${marker}`));
+      });
+    }
+  }
+  assert.equal(requestMessage('unknown', 'en', 'tomorrow'), '');
+  assert.equal(requestMessage('dinner', 'en', 'invalid'), requestMessage('dinner', 'en', 'today'));
 });
 
 test('all daily suggestions use fixed backup requests ahead of any unrelated lesson', () => {

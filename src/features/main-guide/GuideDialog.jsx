@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useLayoutEffect, useRef } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, Languages, X } from 'lucide-react';
 
 // The public browser needs synchronous focus; static renders have no dialog to open.
 const useDialogLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -78,6 +78,22 @@ export function GuideSelect({ display, children, ...props }) {
       <ChevronDown size={18} aria-hidden="true" />
       <select {...props}>{children}</select>
     </span>
+  );
+}
+
+export function ConversationLanguage({ guide: { options, language, second, setSecond }, t }) {
+  return (
+    <label>
+      <Languages aria-hidden="true" size={19} />
+      {t('Also show in')}
+      <GuideSelect display={options.find(option => option.code === second)?.label || t('One language')}
+        value={second} onChange={event => setSecond(event.target.value)}>
+        <option value="">{t('One language')}</option>
+        {options.filter(option => option.code !== language).map(({ code, label }) => (
+          <option key={code} lang={code} value={code}>{label}</option>
+        ))}
+      </GuideSelect>
+    </label>
   );
 }
 

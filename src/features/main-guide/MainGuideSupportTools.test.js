@@ -10,7 +10,7 @@ import { dailyGuidance } from './dailyGuidance.js';
 import { checklistSummary, dailyTasks } from './dailyFocus.js';
 import { supportStages, welcomeCopy } from './publicGuide.js';
 
-let server, tools, reader, SupportPack, GuideActions, GuideSupportPlan, HelpRequest;
+let server, tools, reader, SupportPack, GuideActions, GuideSupportPlan, HelpRequest, DailyTask;
 const render = (component, props) => renderToStaticMarkup(createElement(component, props));
 const translateText = text => text;
 const guideData = { prenatal: { title: 'Prenatal Support' }, labor: { title: 'Labor' } };
@@ -33,6 +33,7 @@ before(async () => {
   GuideActions = (await load('GuideActions')).GuideActions;
   GuideSupportPlan = (await load('GuideSupportPlan')).default;
   HelpRequest = (await load('HelpRequest')).default;
+  DailyTask = (await load('DailyTask')).default;
 });
 after(() => server?.close());
 
@@ -184,6 +185,31 @@ test('urgent actions stay visible in quick answers and cannot become deferred ta
   assert.doesNotMatch(html, /Ask someone for help|<option lang="en"/);
 });
 
+test('daily task copy belongs to the selected languages and only the check toggles completion', () => {
+  const options = ['en', 'es', 'fr', 'ht'].map(code => ({ code, label: code }));
+  for (const { code: language } of options) {
+    const t = value => readerLabels[language]?.[value] || value;
+    for (const { code: second } of options) {
+      if (language === second) continue;
+      const task = dailyTasks.labor[0];
+      const html = render(GuideActions, {
+        options, language, second, translateText: t,
+        children: createElement(DailyTask, { language, task, checked: false, expanded: true, pinned: true, urgent: true, t })
+      });
+      assert.match(html, /class="guide-task-check" aria-pressed="false"/);
+      assert.match(html, /class="guide-how" aria-expanded="true"/);
+      assert.equal(html.match(/aria-pressed=/g).length, 1);
+      assert.equal(html.match(/<blockquote /g).length, 2);
+      for (const lang of [language, second]) {
+        assert.ok(html.includes(render('blockquote', { lang, children: createElement('q', null, dailyGuidance[lang][task.id].say) })));
+        assert.ok(html.includes(t('Copy phrase') + ': ' + lang));
+      }
+      assert.ok(html.includes(t('Also show in')));
+      assert.doesNotMatch(html, /guide-request-link/);
+    }
+  }
+});
+
 test('the four localized task editors offer a preview before any handoff', () => {
   for (const language of ['en', 'es', 'fr', 'ht']) {
     const t = value => readerLabels[language]?.[value] || value;
@@ -192,9 +218,16 @@ test('the four localized task editors offer a preview before any handoff', () =>
     assert.ok(html.includes(t('Message language')));
     assert.match(html, new RegExp('<textarea[^>]*lang="' + language + '"'));
     assert.ok(html.includes(t('Preview message')));
-    assert.ok(html.includes(t('Leave out private details. Closing discards your draft.')));
-    assert.equal(html.match(/<select/g).length, 2);
-    assert.equal(html.match(/<option /g).length, 12 + 4);
+    for (const label of ['When', 'Today', 'Tomorrow', 'This week',
+      'Each task, time and language has its own draft. Leave out private details.']) {
+      assert.ok(html.includes(t(label)));
+    }
+    for (const label of ['Completed', 'When', 'Today', 'Tomorrow', 'This week', 'Discard your edits?',
+      'Discarding clears all edits to this request.', 'Keep editing', 'Discard']) {
+      if (language !== 'en') assert.notEqual(t(label), label);
+    }
+    assert.equal(html.match(/<select/g).length, 3);
+    assert.equal(html.match(/<option /g).length, 12 + 3 + 4);
     assert.doesNotMatch(html, /sms:|mailto:|<form/);
   }
 });

@@ -5,7 +5,7 @@ import {
   House, MessageCircle, MessagesSquare, NotebookPen, Package, Search, ShieldCheck, Utensils, Wrench, X
 } from 'lucide-react';
 import GuideDialog, { GuideSelect, openFromButton } from './GuideDialog';
-import DailyTask, { usePhraseCopy } from './DailyTask';
+import DailyTask, { TaskCheck, usePhraseCopy } from './DailyTask';
 import { checklistSummary, dailyTasks, earlierTasks } from './dailyFocus';
 import { supportStages, welcomeCopy } from './publicGuide';
 import GuideSupportPlan, { CareTeamWarning } from './GuideSupportPlan';
@@ -176,7 +176,7 @@ export function GuideChecklistDialog(props) {
   );
 }
 
-function PartnerFocus({ checklist, checklistStage, language, onToggleTask, supportTasks, translateText: t, focusRef, urgent, dialog }) {
+function PartnerFocus({ checklist, checklistStage, language, onToggleTask, supportTasks, translateText: t, focusRef, urgent, dialog, active = true }) {
   const headingId = useId();
   const today = useGuideActions();
   const focus = today?.focus;
@@ -187,11 +187,29 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
   const earlier = earlierTasks.filter(task => checklist[task.id]);
   const { pinned, remaining, completed, total } = checklistSummary(supportTasks, checklist, focus);
   const ordered = pinned ? [pinned, ...remaining] : remaining;
-  const [expanded, setExpanded] = useState(null);
+  const panel = useRef(null);
+  const [expanded, setExpanded] = useState(() => active ? pinned?.id : null);
   const openTask = ordered.some(task => task.id === expanded) ? expanded : null;
-  useEffect(() => setExpanded(null), [checklistStage]);
+
+  // Only enter the saved focus when the checklist opens, never on a check or stage change.
+  useEffect(() => {
+    if (!active) return;
+    const chosen = panel.current.querySelector('.guide-chosen');
+    const target = chosen?.querySelector('h4') || (!dialog && focusRef.current);
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'nearest' });
+    const pane = chosen?.closest('.guide-dialog-body, [role="tabpanel"]');
+    if (!pane) return;
+    // Keep the stage and count in view if the full suggestion fits below them.
+    const top = panel.current.getBoundingClientRect().top;
+    const card = chosen.getBoundingClientRect();
+    const start = card.bottom - top + 8 <= pane.clientHeight ? top : card.top - 8;
+    pane.scrollTop += start - pane.getBoundingClientRect().top;
+  }, [active, dialog, focusRef]);
+
   return (
-    <section className="guide-focus" aria-labelledby={headingId} data-no-translate="true">
+    <section ref={panel} className="guide-focus" aria-labelledby={headingId} data-no-translate="true">
       <h3 id={headingId} hidden={dialog} ref={dialog ? null : focusRef} tabIndex={-1}>
         <CalendarCheck aria-hidden="true" />{t(focus || dialog ? 'Today’s checklist' : "Today's Partner Focus")}
       </h3>
@@ -199,7 +217,10 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
         <label className="guide-task-stage">
           {t('Suggestions for')}
           <GuideSelect display={labels[checklistStage][0]} value={checklistStage}
-            onChange={event => today.setStageOverride(event.target.value || null)}>
+            onChange={event => {
+              setExpanded(null);
+              today.setStageOverride(event.target.value || null);
+            }}>
             {supportStages.map(stage => <option key={stage} value={stage}>{labels[stage][0]}</option>)}
             {today.stageOverride && <option value="">{t('Follow the guide')}</option>}
           </GuideSelect>
@@ -212,11 +233,12 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
       {hasOtherChecks && <p className="guide-task-note">{t('Checks stay with each stage.')}</p>}
       {focus && !pinned && (
         <section className="guide-chosen">
-          <h4>{t('My focus today')}</h4>
-          <button type="button" aria-pressed={focus.done} onClick={() => today.setFocus({ ...focus, done: !focus.done })}>
-            <span><Check size={16} strokeWidth={3} aria-hidden="true" /></span>
-            {t(focus.action)}
-          </button>
+          <h4 tabIndex={-1}>{t('My focus today')}</h4>
+          <div className="guide-day-row">
+            <TaskCheck checked={focus.done} label={t(focus.action)} t={t}
+              onToggle={() => today.setFocus({ ...focus, done: !focus.done })} />
+            <span>{t(focus.action)}</span>
+          </div>
           <button type="button" onClick={() => { today.setFocus(null); focusRef.current.focus(); }}>
             {t('Remove focus')}
           </button>
@@ -334,10 +356,6 @@ function QuickTools(props) {
   const { completed, total } = checklistSummary(props.supportTasks, props.checklist, today?.focus);
   const { copy, copied, id, feedback } = usePhraseCopy(phrase, t);
 
-  useEffect(() => {
-    if (showChecklist) focusRef.current.focus();
-  }, [showChecklist]);
-
   return (
     <>
       <section className="guide-quick">
@@ -361,7 +379,7 @@ function QuickTools(props) {
         {feedback}
       </section>
       <div hidden={!showChecklist} id={checklistId}>
-        <PartnerFocus {...props} focusRef={focusRef} />
+        <PartnerFocus key={String(showChecklist)} {...props} active={showChecklist} focusRef={focusRef} />
       </div>
     </>
   );

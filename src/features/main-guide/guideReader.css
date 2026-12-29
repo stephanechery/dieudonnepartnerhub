@@ -417,13 +417,23 @@
   align-items: center;
   column-gap: .25rem;
 }
+.guide-day-row { grid-template-columns: 44px minmax(0,1fr); }
+.guide-day-row > span { font-size: .9375rem; font-weight: 600; color: var(--ink); }
 .guide-day-task:not(.guide-chosen) + .guide-day-task { border-block-start: 1px solid var(--guide-divider); }
-.guide-day-row .guide-how:not(.guide-primary), .guide-say-line button:not(.guide-primary) {
+.guide-day-row .guide-task-check:not(.guide-primary), .guide-say-line button:not(.guide-primary) {
   color: var(--accent);
   padding: 0;
   justify-content: center;
   height: 44px;
 }
+.guide-day-row .guide-how:not(.guide-primary) {
+  justify-content: space-between;
+  min-height: 44px;
+  gap: .375rem;
+  padding-inline: 0 .375rem;
+  color: var(--ink);
+}
+.guide-day-row .guide-how svg { flex: none; color: var(--accent); }
 .guide-day-row .guide-how[aria-expanded="true"] svg { transform: rotate(180deg); }
 .guide-day-detail {
   padding: .625rem .75rem .125rem;
@@ -587,6 +597,8 @@
   font-size: .9375rem;
   font-weight: 650;
 }
+.guide-day-language label { margin-block: .125rem .625rem; }
+.guide-day-language .guide-selector { width: 100%; }
 .guide-conversation > div p {
   margin-top: .75rem;
   padding: .75rem 1rem;
@@ -633,6 +645,12 @@
 .guide-request textarea { resize: vertical; min-height: 6rem; }
 .guide-request textarea[readonly] { background: var(--wash); }
 .guide-request > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.guide-request > .guide-request-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  align-items: end;
+}
 .guide-request .guide-primary { text-align: center; }
 .guide-request .guide-primary:disabled { background: var(--guide-marker); color: var(--ink); }
 .guide-request .guide-hint:empty { margin-top: -1rem; }
@@ -738,7 +756,7 @@ html:has(.guide-dialog[open]) { overflow: hidden; }
 .guide-pack > :first-child { font-size: 1.125rem; font-weight: 650; }
 .guide-pack h3 { font: 650 1.15rem/1.4 var(--display); margin-bottom: .35rem; color: var(--ink); }
 .guide-pack [data-pack-focus] { color: var(--accent); }
-.guide-focus h3:focus, .guide-pack [data-pack-focus]:focus-visible {
+.guide-focus h3:focus, .guide-chosen h4:focus-visible, .guide-pack [data-pack-focus]:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }

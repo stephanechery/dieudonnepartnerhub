@@ -1,11 +1,12 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Bookmark, Check, ChevronDown, Copy } from 'lucide-react';
 import { AskForHelp, useGuideActions } from './GuideActions';
+import { ConversationLanguage } from './GuideDialog';
 import { dailyGuidance } from './dailyGuidance';
 
 // Both the lesson phrase and an individual suggestion need an honest fallback
 // when clipboard permissions are unavailable. Never copy on open or on pin.
-export function usePhraseCopy(phrase, t) {
+export function usePhraseCopy(phrase, t, language) {
   const [state, setState] = useState('idle');
   const field = useRef(null);
   const id = useId();
@@ -36,29 +37,59 @@ export function usePhraseCopy(phrase, t) {
         {state === 'manual' && t('Select the phrase and copy it manually.')}
       </p>
       {state === 'manual' && (
-        <textarea readOnly rows={3} ref={field} value={phrase} aria-describedby={id} aria-label={t('Copy a phrase')} />
+        <textarea readOnly lang={language} rows={3} ref={field} value={phrase} aria-describedby={id} aria-label={t('Copy a phrase')} />
       )}
     </>
   );
   return { id, copy, copied: state === 'copied', feedback };
 }
 
-function TaskGuidance({ guidance, taskId, urgent, t }) {
-  const { id, copy, copied, feedback } = usePhraseCopy(guidance.say, t);
+function TaskPhrase({ phrase, language, label, secondary = false, t }) {
+  const { id, copy, copied, feedback } = usePhraseCopy(phrase, t, language);
+  const action = t('Copy phrase') + ': ' + label;
+  return (
+    <>
+      <div className="guide-say-line">
+        {secondary ? <strong lang={language}>{label}</strong> : <strong>{t('What to say')}</strong>}
+        <button type="button" aria-label={action} title={action} aria-describedby={id} onClick={copy}>
+          {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+        </button>
+      </div>
+      <blockquote lang={language}><q>{phrase}</q></blockquote>
+      {feedback}
+    </>
+  );
+}
+
+function TaskGuidance({ guidance, language, taskId, urgent, t }) {
+  const guide = useGuideActions();
+  const second = guide?.second;
+  const translated = dailyGuidance[second]?.[taskId]?.say;
+  const languageLabel = code => guide?.options?.find(option => option.code === code)?.label || code;
   return (
     <>
       <strong>{t('How to help')}</strong>
       <p>{guidance.how}</p>
-      <div className="guide-say-line">
-        <strong>{t('What to say')}</strong>
-        <button type="button" aria-label={t('Copy phrase')} title={t('Copy phrase')} aria-describedby={id} onClick={copy}>
-          {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-        </button>
+      <TaskPhrase phrase={guidance.say} language={language} label={languageLabel(language)} t={t} />
+      {guide?.options && (
+        <div className="guide-conversation guide-day-language">
+          <ConversationLanguage guide={guide} t={t} />
+        </div>
+      )}
+      <div aria-live="polite">
+        {translated && <TaskPhrase key={second} phrase={translated} language={second} label={languageLabel(second)} secondary t={t} />}
       </div>
-      <blockquote><q>{guidance.say}</q></blockquote>
-      {feedback}
       {!urgent && <AskForHelp taskId={taskId} />}
     </>
+  );
+}
+
+export function TaskCheck({ checked, onToggle, label, t }) {
+  return (
+    <button type="button" className="guide-task-check" onClick={onToggle} aria-pressed={checked}
+      aria-label={t('Completed') + ': ' + label}>
+      <span><Check size={16} strokeWidth={3} aria-hidden="true" /></span>
+    </button>
   );
 }
 
@@ -80,22 +111,20 @@ export default function DailyTask({ task, language, checked, pinned, expanded, o
 
   return (
     <li className={'guide-day-task' + (pinned ? ' guide-chosen' : '')}>
-      {pinned && <h4>{t('My focus today')}</h4>}
+      {pinned && <h4 tabIndex={-1}>{t('My focus today')}</h4>}
       <div className="guide-day-row">
-        <button type="button" onClick={onToggle} aria-pressed={checked}>
-          <span><Check size={16} strokeWidth={3} aria-hidden="true" /></span>
-          {label}
-        </button>
-        {guidance && (
+        <TaskCheck checked={checked} onToggle={onToggle} label={label} t={t} />
+        {guidance ? (
           <button type="button" className="guide-how" ref={trigger} aria-expanded={expanded}
             aria-controls={detailId} aria-label={t('Show me how') + ': ' + label} title={t('Show me how')} onClick={onExpand}>
+            {label}
             <ChevronDown aria-hidden="true" size={19} />
           </button>
-        )}
+        ) : <span>{label}</span>}
       </div>
       {guidance && (
         <div className="guide-day-detail" id={detailId} hidden={!expanded}>
-          {expanded && <TaskGuidance key={language} guidance={guidance} taskId={task.id} urgent={urgent || !today} t={t} />}
+          {expanded && <TaskGuidance key={language} language={language} guidance={guidance} taskId={task.id} urgent={urgent || !today} t={t} />}
         </div>
       )}
       {today && (pinned || expanded) && (
