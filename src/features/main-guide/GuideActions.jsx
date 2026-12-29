@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useId, useState } from 'react';
+import React, { createContext, useContext, useId, useRef, useState } from 'react';
 import { Bookmark, BookmarkCheck, ClipboardList, MessageSquarePlus } from 'lucide-react';
 import { canChooseAction, preparation } from './guideDay';
 import { suggestedRequestId } from './helpRequests';
@@ -24,12 +24,12 @@ export function GuideActions({ children, ...actions }) {
 }
 
 export function AskForHelp({ title, taskId }) {
-  const { focus, openRequest, translateText: t } = useGuideActions();
-  const action = !title || title === focus?.title ? focus?.action : null;
+  const { actions = [], openRequest, translateText: t } = useGuideActions();
+  const focus = title ? actions.find(entry => entry.title === title) : actions[0];
   return (
     <button type="button" className="guide-request-link" aria-haspopup="dialog" onClick={event => {
       event.currentTarget.focus({ preventScroll: true });
-      openRequest(suggestedRequestId(title || focus?.title, action, taskId || (!title && focus?.taskId)));
+      openRequest(suggestedRequestId(title || focus?.title, focus?.action, taskId || (!title && focus?.taskId)));
     }}>
       <MessageSquarePlus size={19} aria-hidden="true" />{t('Ask someone for help')}
     </button>
@@ -41,37 +41,30 @@ export function LessonActions({ item, translateText: t, ordered = false }) {
   const hint = useId();
   const List = ordered ? 'ol' : 'ul';
   const tasks = item.term ? item.partnerTips : item.checklist;
-  const focus = today?.focus;
+  const list = useRef(null);
+  const actions = today?.actions || [];
+  const canChoose = today && !item.term;
   const title = item.isEmergency ? null : item.title;
   const choose = action => {
-    const selected = focus?.action === action && focus.title === title;
+    const selected = actions.some(entry => entry.action === action);
     return (
-      <>
-        <button type="button" className="guide-pin" aria-pressed={selected} aria-describedby={hint}
-          onClick={() => today.setFocus(selected ? null : { title, action, done: false })}>
-          <span>{t(action)}</span>
-          {selected ? <BookmarkCheck size={21} aria-hidden="true" /> : <Bookmark size={20} aria-hidden="true" />}
-        </button>
-        {selected && (
-          <button type="button" className="guide-open-checklist" aria-haspopup="dialog" onClick={event => {
-            const trigger = event.currentTarget;
-            trigger.focus({ preventScroll: true });
-            today.setChecklistDialog({ urgent: item.isEmergency, fallback: trigger.previousElementSibling });
-          }}>
-            <ClipboardList size={18} aria-hidden="true" />{t('View my checklist')}
-          </button>
-        )}
-      </>
+      <button type="button" className="guide-pin" aria-pressed={selected} aria-describedby={hint}
+        onClick={() => today.setSelected({ title, action, done: false }, !selected)}>
+        <span>{t(action)}</span>
+        {selected ? <BookmarkCheck size={21} aria-hidden="true" /> : <Bookmark size={20} aria-hidden="true" />}
+      </button>
     );
   };
-  const canChoose = today && !item.term;
-  const hasFocus = focus && focus.title === title;
-  const status = hasFocus ? 'Added to today’s checklist. Select again to remove.'
-    : focus ? 'Choose one to replace your focus for today.' : 'Choose one for today’s checklist.';
+  const instructions = canChoose && (
+    <p className="guide-hint" id={hint}>
+      {item.isEmergency && t('For preparation only') + ' · '}
+      {t('Choose actions for today’s checklist. Select again to remove.')}
+    </p>
+  );
   return (
     <>
-      {canChoose && !item.isEmergency && <p className="guide-hint" id={hint} role="status">{t(status)}</p>}
-      <List className={canChoose && !item.isEmergency ? 'guide-choices' : undefined}>
+      {!item.isEmergency && instructions}
+      <List ref={item.isEmergency ? null : list} className={canChoose && !item.isEmergency ? 'guide-choices' : undefined}>
         {tasks.map(action => {
           const value = t(action);
           return (
@@ -82,10 +75,24 @@ export function LessonActions({ item, translateText: t, ordered = false }) {
         })}
       </List>
       {canChoose && item.isEmergency && (
-        <div className="guide-prepare">
-          <p className="guide-hint" id={hint} role="status">{t('For preparation only')} · {t(status)}</p>
+        <div ref={list} className="guide-prepare">
+          {instructions}
           {choose(preparation)}
         </div>
+      )}
+      {canChoose && (
+        <>
+          <span className="sr-only" role="status">{t('On your checklist: {count}').replace('{count}', actions.length)}</span>
+          {actions.length > 0 && (
+            <button type="button" className="guide-open-checklist" aria-haspopup="dialog" onClick={event => {
+              event.currentTarget.focus({ preventScroll: true });
+              const fallback = list.current.querySelector('.guide-pin[aria-pressed="true"]') || list.current.querySelector('.guide-pin');
+              today.setChecklistDialog({ urgent: item.isEmergency, fallback });
+            }}>
+              <ClipboardList size={18} aria-hidden="true" />{t('View my checklist')} ({actions.length})
+            </button>
+          )}
+        </>
       )}
     </>
   );

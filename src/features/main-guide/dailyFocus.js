@@ -36,17 +36,45 @@ export const dailyTasks = {
 
 const suggestions = Object.values(dailyTasks).flat();
 
-// A pinned suggestion has one checkmark, even when it moves between stages.
-// A distinct lesson focus or a focus from another stage is an extra item.
-export function checklistSummary(tasks, checklist, focus) {
-  const pinned = suggestions.find(task => task.id === focus?.taskId);
-  const remaining = pinned ? tasks.filter(task => task.id !== pinned.id) : tasks;
-  const focusDone = pinned ? checklist[pinned.id] : focus?.done;
+// Identify a guide action by its source wording, not its card or translation.
+// The same preparation step can appear on several cards.
+export const actionKey = entry => entry.taskId ? 'task:' + entry.taskId : 'lesson:' + entry.action;
+
+export function selectAction(actions, entry, selected) {
+  const key = actionKey(entry);
+  const exists = actions.some(item => actionKey(item) === key);
+  if (exists === selected) return actions;
+  return selected ? [...actions, entry] : actions.filter(item => actionKey(item) !== key);
+}
+
+// Keep the priority at the head of the list. Removing or un-starring it never
+// promotes another item. A stale action in another tab cannot add itself back.
+export function prioritizeAction(actions, entry, enabled) {
+  const item = actions.find(value => actionKey(value) === actionKey(entry));
+  if (!item || Boolean(item.priority) === enabled) return actions;
+  const others = actions.filter(value => value !== item).map(value => {
+    if (!value.priority) return value;
+    const { priority, ...rest } = value;
+    return rest;
+  });
+  const { priority, ...plain } = item;
+  return [enabled ? { ...plain, priority: true } : plain, ...others];
+}
+
+// Suggestions always use their stage's checkmark, even if selected in a
+// different stage. Count the full list, including collapsed actions, once.
+export function checklistSummary(tasks, checklist, actions = []) {
+  const selected = actions.map(entry => {
+    const task = suggestions.find(task => task.id === entry.taskId);
+    return { entry, task, checked: task ? Boolean(checklist[task.id]) : entry.done };
+  });
+  const chosenIds = new Set(actions.map(entry => entry.taskId));
+  const remaining = tasks.filter(task => !chosenIds.has(task.id));
   return {
-    pinned,
+    selected,
     remaining,
-    total: remaining.length + (focus ? 1 : 0),
-    completed: remaining.filter(task => checklist[task.id]).length + (focusDone ? 1 : 0)
+    total: remaining.length + selected.length,
+    completed: remaining.filter(task => checklist[task.id]).length + selected.filter(item => item.checked).length
   };
 }
 

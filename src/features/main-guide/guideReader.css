@@ -397,7 +397,7 @@
 .guide-focus progress::-webkit-progress-bar { background: var(--guide-marker); }
 .guide-focus progress::-webkit-progress-value { background: var(--button); }
 .guide-focus progress::-moz-progress-bar { background: var(--button); }
-.guide-focus button span {
+.guide-focus .guide-task-check span {
   display: grid;
   place-items: center;
   flex: none;
@@ -407,9 +407,9 @@
   border-radius: 50%;
   color: var(--on-button);
 }
-.guide-focus button[aria-pressed="true"] span { border-color: var(--button); background: var(--button); }
-.guide-focus .guide-day-row button[aria-pressed="true"] { color: var(--ink); }
-.guide-focus button[aria-pressed="false"] svg { opacity: 0; }
+.guide-focus .guide-task-check[aria-pressed="true"] span { border-color: var(--button); background: var(--button); }
+.guide-focus .guide-day-row .guide-task-check[aria-pressed="true"] { color: var(--ink); }
+.guide-focus .guide-task-check[aria-pressed="false"] svg { opacity: 0; }
 .guide-day-tasks { margin: 0; padding: 0; list-style: none; }
 .guide-day-row, .guide-say-line {
   display: grid;
@@ -418,8 +418,7 @@
   column-gap: .25rem;
 }
 .guide-day-row { grid-template-columns: 44px minmax(0,1fr); }
-.guide-day-row > span { font-size: .9375rem; font-weight: 600; color: var(--ink); }
-.guide-day-task:not(.guide-chosen) + .guide-day-task { border-block-start: 1px solid var(--guide-divider); }
+.guide-day-task + .guide-day-task { border-block-start: 1px solid var(--guide-divider); }
 .guide-day-row .guide-task-check:not(.guide-primary), .guide-say-line button:not(.guide-primary) {
   color: var(--accent);
   padding: 0;
@@ -575,6 +574,7 @@
 .guide-plan .guide-request-link, .guide-expand { margin-block-start: .625rem; }
 .guide-expand { justify-content: center; width: 100%; border: 1px solid var(--accent); }
 .guide-tools .guide-chosen {
+  container: chosen / inline-size;
   background: var(--wash);
   margin-block: .75rem .375rem;
   border: 0;
@@ -582,11 +582,37 @@
   padding: .65rem .55rem .25rem;
 }
 .guide-chosen h4 { color: var(--accent); font: 700 1rem/1.4 var(--display); margin-inline-start: .4rem; }
-.guide-tools .guide-chosen > button:last-child, .guide-tools .guide-request-link:not(.guide-primary) {
+.guide-chosen .guide-hint { margin: .125rem .4rem .375rem; }
+.guide-chosen .guide-day-row { grid-template-columns: 44px minmax(0, 1fr) auto; }
+.guide-chosen .guide-day-row:not(:has(.guide-how)) .guide-task-check {
+  grid-column: 1 / 3;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: .25rem;
+  height: auto;
+  padding: .5rem 0;
+  color: var(--ink);
+}
+.guide-chosen .guide-task-check span { justify-self: center; }
+.guide-action-controls { display: flex; gap: .25rem; justify-self: end; }
+.guide-action-controls button:not(.guide-primary) {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+  color: var(--guide-muted);
+}
+.guide-action-controls .guide-star[aria-pressed="true"] { color: var(--accent); background: var(--paper); }
+.guide-tools .guide-show-actions:not(.guide-primary), .guide-tools .guide-request-link:not(.guide-primary) {
   color: var(--accent);
   font-weight: 750;
 }
-.guide-tools .guide-chosen > button:last-child { width: auto; font-size: .875rem; }
+.guide-tools .guide-show-actions:not(.guide-primary) { justify-content: center; gap: .375rem; }
+.guide-show-actions[aria-expanded="true"] svg { transform: rotate(180deg); }
+.guide-chosen + .guide-task-stage { color: var(--ink); margin-block-start: 1rem; }
+@container chosen (max-width: 18rem) {
+  .guide-chosen .guide-day-row { grid-template-columns: 44px minmax(0, 1fr); }
+  .guide-action-controls { grid-column: 1 / -1; }
+}
 .guide-conversation label {
   display: flex;
   gap: .5rem;
@@ -858,8 +884,8 @@ html:has(.guide-dialog[open]) { overflow: hidden; }
     gap: .3rem;
     padding-inline: .125rem;
   }
-  .guide-focus button span { width: 1rem; height: 1rem; }
-  .guide-tools .guide-day-task.guide-chosen, .guide-day-detail { padding-inline: .25rem; }
+  .guide-focus .guide-task-check span { width: 1rem; height: 1rem; }
+  .guide-tools .guide-chosen, .guide-day-detail { padding-inline: .25rem; }
   .guide-day-task .guide-day-row { column-gap: 0; }
   .guide-day-detail .guide-request-link:not(.guide-primary), .guide-tools .guide-task-pin:not(.guide-primary) { gap: .25rem; }
   .guide-instructions .guide-choices li { padding-inline-start: 0; }
@@ -883,9 +909,9 @@ html:has(.guide-dialog[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .guide-focus button svg { transition: opacity 160ms, scale 180ms, filter 180ms; transition-timing-function: cubic-bezier(.2,0,0,1); }
-  .guide-focus button[aria-pressed="false"] svg { scale: .25; filter: blur(4px); }
+  .guide-focus .guide-task-check[aria-pressed="false"] svg { scale: .25; filter: blur(4px); }
   .guide-primary { transition: scale 140ms cubic-bezier(.2,0,0,1); }
-  .guide-primary:enabled:active { scale: .96; }
+  .guide-primary:enabled:active, .guide-action-controls button:active, .guide-pin:active { scale: .96; }
 }
 @media (forced-colors: active) {
   .guide-remember input { appearance: auto; }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { actionKey, prioritizeAction, selectAction } from './dailyFocus.js';
 import { dayKeys, emptyDay, guideChoices, midnight, readDay, writeDay } from './guideDay.js';
 
 export function useGuideDay(guide) {
@@ -65,7 +66,15 @@ export function useGuideDay(guide) {
     ...day,
     setRemember: remember => update(() => ({ remember })),
     setStageOverride: stageOverride => update(() => ({ stageOverride })),
-    setFocus: focus => update(() => ({ focus })),
+    setSelected: (entry, selected) => update(({ actions }) => ({
+      actions: selectAction(actions, entry, selected)
+    })),
+    setPriority: (entry, enabled) => update(({ actions }) => ({
+      actions: prioritizeAction(actions, entry, enabled)
+    })),
+    setActionDone: (entry, done) => update(({ actions }) => ({
+      actions: actions.map(item => actionKey(item) === actionKey(entry) ? { ...item, done } : item)
+    })),
     onToggleTask: id => update(({ checklist }) => ({ checklist: { ...checklist, [id]: !checklist[id] } }))
   };
 }

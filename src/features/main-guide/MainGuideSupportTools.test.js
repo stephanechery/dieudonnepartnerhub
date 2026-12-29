@@ -64,29 +64,29 @@ test('checklist progress is independent of reading position and matches checked 
   }
 });
 
-test('search is inside the outline, and one optional focus counts independently from the five daily tasks', () => {
+test('search is inside the outline, and a selected action counts independently from the five daily tasks', () => {
   for (const done of [true, false]) {
     const focus = { title: 'Two', action: 'Help', done };
     const html = render(GuideActions, {
-      focus, translateText,
+      actions: [focus], translateText,
       children: createElement(tools.MainGuideDesktopPane, { ...props, mode: 'support' })
     });
     assert.match(html, /role="search"[\s\S]*type="search"[^>]*aria-label="Find a topic"/);
     assert.equal(html.match(/class="guide-chosen"/g).length, 1);
     assert.ok(html.includes('value="' + (done ? 2 : 1) + '" max="3"'));
-    assert.match(html, /Remove focus/);
+    assert.match(html, /Remove from my actions/);
     assert.match(html, /Ask someone for help/);
     assert.doesNotMatch(html, /sms:|<textarea/);
   }
 });
 
-test('each localized checklist shows only active tasks and the personal focus, with earlier work separate', () => {
+test('each localized checklist shows only active tasks and the personal actions, with earlier work separate', () => {
   for (const language of ['en', 'es', 'fr', 'ht']) {
     const t = text => readerLabels[language]?.[text] || text;
     for (const stage of supportStages) {
       const checklist = { water: true, offerSnack: true, encourage: true, coping: true };
       const html = render(GuideActions, {
-        focus: { title: 'Two', action: 'Help', done: true }, stageOverride: stage, translateText: t,
+        actions: [{ title: 'Two', action: 'Help', done: true }], stageOverride: stage, translateText: t,
         children: createElement(tools.MainGuideDesktopPane, {
           ...props, mode: 'support', language, translateText: t, checklistStage: stage,
           supportTasks: dailyTasks[stage], checklist
@@ -94,7 +94,7 @@ test('each localized checklist shows only active tasks and the personal focus, w
       });
       assert.ok(html.includes('value="2" max="6"'));
       assert.ok(html.includes('role="status">2 ' + welcomeCopy[language].of + ' 6'));
-      assert.ok(html.includes(t('Suggestions for')));
+      assert.ok(html.includes(t('Suggested actions')));
       assert.ok(html.includes(t('Follow the guide')));
       assert.ok(html.includes(t('Earlier today') + ' (1)'));
       assert.ok(html.includes(t('Checks stay with each stage.')));
@@ -113,13 +113,13 @@ test('moving a checked suggestion between lists never duplicates it or changes i
       const checklist = { [task.id]: true };
       const focus = { taskId: task.id };
       for (const shown of supportStages) {
-        const summary = checklistSummary(dailyTasks[shown], checklist, focus);
+        const summary = checklistSummary(dailyTasks[shown], checklist, [focus]);
         assert.equal(summary.completed, 1);
         assert.equal(summary.total, shown === stage ? 5 : 6);
-        assert.equal(summary.pinned.id, task.id);
+        assert.equal(summary.selected[0].task.id, task.id);
         assert.ok(!summary.remaining.some(other => other.id === task.id));
-        assert.equal(checklistSummary(dailyTasks[shown], {}, focus).completed, 0);
-        assert.equal(checklistSummary(dailyTasks[shown], checklist, null).completed, shown === stage ? 1 : 0);
+        assert.equal(checklistSummary(dailyTasks[shown], {}, [focus]).completed, 0);
+        assert.equal(checklistSummary(dailyTasks[shown], checklist, []).completed, shown === stage ? 1 : 0);
       }
     }
   }
@@ -132,13 +132,13 @@ test('daily suggestions keep a single localized row with optional guidance and a
       const tasks = dailyTasks[stage];
       const taskId = tasks[2].id;
       const html = render(GuideActions, {
-        focus: { taskId }, translateText: t, language,
+        actions: [{ taskId }], translateText: t, language,
         children: createElement(tools.MainGuideDesktopPane, {
           ...props, mode: 'support', language, translateText: t, checklistStage: stage,
           supportTasks: tasks, checklist: { [taskId]: true }
         })
       });
-      assert.equal(html.match(/class="guide-day-task guide-chosen"/g)?.length, 1);
+      assert.equal(html.match(/class="guide-chosen"/g)?.length, 1);
       assert.equal(html.match(/class="guide-how"/g)?.length, 5);
       assert.equal(html.match(/aria-pressed="true"/g)?.length, 1);
       assert.ok(html.includes('value="1" max="5"'));
@@ -151,6 +151,48 @@ test('daily suggestions keep a single localized row with optional guidance and a
           assert.ok(!html.includes(text));
           if (language !== 'en') assert.notEqual(text, dailyGuidance.en[id][field]);
         }
+      }
+    }
+  }
+});
+
+test('multiple card choices share one shortcut, and collapsed actions still count in every language', () => {
+  for (const language of ['en', 'es', 'fr', 'ht']) {
+    const t = label => readerLabels[language]?.[label] || label;
+    const actions = [
+      { title: 'Two', action: 'Help', done: false, priority: true },
+      { title: 'One', action: 'Listen', done: true },
+      { taskId: 'touch' },
+      { title: 'Two', action: 'Hidden action', done: true }
+    ];
+    const context = { language, translateText: t, actions };
+    const item = { title: 'Two', checklist: ['Help', 'Listen', 'Hidden action', 'New action'] };
+    const sections = [{ kind: 'help', name: 'Ways to help', actions: item.checklist }];
+    const plan = render(GuideActions, { ...context,
+      children: createElement(GuideSupportPlan, { item, sections, translateText: t })
+    });
+    assert.equal(plan.match(/class="guide-pin" aria-pressed="true"/g)?.length, 3);
+    assert.equal(plan.match(/class="guide-open-checklist"/g)?.length, 1);
+    assert.ok(plan.includes(t('Choose actions for today’s checklist. Select again to remove.')));
+    assert.ok(plan.includes(t('On your checklist: {count}').replace('{count}', 4)));
+    const html = render(GuideActions, { ...context,
+      children: createElement(tools.MainGuideDesktopPane, { ...props, mode: 'support', language, translateText: t,
+        checklistStage: 'labor', supportTasks: dailyTasks.labor, checklist: { touch: true } })
+    });
+    assert.ok(html.includes('value="3" max="8"'));
+    assert.ok(html.includes(t('My actions today') + ' (4)'));
+    assert.ok(html.includes(t('Star one action to keep it first.')));
+    assert.equal(html.match(/class="guide-star"/g)?.length, 3);
+    assert.equal(html.match(/class="guide-star"[^>]*aria-pressed="true"/g)?.length, 1);
+    assert.equal(html.match(/class="guide-remove"/g)?.length, 3);
+    assert.ok(html.includes(t('Show all ({count})').replace('{count}', 4)));
+    assert.doesNotMatch(html, /Hidden action/);
+    if (language !== 'en') {
+      for (const label of ['My actions today', 'Suggested actions', 'Add to my actions', 'Remove from my actions',
+        'Priority', 'Star one action to keep it first.', 'Show all ({count})', 'Show fewer',
+        'Choose actions for today’s checklist. Select again to remove.', 'On your checklist: {count}']) {
+        assert.notEqual(t(label), label);
+        assert.deepEqual(t(label).match(/{count}/g), label.match(/{count}/g));
       }
     }
   }
@@ -194,11 +236,12 @@ test('daily task copy belongs to the selected languages and only the check toggl
       const task = dailyTasks.labor[0];
       const html = render(GuideActions, {
         options, language, second, translateText: t,
-        children: createElement(DailyTask, { language, task, checked: false, expanded: true, pinned: true, urgent: true, t })
+        children: createElement(DailyTask, { language, task, checked: false, expanded: true, entry: { taskId: task.id }, urgent: true, t })
       });
       assert.match(html, /class="guide-task-check" aria-pressed="false"/);
       assert.match(html, /class="guide-how" aria-expanded="true"/);
-      assert.equal(html.match(/aria-pressed=/g).length, 1);
+      assert.equal(html.match(/class="guide-task-check" aria-pressed=/g).length, 1);
+      assert.match(html, /class="guide-star"[^>]*aria-pressed="false"/);
       assert.equal(html.match(/<blockquote /g).length, 2);
       for (const lang of [language, second]) {
         assert.ok(html.includes(render('blockquote', { lang, children: createElement('q', null, dailyGuidance[lang][task.id].say) })));

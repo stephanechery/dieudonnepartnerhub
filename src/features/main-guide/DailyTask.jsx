@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Bookmark, Check, ChevronDown, Copy } from 'lucide-react';
+import { Bookmark, Check, ChevronDown, Copy, Star, X } from 'lucide-react';
 import { AskForHelp, useGuideActions } from './GuideActions';
 import { ConversationLanguage } from './GuideDialog';
 import { dailyGuidance } from './dailyGuidance';
@@ -84,56 +84,54 @@ function TaskGuidance({ guidance, language, taskId, urgent, t }) {
   );
 }
 
-export function TaskCheck({ checked, onToggle, label, t }) {
+function TaskCheck({ checked, onToggle, label, t, showLabel }) {
   return (
     <button type="button" className="guide-task-check" onClick={onToggle} aria-pressed={checked}
       aria-label={t('Completed') + ': ' + label}>
       <span><Check size={16} strokeWidth={3} aria-hidden="true" /></span>
+      {showLabel && label}
     </button>
   );
 }
 
-export default function DailyTask({ task, language, checked, pinned, expanded, onExpand, onToggle, onFocus, urgent, t }) {
+export default function DailyTask({ task, entry, language, checked, expanded, onExpand, onToggle, onSelect, onPriority, urgent, t }) {
   const today = useGuideActions();
-  const guidance = dailyGuidance[language]?.[task.id];
-  const label = t(task.label);
+  const guidance = task && dailyGuidance[language]?.[task.id];
+  const label = t(task?.label || entry.action);
   const detailId = useId();
-  const trigger = useRef(null);
-  const moving = useRef(false);
-
-  useEffect(() => {
-    if (moving.current) {
-      moving.current = false;
-      trigger.current.focus({ preventScroll: true });
-      trigger.current.scrollIntoView({ block: 'nearest' });
-    }
-  }, [pinned]);
 
   return (
-    <li className={'guide-day-task' + (pinned ? ' guide-chosen' : '')}>
-      {pinned && <h4 tabIndex={-1}>{t('My focus today')}</h4>}
+    <li className="guide-day-task">
       <div className="guide-day-row">
-        <TaskCheck checked={checked} onToggle={onToggle} label={label} t={t} />
-        {guidance ? (
-          <button type="button" className="guide-how" ref={trigger} aria-expanded={expanded}
+        <TaskCheck checked={checked} onToggle={onToggle} label={label} t={t} showLabel={!guidance} />
+        {guidance && (
+          <button type="button" className="guide-how" aria-expanded={expanded}
             aria-controls={detailId} aria-label={t('Show me how') + ': ' + label} title={t('Show me how')} onClick={onExpand}>
             {label}
             <ChevronDown aria-hidden="true" size={19} />
           </button>
-        ) : <span>{label}</span>}
+        )}
+        {entry && (
+          <div className="guide-action-controls">
+            <button type="button" className="guide-star" aria-label={t('Priority') + ': ' + label}
+              title={t('Priority')} aria-pressed={Boolean(entry.priority)} onClick={onPriority}>
+              <Star size={20} fill={entry.priority ? 'currentColor' : 'none'} aria-hidden="true" />
+            </button>
+            <button type="button" className="guide-remove" aria-label={t('Remove from my actions') + ': ' + label}
+              title={t('Remove from my actions')} onClick={onSelect}>
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
       {guidance && (
         <div className="guide-day-detail" id={detailId} hidden={!expanded}>
           {expanded && <TaskGuidance key={language} language={language} guidance={guidance} taskId={task.id} urgent={urgent || !today} t={t} />}
         </div>
       )}
-      {today && (pinned || expanded) && (
-        <button type="button" className="guide-task-pin" onClick={() => {
-          moving.current = true;
-          onFocus();
-        }}>
-          {!pinned && <Bookmark size={17} aria-hidden="true" />}
-          {t(pinned ? 'Remove focus' : today.focus ? 'Replace my focus' : 'Make this my focus')}
+      {today && !entry && expanded && (
+        <button type="button" className="guide-task-pin" onClick={onSelect}>
+          <Bookmark size={17} aria-hidden="true" />{t('Add to my actions')}
         </button>
       )}
     </li>
