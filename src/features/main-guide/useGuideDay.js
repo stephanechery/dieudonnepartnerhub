@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { emptyDay, guideChoices, guideDayKey, midnight, readDay, writeDay } from './guideDay.js';
+import { emptyDay, guideChoices, guideDayKey, midnight, previousDayKey, readDay, writeDay } from './guideDay.js';
 
 export function useGuideDay(guide) {
   // Guide source IDs are locale independent and fixed for the life of this page.
@@ -21,7 +21,7 @@ export function useGuideDay(guide) {
       timer = setTimeout(sync, Math.max(1, until - Date.now()));
     }
     function changed(event) {
-      if (event.key === guideDayKey || event.key === null) sync();
+      if (event.key === guideDayKey || event.key === previousDayKey || event.key === null) sync();
     }
     sync();
     window.addEventListener('storage', changed);
@@ -39,13 +39,15 @@ export function useGuideDay(guide) {
   function update(change) {
     const until = midnight();
     const current = day.until === until ? day : emptyDay(until);
-    const next = { ...current, ...change(current) };
+    let next = { ...current, ...change(current) };
     const opting = next.remember !== current.remember;
     if (next.remember && !opting) {
       // A second tab may have opted out before its storage event arrived.
       const saved = readDay(choices, window, until);
       if (saved === null) return setDay(emptyDay(until));
       if (!saved) return setDay({ ...next, remember: false, problem: 'clear' });
+      // Apply the edit to the latest checks, even before the storage event.
+      next = { ...saved, ...change(saved) };
     }
     if (opting || next.remember) {
       if (!writeDay(choices, next, window, until)) {
@@ -62,6 +64,7 @@ export function useGuideDay(guide) {
   return {
     ...day,
     setRemember: remember => update(() => ({ remember })),
+    setStageOverride: stageOverride => update(() => ({ stageOverride })),
     setFocus: focus => update(() => ({ focus })),
     onToggleTask: id => update(({ checklist }) => ({ checklist: { ...checklist, [id]: !checklist[id] } }))
   };

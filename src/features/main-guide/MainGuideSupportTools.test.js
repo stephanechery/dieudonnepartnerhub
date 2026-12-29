@@ -6,6 +6,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { readerLabels } from './readerLabels.js';
+import { dailyTasks } from './dailyFocus.js';
+import { supportStages, welcomeCopy } from './publicGuide.js';
 
 let server, tools, reader, SupportPack, GuideActions, GuideSupportPlan, HelpRequest;
 const render = (component, props) => renderToStaticMarkup(createElement(component, props));
@@ -72,6 +74,32 @@ test('search is inside the outline, and one optional focus counts independently 
     assert.match(html, /Remove focus/);
     assert.match(html, /Ask someone for help/);
     assert.doesNotMatch(html, /sms:|<textarea/);
+  }
+});
+
+test('each localized checklist shows only active tasks and the personal focus, with earlier work separate', () => {
+  for (const language of ['en', 'es', 'fr', 'ht']) {
+    const t = text => readerLabels[language]?.[text] || text;
+    for (const stage of supportStages) {
+      const checklist = { water: true, offerSnack: true, encourage: true, coping: true };
+      const html = render(GuideActions, {
+        focus: { title: 'Two', action: 'Help', done: true }, stageOverride: stage, translateText: t,
+        children: createElement(tools.MainGuideDesktopPane, {
+          ...props, mode: 'support', language, translateText: t, checklistStage: stage,
+          supportTasks: dailyTasks[stage], checklist
+        })
+      });
+      assert.ok(html.includes('value="2" max="6"'));
+      assert.ok(html.includes('role="status">2 ' + welcomeCopy[language].of + ' 6'));
+      assert.ok(html.includes(t('Suggestions for')));
+      assert.ok(html.includes(t('Follow the guide')));
+      assert.ok(html.includes(t('Earlier today') + ' (1)'));
+      assert.ok(html.includes(t('Checks stay with each stage.')));
+      assert.ok(html.includes('value="' + stage + '" selected="">' + welcomeCopy[language][stage][0].replace('&', '&amp;')));
+      for (const group of supportStages) {
+        for (const { label } of dailyTasks[group]) assert.equal(html.includes(t(label)), group === stage, label);
+      }
+    }
   }
 });
 

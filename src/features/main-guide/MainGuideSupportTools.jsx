@@ -4,7 +4,9 @@ import {
   ChevronRight, CircleHelp, ClipboardList, Droplets, HandHeart, Heart, HeartHandshake,
   House, MessageCircle, MessagesSquare, NotebookPen, Package, Search, ShieldCheck, Utensils, Wrench, X
 } from 'lucide-react';
-import GuideDialog, { openFromButton } from './GuideDialog';
+import GuideDialog, { GuideSelect, openFromButton } from './GuideDialog';
+import { dailyTasks, earlierTasks } from './dailyFocus';
+import { supportStages, welcomeCopy } from './publicGuide';
 import GuideSupportPlan, { CareTeamWarning } from './GuideSupportPlan';
 import { lessonSupport, termDefinition } from './lessonSupport';
 import { cardsForStage } from './publicReader';
@@ -173,10 +175,15 @@ export function GuideChecklistDialog(props) {
   );
 }
 
-function PartnerFocus({ checklist, onToggleTask, supportTasks, translateText: t, focusRef, urgent, dialog }) {
+function PartnerFocus({ checklist, checklistStage, language, onToggleTask, supportTasks, translateText: t, focusRef, urgent, dialog }) {
   const headingId = useId();
   const today = useGuideActions();
   const focus = today?.focus;
+  const labels = welcomeCopy[language] || welcomeCopy.en;
+  const hasOtherChecks = supportStages.some(stage =>
+    stage !== checklistStage && dailyTasks[stage].some(task => checklist[task.id])
+  );
+  const earlier = earlierTasks.filter(task => checklist[task.id]);
   const total = supportTasks.length + (focus ? 1 : 0);
   const completed = supportTasks.filter(task => checklist[task.id]).length + (focus?.done ? 1 : 0);
   return (
@@ -184,10 +191,21 @@ function PartnerFocus({ checklist, onToggleTask, supportTasks, translateText: t,
       <h3 id={headingId} hidden={dialog} ref={dialog ? null : focusRef} tabIndex={-1}>
         <CalendarCheck aria-hidden="true" />{t(focus || dialog ? 'Today’s checklist' : "Today's Partner Focus")}
       </h3>
+      {checklistStage && (
+        <label className="guide-task-stage">
+          {t('Suggestions for')}
+          <GuideSelect display={labels[checklistStage][0]} value={checklistStage}
+            onChange={event => today.setStageOverride(event.target.value || null)}>
+            {supportStages.map(stage => <option key={stage} value={stage}>{labels[stage][0]}</option>)}
+            {today.stageOverride && <option value="">{t('Follow the guide')}</option>}
+          </GuideSelect>
+        </label>
+      )}
       <div ref={dialog ? focusRef : null} tabIndex={dialog ? -1 : undefined}>
         <progress aria-labelledby={headingId} value={completed} max={total} />
-        <span role="status">{completed} {t('of')} {total}</span>
+        <span role="status">{completed} {labels.of} {total}</span>
       </div>
+      {hasOtherChecks && <p className="guide-task-note">{t('Checks stay with each stage.')}</p>}
       {focus && (
         <section className="guide-chosen">
           <h4>{t('My focus today')}</h4>
@@ -211,6 +229,12 @@ function PartnerFocus({ checklist, onToggleTask, supportTasks, translateText: t,
           {t(task.label)}
         </button>
       ))}
+      {earlier.length > 0 && (
+        <details className="guide-earlier">
+          <summary>{t('Earlier today')} ({earlier.length})</summary>
+          <ul>{earlier.map(task => <li key={task.id}>{t(task.label)}</li>)}</ul>
+        </details>
+      )}
       {today && (
         <>
           <label className="guide-remember">

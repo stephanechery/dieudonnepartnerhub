@@ -342,6 +342,37 @@
   margin-bottom: .6rem;
 }
 .guide-tools h3 svg, .guide-builder button:not(.guide-primary) > svg:first-child, .guide-quick svg { color: var(--accent); }
+.guide-task-stage {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .375rem .75rem;
+  color: var(--guide-muted);
+  font-weight: 600;
+  font-size: .9375rem;
+  line-height: 1.4;
+  margin-block: .5rem 0;
+}
+.guide-task-stage .guide-selector {
+  flex: 1 1 13rem;
+  font-weight: 650;
+}
+.guide-focus .guide-task-stage:has(select:focus-visible) { outline: none; }
+.guide-task-note, .guide-earlier {
+  color: var(--guide-muted);
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+.guide-task-note { margin-block: .375rem .625rem; }
+.guide-earlier summary {
+  min-height: 44px;
+  padding-block: .65rem;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 650;
+}
+.guide-earlier ul { list-style: disc; padding-inline-start: 1.375rem; }
+.guide-earlier li { margin-block-end: .5rem; }
 .guide-focus > div {
   display: flex;
   gap: .9rem;
@@ -353,7 +384,7 @@
   margin-block: .75rem .4rem;
 }
 .guide-focus progress {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   height: .45rem;
   appearance: none;
@@ -377,6 +408,7 @@
   color: var(--on-button);
 }
 .guide-focus button[aria-pressed="true"] span { border-color: var(--button); background: var(--button); }
+.guide-focus > button[aria-pressed="true"]:not(.guide-primary) { color: var(--ink); }
 .guide-focus button[aria-pressed="false"] svg { opacity: 0; }
 .guide-tools .guide-builder button:not(.guide-primary) { min-height: 48px; }
 .guide-builder button:not(.guide-primary) + button:not(.guide-primary) { border-top: 1px solid var(--guide-divider); border-radius: 0; }
@@ -758,6 +790,11 @@ html:has(.guide-dialog[open]) { overflow: hidden; }
     padding-inline: .125rem;
   }
   .guide-focus button span { width: 1rem; height: 1rem; }
+  .guide-instructions .guide-choices li { padding-inline-start: 0; }
+  .guide-instructions .guide-pin, .guide-instructions .guide-open-checklist {
+    gap: .25rem;
+    padding-inline: .125rem;
+  }
   .guide-words { padding-inline-start: 0; }
   .guide-action > span, .guide-warning > div { grid-column: 1 / -1; }
   .guide-lesson h3 { font-size: 1.4rem; }

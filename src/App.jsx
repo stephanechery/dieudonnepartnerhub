@@ -50,6 +50,7 @@ import {
 import { MainGuideLearningCard, MainGuideTermCard } from './features/main-guide/MainGuideLearningCard';
 import { GuideActions } from './features/main-guide/GuideActions';
 import { useGuideDay } from './features/main-guide/useGuideDay';
+import { dailyTasks, earlierTasks, suggestedStage } from './features/main-guide/dailyFocus';
 import GuideDialog from './features/main-guide/GuideDialog';
 import SupportPack from './features/main-guide/SupportPack';
 import { readerLabels } from './features/main-guide/readerLabels';
@@ -985,14 +986,6 @@ function KeyTermsPanel({ termStep, moveToTerm, translateText, language, nextStep
     />
   );
 }
-
-const supportTasks = [
-  { id: 'water', label: 'Hydration Goal Met' },
-  { id: 'meal', label: 'Handed her food (no ask)' },
-  { id: 'laundry', label: 'Clear of laundry' },
-  { id: 'baby', label: 'Bonding/Soothing Time' },
-  { id: 'listen', label: 'Active Listening Time' }
-];
 
 const buildShareHref = ({ type, subject, body }) => {
   const encodedSubject = encodeURIComponent(subject || 'Dieudonne Partner Hub meal idea');
@@ -4335,7 +4328,9 @@ ${cleanedResult}`,
     ];
     uiLabels.forEach((text) => addStringToSeedSet(seeds, text));
 
-    supportTasks.forEach((task) => addStringToSeedSet(seeds, task.label));
+    for (const tasks of [earlierTasks, ...Object.values(dailyTasks)]) {
+      tasks.forEach(task => addStringToSeedSet(seeds, task.label));
+    }
 
     Object.values(guideData).forEach((stage) => {
       addStringToSeedSet(seeds, stage.title);
@@ -4574,6 +4569,9 @@ ${cleanedResult}`,
   };
 
   const today = useGuideDay(guideData);
+  const checklistStage = today.stageOverride || suggestedStage(
+    activeStage, guideTerms[termStep]?.card.stage, bookmark?.stage
+  );
   const suggestion = nextReading(guideData, activeStage, bookmark);
   const nextStep = suggestion && {
     label: suggestion.label,
@@ -4595,7 +4593,8 @@ ${cleanedResult}`,
     onSelectCard: isKeyTermsStage ? selectTerm : selectCard,
     onSelectStage: setActiveStage,
     checklist: today.checklist,
-    supportTasks,
+    checklistStage,
+    supportTasks: dailyTasks[checklistStage],
     onToggleTask: today.onToggleTask,
     onPartnerTips: openCurrentPartnerTips,
     onLaborAction: focus => handleAiAction('coach', focus),
