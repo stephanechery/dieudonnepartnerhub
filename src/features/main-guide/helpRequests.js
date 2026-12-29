@@ -69,8 +69,68 @@ export const helpRequests = [
       fr: 'Pourrais-tu nous aider à faire la vaisselle cette semaine ?',
       ht: 'Èske ou ta ka ede nou lave asyèt yo yon lè semèn sa a?'
     }
+  },
+  {
+    id: 'snack',
+    label: { en: 'Bring a snack', es: 'Traer un refrigerio', fr: 'Apporter une collation', ht: 'Pote yon ti goute' },
+    message: {
+      en: 'Could you bring us a snack today? I can tell you what sounds good.',
+      es: '¿Podrías traernos algo de comer hoy? Te puedo decir qué se nos antoja.',
+      fr: 'Tu pourrais nous apporter une collation aujourd’hui ? Je te dirai ce qui nous ferait plaisir.',
+      ht: 'Èske w ka pote yon ti goute pou nou jodi a? M ap di w sa nou ta renmen.'
+    }
+  },
+  {
+    id: 'space',
+    label: { en: 'Ask for quiet time', es: 'Pedir un momento de calma', fr: 'Demander un moment au calme', ht: 'Mande yon ti tan trankil' },
+    message: {
+      en: 'Could you text instead of calling today? We’ll get back to you when we have a quiet moment.',
+      es: '¿Podrías escribirnos en vez de llamar hoy? Te responderemos cuando tengamos un momento de calma.',
+      fr: 'Tu pourrais nous envoyer un message au lieu d’appeler aujourd’hui ? On te répondra dès qu’on aura un moment au calme.',
+      ht: 'Èske w ka voye mesaj olye w rele nou jodi a? N ap reponn ou lè nou jwenn yon ti tan trankil.'
+    }
+  },
+  {
+    id: 'encouragement',
+    label: { en: 'Send a kind message', es: 'Enviar unas palabras de ánimo', fr: 'Envoyer un mot d’encouragement', ht: 'Voye yon ti mo ankourajman' },
+    message: {
+      en: 'Could you send us a few words of encouragement today? It would mean a lot.',
+      es: '¿Podrías enviarnos unas palabras de ánimo hoy? Significaría mucho para nosotros.',
+      fr: 'Tu pourrais nous envoyer un petit mot d’encouragement aujourd’hui ? Ça nous ferait vraiment plaisir.',
+      ht: 'Èske w ka voye kèk pawòl ankourajman pou nou jodi a? Sa t ap fè nou anpil plezi.'
+    }
+  },
+  {
+    id: 'check-in',
+    label: { en: 'Check in later', es: 'Preguntar cómo estamos', fr: 'Prendre de nos nouvelles', ht: 'Pran nouvèl nou' },
+    message: {
+      en: 'Could you check in by text later today? A quick message would help.',
+      es: '¿Nos escribirías más tarde para ver cómo estamos? Un mensaje breve nos ayudaría.',
+      fr: 'Tu pourrais prendre de nos nouvelles par texto un peu plus tard aujourd’hui ? Un petit mot nous ferait du bien.',
+      ht: 'Èske w ka voye yon mesaj pou pran nouvèl nou pita jodi a? Yon ti mo t ap ede nou.'
+    }
+  },
+  {
+    id: 'general',
+    label: { en: 'Ask for a hand', es: 'Pedir una mano', fr: 'Demander un coup de main', ht: 'Mande yon koutmen' },
+    message: {
+      en: 'Would you be available to lend a hand today? We can work out the details together.',
+      es: '¿Tendrías tiempo para echarnos una mano hoy? Podemos ponernos de acuerdo sobre los detalles.',
+      fr: 'Tu aurais un moment pour nous donner un coup de main aujourd’hui ? On peut en parler ensemble.',
+      ht: 'Èske w ta gen tan ban nou yon koutmen jodi a? Nou ka pale sou detay yo ansanm.'
+    }
   }
 ];
+
+// Ask for practical backup without disclosing the selected stage or passing
+// along a private conversation. A personal decision stays with the couple.
+const dailyRequests = new Map([
+  ['offerSnack', 'snack'], ['visitQuestions', 'general'], ['chore', 'tidying'],
+  ['visitRide', 'ride'], ['checkIn', 'check-in'], ['touch', 'space'],
+  ['room', 'space'], ['encourage', 'encouragement'], ['voice', 'general'],
+  ['helpNow', 'general'], ['prepareMeal', 'dinner'], ['rest', 'short-visit'],
+  ['housework', 'dishes'], ['soothe', 'general'], ['coping', 'check-in']
+]);
 
 const matches = [
   ['laundry', /\b(laundry|wash (?:baby and mom )?(?:clothes|laundry)|clothes)\b/i],
@@ -82,12 +142,13 @@ const matches = [
   ['dinner', /\b(meals?|dinner|food|snacks|kitchen)\b/i]
 ];
 
-export function suggestedRequestId(title, action) {
+export function suggestedRequestId(title, action, taskId) {
+  if (taskId) return dailyRequests.get(taskId) || 'general';
   // Prefer the selected step; use its lesson title only when the step has no match.
   for (const value of [action, title]) {
     if (typeof value !== 'string') continue;
     const match = matches.find(([, pattern]) => pattern.test(value));
     if (match) return match[0];
   }
-  return helpRequests[0].id;
+  return 'general';
 }

@@ -23,13 +23,13 @@ export function GuideActions({ children, ...actions }) {
   );
 }
 
-export function AskForHelp({ title }) {
+export function AskForHelp({ title, taskId }) {
   const { focus, openRequest, translateText: t } = useGuideActions();
   const action = !title || title === focus?.title ? focus?.action : null;
   return (
     <button type="button" className="guide-request-link" aria-haspopup="dialog" onClick={event => {
       event.currentTarget.focus({ preventScroll: true });
-      openRequest(suggestedRequestId(title || focus?.title, action));
+      openRequest(suggestedRequestId(title || focus?.title, action, taskId || (!title && focus?.taskId)));
     }}>
       <MessageSquarePlus size={19} aria-hidden="true" />{t('Ask someone for help')}
     </button>

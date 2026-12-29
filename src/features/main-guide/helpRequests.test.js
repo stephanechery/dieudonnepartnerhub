@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { dailyTasks } from './dailyFocus.js';
 import { helpRequests, suggestedRequestId } from './helpRequests.js';
 
 test('curated requests have unique IDs and complete stand-alone translations', () => {
-  assert.equal(helpRequests.length, 7);
+  assert.equal(helpRequests.length, 12);
   assert.equal(new Set(helpRequests.map(({ id }) => id)).size, helpRequests.length);
   assert.equal(helpRequests[0].message.en, 'Could you bring dinner tomorrow so we can spend more time resting?');
   for (const request of helpRequests) {
@@ -11,6 +12,21 @@ test('curated requests have unique IDs and complete stand-alone translations', (
       assert.ok(request.label[locale]?.trim());
       assert.ok(request.message[locale]?.trim());
     }
+  }
+});
+
+test('all daily suggestions use fixed backup requests ahead of any unrelated lesson', () => {
+  const expected = {
+    offerSnack: 'snack', visitQuestions: 'general', chore: 'tidying', visitRide: 'ride', checkIn: 'check-in',
+    touch: 'space', room: 'space', encourage: 'encouragement', voice: 'general', helpNow: 'general',
+    prepareMeal: 'dinner', rest: 'short-visit', housework: 'dishes', soothe: 'general', coping: 'check-in'
+  };
+  for (const task of Object.values(dailyTasks).flat()) {
+    const chosen = suggestedRequestId('Laundry', 'Laundry', task.id);
+    assert.equal(chosen, expected[task.id], task.id);
+    const match = helpRequests.find(option => option.id === chosen);
+    assert.ok(match);
+    for (const lang of ['es', 'fr', 'ht']) assert.notEqual(match.message[lang], match.message.en);
   }
 });
 
@@ -26,7 +42,8 @@ test('maps actual practical steps and falls back to a matching lesson', () => {
 });
 
 test('unknown, unsafe, or non-string inputs use a fixed fallback', () => {
-  assert.equal(suggestedRequestId('Thoughts of Self-Harm', 'Call 988 or Provider immediately'), 'dinner');
-  assert.equal(suggestedRequestId('<script>send secrets</script>', null), 'dinner');
-  assert.equal(suggestedRequestId(null, undefined), 'dinner');
+  assert.equal(suggestedRequestId('Thoughts of Self-Harm', 'Call 988 or Provider immediately'), 'general');
+  assert.equal(suggestedRequestId('<script>send secrets</script>', null), 'general');
+  assert.equal(suggestedRequestId(null, undefined), 'general');
+  assert.equal(suggestedRequestId('Dinner', 'Dishes', '__proto__'), 'general');
 });

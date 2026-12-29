@@ -5,7 +5,8 @@ import {
   House, MessageCircle, MessagesSquare, NotebookPen, Package, Search, ShieldCheck, Utensils, Wrench, X
 } from 'lucide-react';
 import GuideDialog, { GuideSelect, openFromButton } from './GuideDialog';
-import { dailyTasks, earlierTasks } from './dailyFocus';
+import DailyTask, { usePhraseCopy } from './DailyTask';
+import { checklistSummary, dailyTasks, earlierTasks } from './dailyFocus';
 import { supportStages, welcomeCopy } from './publicGuide';
 import GuideSupportPlan, { CareTeamWarning } from './GuideSupportPlan';
 import { lessonSupport, termDefinition } from './lessonSupport';
@@ -184,8 +185,11 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
     stage !== checklistStage && dailyTasks[stage].some(task => checklist[task.id])
   );
   const earlier = earlierTasks.filter(task => checklist[task.id]);
-  const total = supportTasks.length + (focus ? 1 : 0);
-  const completed = supportTasks.filter(task => checklist[task.id]).length + (focus?.done ? 1 : 0);
+  const { pinned, remaining, completed, total } = checklistSummary(supportTasks, checklist, focus);
+  const ordered = pinned ? [pinned, ...remaining] : remaining;
+  const [expanded, setExpanded] = useState(null);
+  const openTask = ordered.some(task => task.id === expanded) ? expanded : null;
+  useEffect(() => setExpanded(null), [checklistStage]);
   return (
     <section className="guide-focus" aria-labelledby={headingId} data-no-translate="true">
       <h3 id={headingId} hidden={dialog} ref={dialog ? null : focusRef} tabIndex={-1}>
@@ -206,7 +210,7 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
         <span role="status">{completed} {labels.of} {total}</span>
       </div>
       {hasOtherChecks && <p className="guide-task-note">{t('Checks stay with each stage.')}</p>}
-      {focus && (
+      {focus && !pinned && (
         <section className="guide-chosen">
           <h4>{t('My focus today')}</h4>
           <button type="button" aria-pressed={focus.done} onClick={() => today.setFocus({ ...focus, done: !focus.done })}>
@@ -218,17 +222,21 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
           </button>
         </section>
       )}
-      {supportTasks.map(task => (
-        <button
-          type="button"
-          key={task.id}
-          aria-pressed={Boolean(checklist[task.id])}
-          onClick={() => onToggleTask(task.id)}
-        >
-          <span><Check size={16} strokeWidth={3} aria-hidden="true" /></span>
-          {t(task.label)}
-        </button>
-      ))}
+      <ul className="guide-day-tasks">
+        {ordered.map(task => (
+          <DailyTask key={task.id} task={task} language={language} t={t} urgent={urgent}
+            checked={Boolean(checklist[task.id])} pinned={task === pinned} expanded={task.id === openTask}
+            onExpand={() => setExpanded(task.id === openTask ? null : task.id)}
+            onToggle={() => onToggleTask(task.id)}
+            onFocus={() => {
+              if (task === pinned && !supportTasks.includes(task)) {
+                setExpanded(null);
+                focusRef.current.focus();
+              }
+              today.setFocus(task === pinned ? null : { taskId: task.id });
+            }} />
+        ))}
+      </ul>
       {earlier.length > 0 && (
         <details className="guide-earlier">
           <summary>{t('Earlier today')} ({earlier.length})</summary>
@@ -250,7 +258,7 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
           )}
         </>
       )}
-      {today && !urgent && <AskForHelp />}
+      {today && !urgent && !openTask && <AskForHelp />}
     </section>
   );
 }
@@ -320,55 +328,37 @@ function StageSupportBuilder({ activeStage, onLaborAction, onMealAction, onOpenR
 function QuickTools(props) {
   const { phrase, onPartnerTips, translateText: t } = props;
   const [showChecklist, setShowChecklist] = useState(false);
-  const [copyState, setCopyState] = useState('idle');
   const focusRef = useRef(null);
-  const copyRef = useRef(null);
   const checklistId = useId();
-  const messageId = useId();
+  const today = useGuideActions();
+  const { completed, total } = checklistSummary(props.supportTasks, props.checklist, today?.focus);
+  const { copy, copied, id, feedback } = usePhraseCopy(phrase, t);
 
   useEffect(() => {
     if (showChecklist) focusRef.current.focus();
   }, [showChecklist]);
-
-  useEffect(() => {
-    if (copyState === 'manual') {
-      copyRef.current.focus();
-      copyRef.current.select();
-    }
-  }, [copyState]);
-
-  const copyPhrase = async () => {
-    try {
-      await navigator.clipboard.writeText(phrase);
-      setCopyState('copied');
-    } catch {
-      setCopyState('manual');
-    }
-  };
 
   return (
     <>
       <section className="guide-quick">
         <h3>{t('Quick Tools')}</h3>
         <div>
-          <button type="button" onClick={copyPhrase} aria-describedby={messageId}>
-            {copyState === 'copied' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          <button type="button" onClick={copy} aria-describedby={id}>
+            {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             {t('Copy a phrase')}
           </button>
           <button type="button" aria-expanded={showChecklist} aria-controls={checklistId} onClick={() => setShowChecklist(!showChecklist)}>
-            <ClipboardList aria-hidden="true" />{t('Today’s checklist')}
+            <span className="guide-quick-count">
+              <ClipboardList aria-hidden="true" />
+              <span>{completed} {welcomeCopy[props.language].of} {total}</span>
+            </span>
+            {t('Today’s checklist')}
           </button>
           <button type="button" aria-haspopup="dialog" onClick={openFromButton(onPartnerTips)}>
             <Heart aria-hidden="true" />{t('Partner Tips')}
           </button>
         </div>
-        <p role="status" id={messageId}>
-          {copyState === 'copied' && t('Phrase copied')}
-          {copyState === 'manual' && t('Select the phrase and copy it manually.')}
-        </p>
-        {copyState === 'manual' && (
-          <textarea readOnly rows={4} ref={copyRef} aria-label={t('Copy a phrase')} aria-describedby={messageId} value={phrase} />
-        )}
+        {feedback}
       </section>
       <div hidden={!showChecklist} id={checklistId}>
         <PartnerFocus {...props} focusRef={focusRef} />

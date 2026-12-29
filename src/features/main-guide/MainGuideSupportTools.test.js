@@ -6,7 +6,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { readerLabels } from './readerLabels.js';
-import { dailyTasks } from './dailyFocus.js';
+import { dailyGuidance } from './dailyGuidance.js';
+import { checklistSummary, dailyTasks } from './dailyFocus.js';
 import { supportStages, welcomeCopy } from './publicGuide.js';
 
 let server, tools, reader, SupportPack, GuideActions, GuideSupportPlan, HelpRequest;
@@ -57,7 +58,8 @@ test('checklist progress is independent of reading position and matches checked 
     assert.ok(html.includes('role="status">' + n + ' of 2'));
     for (const label of ['Partner Tips', 'Copy a phrase', 'Today’s checklist']) assert.ok(html.includes(label));
     assert.doesNotMatch(html, /Reminders|My Notes/);
-    assert.match(html, /aria-expanded="false" aria-controls="[^"]+"><svg[^>]+lucide-clipboard-list/);
+    assert.match(html, /aria-expanded="false" aria-controls="[^"]+"><span class="guide-quick-count"><svg[^>]+lucide-clipboard-list/);
+    assert.ok(html.includes('<span>' + n + ' of 2</span>'));
   }
 });
 
@@ -103,6 +105,56 @@ test('each localized checklist shows only active tasks and the personal focus, w
   }
 });
 
+test('moving a checked suggestion between lists never duplicates it or changes its completion', () => {
+  for (const stage of supportStages) {
+    const tasks = dailyTasks[stage];
+    for (const task of tasks) {
+      const checklist = { [task.id]: true };
+      const focus = { taskId: task.id };
+      for (const shown of supportStages) {
+        const summary = checklistSummary(dailyTasks[shown], checklist, focus);
+        assert.equal(summary.completed, 1);
+        assert.equal(summary.total, shown === stage ? 5 : 6);
+        assert.equal(summary.pinned.id, task.id);
+        assert.ok(!summary.remaining.some(other => other.id === task.id));
+        assert.equal(checklistSummary(dailyTasks[shown], {}, focus).completed, 0);
+        assert.equal(checklistSummary(dailyTasks[shown], checklist, null).completed, shown === stage ? 1 : 0);
+      }
+    }
+  }
+});
+
+test('daily suggestions keep a single localized row with optional guidance and an accurate shortcut count', () => {
+  for (const language of ['en', 'es', 'fr', 'ht']) {
+    const t = label => language === 'en' ? label : readerLabels[language][label] || label;
+    for (const stage of supportStages) {
+      const tasks = dailyTasks[stage];
+      const taskId = tasks[2].id;
+      const html = render(GuideActions, {
+        focus: { taskId }, translateText: t, language,
+        children: createElement(tools.MainGuideDesktopPane, {
+          ...props, mode: 'support', language, translateText: t, checklistStage: stage,
+          supportTasks: tasks, checklist: { [taskId]: true }
+        })
+      });
+      assert.equal(html.match(/class="guide-day-task guide-chosen"/g)?.length, 1);
+      assert.equal(html.match(/class="guide-how"/g)?.length, 5);
+      assert.equal(html.match(/aria-pressed="true"/g)?.length, 1);
+      assert.ok(html.includes('value="1" max="5"'));
+      assert.equal(html.split('1 ' + welcomeCopy[language].of + ' 5').length - 1, 2);
+      for (const { id, label } of tasks) {
+        assert.ok(html.includes(t('Show me how') + ': ' + t(label)));
+        for (const field of ['how', 'say']) {
+          const text = dailyGuidance[language][id][field];
+          assert.ok(text.trim());
+          assert.ok(!html.includes(text));
+          if (language !== 'en') assert.notEqual(text, dailyGuidance.en[id][field]);
+        }
+      }
+    }
+  }
+});
+
 test('a quick answer keeps the warning, without rendering the other answers until requested', () => {
   const selected = { kind: 'say', name: 'What to say', text: 'Sample phrase' };
   const sections = [selected, { kind: 'ask', name: 'What to ask', text: 'Sample question' }];
@@ -142,7 +194,7 @@ test('the four localized task editors offer a preview before any handoff', () =>
     assert.ok(html.includes(t('Preview message')));
     assert.ok(html.includes(t('Leave out private details. Closing discards your draft.')));
     assert.equal(html.match(/<select/g).length, 2);
-    assert.equal(html.match(/<option /g).length, 7 + 4);
+    assert.equal(html.match(/<option /g).length, 12 + 4);
     assert.doesNotMatch(html, /sms:|mailto:|<form/);
   }
 });

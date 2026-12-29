@@ -1,6 +1,12 @@
 // Public reader labels, pack headings and sharing templates. No dashboard overrides.
 export const readerLabels = {
   es: {
+    'Show me how': 'Ver cómo ayudar',
+    'How to help': 'Cómo ayudar',
+    'What to say': 'Qué decir',
+    'Copy phrase': 'Copiar frase',
+    'Make this my focus': 'Hacer de esto mi prioridad',
+    'Replace my focus': 'Cambiar mi prioridad',
     'Find a topic': 'Buscar un tema',
     'Clear search': 'Borrar búsqueda',
     'Results: {count}': 'Resultados: {count}',
@@ -135,6 +141,12 @@ export const readerLabels = {
     'Send by Email': 'Enviar por correo electrónico'
   },
   fr: {
+    'Show me how': 'Voir comment aider',
+    'How to help': 'Comment aider',
+    'What to say': 'Quoi dire',
+    'Copy phrase': 'Copier la phrase',
+    'Make this my focus': 'En faire ma priorité',
+    'Replace my focus': 'Remplacer ma priorité',
     'Find a topic': 'Chercher un sujet',
     'Clear search': 'Effacer la recherche',
     'Results: {count}': 'Résultats : {count}',
@@ -274,6 +286,12 @@ export const readerLabels = {
     'Send by Email': 'Envoyer par courriel'
   },
   ht: {
+    'Show me how': 'Montre m kijan',
+    'How to help': 'Kijan pou w ede',
+    'What to say': 'Sa pou w di',
+    'Copy phrase': 'Kopye fraz la',
+    'Make this my focus': 'Fè sa tounen priyorite m',
+    'Replace my focus': 'Chanje priyorite m',
     'Find a topic': 'Chèche yon sijè',
     'Clear search': 'Efase rechèch la',
     'Results: {count}': 'Rezilta: {count}',

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  emptyDay, guideChoices, guideDayKey, midnight, preparation, previousDayKey, readDay, writeDay
+  emptyDay, guideChoices, guideDayKey, midnight, preparation, previousDayKey, readDay, stageDayKey, writeDay
 } from './guideDay.js';
 import { dailyTasks, earlierTasks, suggestedStage } from './dailyFocus.js';
 import { readerLabels } from './readerLabels.js';
@@ -54,7 +54,7 @@ test('all 15 localized suggestions can be checked independently without creditin
   }
   const all = { ...day, checklist: Object.fromEntries([...ids].map(id => [id, true])) };
   assert.equal(writeDay(choices, all, browser, until), true);
-  assert.equal(store.get(guideDayKey), until + ':1048575:2:1:0');
+  assert.equal(store.get(guideDayKey), until + ':1048575:2:1:0:0');
   assert.deepEqual(readDay(choices, browser, until), all);
   assert.equal(writeDay(choices, { ...day, stageOverride: 'other' }, browser, until), false);
 });
@@ -80,6 +80,42 @@ test('v1 reads are non-mutating, only migrate on edit, and never credit new task
   }
 });
 
+test('v2 preserves the viewed stage, prior focus and checks until the first edit', () => {
+  const { browser, store } = fixture();
+  const raw = until + ':1046:2:1:2';
+  store.set(stageDayKey, raw);
+  const prior = readDay(choices, browser, until);
+  assert.deepEqual(prior, { ...day, checklist: { ...day.checklist, touch: true }, stageOverride: 'labor' });
+  assert.equal(store.get(stageDayKey), raw);
+  assert.equal(store.has(guideDayKey), false);
+  const updated = { ...prior, focus: { taskId: 'touch' } };
+  assert.equal(writeDay(choices, updated, browser, until), true);
+  assert.equal(store.has(stageDayKey), false);
+  assert.equal(store.get(guideDayKey), until + ':1046:0:0:2:11');
+  assert.deepEqual(readDay(choices, browser, until), updated);
+  store.delete(guideDayKey);
+  for (const malformed of [raw + ':0', until + ':1048576:2:1:2', until + ':1:2:1:4']) {
+    store.set(stageDayKey, malformed);
+    assert.equal(readDay(choices, browser, until), null);
+    assert.equal(store.has(stageDayKey), false);
+  }
+});
+
+test('only active daily IDs can be pinned; they never carry an independent completion', () => {
+  const { browser } = fixture();
+  for (const task of Object.values(dailyTasks).flat()) {
+    for (const checklist of [{}, { [task.id]: true }]) {
+      const current = { ...day, focus: { taskId: task.id }, checklist };
+      assert.ok(writeDay(choices, current, browser, until));
+      assert.deepEqual(readDay(choices, browser, until), current);
+    }
+  }
+  for (const focus of [{ taskId: 'touch', done: true }, { taskId: 'chore', ...day.focus },
+    { taskId: 'water' }, { taskId: 'unknown' }, { taskId: '__proto__' }]) {
+    assert.equal(writeDay(choices, { ...day, focus }, browser, until), false);
+  }
+});
+
 test('off by default; save only a bounded numeric plan until local midnight', () => {
   const { browser, store } = fixture();
   assert.equal(until, new Date(2027, 0, 1).getTime());
@@ -87,7 +123,7 @@ test('off by default; save only a bounded numeric plan until local midnight', ()
   assert.equal(readDay(choices, browser, until), null);
   assert.equal(store.size, 1);
   assert.equal(writeDay(choices, { ...day, text: 'private', query: 'private' }, browser, until), true);
-  assert.equal(store.get(guideDayKey), until + ':22:2:1:0');
+  assert.equal(store.get(guideDayKey), until + ':22:2:1:0:0');
   assert.deepEqual(readDay(choices, browser, until), day);
   assert.equal(writeDay(choices, { ...day, remember: false }, browser, until), true);
   assert.deepEqual([...store], [['another-key', 'untouched']]);
@@ -107,9 +143,10 @@ test('a saved checklist can be used without a focus; only the generic step may c
 
 test('expired, future, malformed and unknown choices are never restored or carried into another day', () => {
   const { browser, store } = fixture();
-  for (const raw of ['invalid', '123', 'text:0:1:0:0', until + ':1048576:1:1:0', until + ':0:99:0:0',
-    until + ':0:0:1:0', until + ':0:0:2:0', until + ':0:0:0:4', until + ':0:0:0:prenatal',
-    (until - 86400000) + ':0:0:0:0', (until + 86400000) + ':5:2:1:3']) {
+  for (const raw of ['invalid', '123', 'text:0:1:0:0:0', until + ':1048576:1:1:0:0', until + ':0:99:0:0:0',
+    until + ':0:0:1:0:0', until + ':0:0:2:0:0', until + ':0:0:0:4:0', until + ':0:0:0:prenatal:0',
+    until + ':0:0:0:0:5', until + ':0:0:0:0:21', until + ':0:1:0:0:6', until + ':0:0:1:0:11',
+    (until - 86400000) + ':0:0:0:0:0', (until + 86400000) + ':5:2:1:3:0']) {
     store.set(guideDayKey, raw);
     assert.equal(readDay(choices, browser, until), null);
     assert.equal(store.has(guideDayKey), false);
@@ -118,11 +155,12 @@ test('expired, future, malformed and unknown choices are never restored or carri
   assert.equal(store.has(guideDayKey), false);
 });
 
-test('opt-out tries both storage versions and reports any failure', () => {
-  for (const blocked of [previousDayKey, guideDayKey]) {
+test('opt-out tries all storage versions and reports any failure', () => {
+  for (const blocked of [previousDayKey, stageDayKey, guideDayKey]) {
     const { browser, store } = fixture();
     store.set(previousDayKey, until + ':22:2:1');
-    store.set(guideDayKey, until + ':22:2:1:0');
+    store.set(stageDayKey, until + ':22:2:1:0');
+    store.set(guideDayKey, until + ':22:2:1:0:0');
     browser.localStorage.removeItem = key => {
       if (key === blocked) throw Error('blocked');
       store.delete(key);

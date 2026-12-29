@@ -408,8 +408,49 @@
   color: var(--on-button);
 }
 .guide-focus button[aria-pressed="true"] span { border-color: var(--button); background: var(--button); }
-.guide-focus > button[aria-pressed="true"]:not(.guide-primary) { color: var(--ink); }
+.guide-focus .guide-day-row button[aria-pressed="true"] { color: var(--ink); }
 .guide-focus button[aria-pressed="false"] svg { opacity: 0; }
+.guide-day-tasks { margin: 0; padding: 0; list-style: none; }
+.guide-day-row, .guide-say-line {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 44px;
+  align-items: center;
+  column-gap: .25rem;
+}
+.guide-day-task:not(.guide-chosen) + .guide-day-task { border-block-start: 1px solid var(--guide-divider); }
+.guide-day-row .guide-how:not(.guide-primary), .guide-say-line button:not(.guide-primary) {
+  color: var(--accent);
+  padding: 0;
+  justify-content: center;
+  height: 44px;
+}
+.guide-day-row .guide-how[aria-expanded="true"] svg { transform: rotate(180deg); }
+.guide-day-detail {
+  padding: .625rem .75rem .125rem;
+  background: var(--wash);
+  border-radius: .625rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--copy);
+}
+.guide-chosen .guide-day-detail { background: var(--paper); }
+.guide-day-detail strong, .guide-day-detail [role="status"] {
+  font: 650 .9375rem/1.5 var(--display);
+  color: var(--accent);
+}
+.guide-day-detail blockquote { color: var(--ink); padding-block-end: .5rem; }
+.guide-day-detail [role="status"]:not(:empty) { margin-block-end: .5rem; }
+.guide-day-detail .guide-request-link:not(.guide-primary) {
+  margin: 0;
+  border-radius: 0;
+  border-block-start: 1px solid var(--guide-divider);
+  padding-inline: 0;
+}
+.guide-tools .guide-task-pin:not(.guide-primary) {
+  font-weight: 700;
+  color: var(--accent);
+  gap: .5rem;
+}
 .guide-tools .guide-builder button:not(.guide-primary) { min-height: 48px; }
 .guide-builder button:not(.guide-primary) + button:not(.guide-primary) { border-top: 1px solid var(--guide-divider); border-radius: 0; }
 .guide-builder small { display: block; font-weight: 500; font-size: .875rem; }
@@ -613,7 +654,7 @@
 .guide-more[open] summary svg:last-child { transform: rotate(180deg); }
 .guide-tools button.guide-pack-link:not(.guide-primary) { color: var(--accent); }
 .guide-quick [role="status"]:not(:empty) { margin-top: .75rem; color: var(--accent); font-weight: 650; }
-.guide-quick textarea {
+.guide-quick textarea, .guide-day-detail textarea {
   width: 100%;
   padding: .65rem;
   margin-block-start: .5rem;
@@ -624,6 +665,16 @@
   font-size: 1rem;
 }
 .guide-quick button[aria-expanded="true"] { background: var(--wash); }
+.guide-quick-count {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .3rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.guide-quick-count span { font-weight: 700; }
 .guide-quick > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .25rem; }
 .guide-tools .guide-quick button:not(.guide-primary) {
   flex-direction: column;
@@ -790,6 +841,9 @@ html:has(.guide-dialog[open]) { overflow: hidden; }
     padding-inline: .125rem;
   }
   .guide-focus button span { width: 1rem; height: 1rem; }
+  .guide-tools .guide-day-task.guide-chosen, .guide-day-detail { padding-inline: .25rem; }
+  .guide-day-task .guide-day-row { column-gap: 0; }
+  .guide-day-detail .guide-request-link:not(.guide-primary), .guide-tools .guide-task-pin:not(.guide-primary) { gap: .25rem; }
   .guide-instructions .guide-choices li { padding-inline-start: 0; }
   .guide-instructions .guide-pin, .guide-instructions .guide-open-checklist {
     gap: .25rem;

@@ -34,6 +34,22 @@ export const dailyTasks = {
   ]
 };
 
+const suggestions = Object.values(dailyTasks).flat();
+
+// A pinned suggestion has one checkmark, even when it moves between stages.
+// A distinct lesson focus or a focus from another stage is an extra item.
+export function checklistSummary(tasks, checklist, focus) {
+  const pinned = suggestions.find(task => task.id === focus?.taskId);
+  const remaining = pinned ? tasks.filter(task => task.id !== pinned.id) : tasks;
+  const focusDone = pinned ? checklist[pinned.id] : focus?.done;
+  return {
+    pinned,
+    remaining,
+    total: remaining.length + (focus ? 1 : 0),
+    completed: remaining.filter(task => checklist[task.id]).length + (focusDone ? 1 : 0)
+  };
+}
+
 // Only use a term's scope when it points to a single stage. For a term
 // spanning several stages, prefer the reader's last saved guide position.
 export function suggestedStage(stage, termStage, lastStage) {

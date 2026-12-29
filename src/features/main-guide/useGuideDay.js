@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { emptyDay, guideChoices, guideDayKey, midnight, previousDayKey, readDay, writeDay } from './guideDay.js';
+import { dayKeys, emptyDay, guideChoices, midnight, readDay, writeDay } from './guideDay.js';
 
 export function useGuideDay(guide) {
   // Guide source IDs are locale independent and fixed for the life of this page.
@@ -21,7 +21,7 @@ export function useGuideDay(guide) {
       timer = setTimeout(sync, Math.max(1, until - Date.now()));
     }
     function changed(event) {
-      if (event.key === guideDayKey || event.key === previousDayKey || event.key === null) sync();
+      if (event.key === null || dayKeys.includes(event.key)) sync();
     }
     sync();
     window.addEventListener('storage', changed);
