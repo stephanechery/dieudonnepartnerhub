@@ -12,6 +12,8 @@ import {
 } from "../utils/desktopSidebar";
 import DesktopPlatformNav from "./DesktopPlatformNav";
 import ThemeToggle from "./ThemeToggle";
+import EntryHeader from "./EntryHeader";
+import { entryText } from "../data/entryCopy";
 
 const pageLabels = {
   today: "Today",
@@ -35,6 +37,8 @@ export default function DashboardShell({
   showHomeButton = true,
   homeLabel = "Site Home",
   darkMode = false,
+  language = "en",
+  onLanguageChange,
   onToggleTheme,
   translateText = (value) => value,
 }) {
@@ -176,7 +180,20 @@ export default function DashboardShell({
         )}
 
         <div className={embedded ? "w-full" : "min-w-0 flex-1 [overflow-wrap:anywhere] md:px-8 md:py-7 lg:px-10"}>
-          <header
+          {activeItem === "today" && !embedded ? (
+            <div className="ph-entry ph-today-header" data-entry-theme={darkMode ? "dark" : "light"}>
+              <h1 className="sr-only" data-no-translate="true">{currentPageLabel}</h1>
+              <EntryHeader {...{ language, onLanguageChange, darkMode, onToggleTheme }}>
+                <div className="hidden items-center gap-2 md:flex">
+                  {showMenuControl}
+                  <button type="button" onClick={onLogout} aria-label={entryText(language, "Sign out")}
+                    title={entryText(language, "Sign out")}>
+                    <LogOut size={20} aria-hidden="true" />
+                  </button>
+                </div>
+              </EntryHeader>
+            </div>
+          ) : <header
             className={`${useMaternalDataHeaderTreatment ? "mb-4 block px-3 py-3 sm:px-4 sm:py-4" : "mb-4 flex flex-col justify-between gap-3 px-3 py-3 sm:mb-6 sm:gap-4 sm:px-5 sm:py-5 md:flex-row md:items-center"} rounded-[1.5rem] border sm:rounded-[1.75rem] ${
               darkMode
                 ? "border-slate-700 bg-slate-800/94 shadow-xl shadow-slate-950/20"
@@ -220,7 +237,7 @@ export default function DashboardShell({
                 </div>
               </>
             )}
-          </header>
+          </header>}
 
           {children}
         </div>

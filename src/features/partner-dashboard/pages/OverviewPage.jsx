@@ -1,8 +1,9 @@
 import React from "react";
-import { ArrowRight, ExternalLink, GraduationCap, HeartHandshake } from "lucide-react";
+import { ArrowRight, ExternalLink, BookOpen, HeartHandshake } from "lucide-react";
 import PartnerPlatformDiscovery from "../components/PartnerPlatformDiscovery";
 import HubWalkthroughs from "../components/HubWalkthroughs";
-import ProgressBar from "../components/ProgressBar";
+import { entryText } from "../data/entryCopy";
+import { learningHeadline } from "../utils/lessonContinuity";
 import TodaySupportCard from "../components/TodaySupportCard";
 import WeeklySupport from "../components/WeeklySupport";
 
@@ -16,6 +17,7 @@ export default function OverviewPage({
   curriculum,
   onOpenTraining = () => {},
   onOpenLesson,
+  onEditPersonalization,
   onOpenGuide,
   onOpenVideoHub,
   onOpenMaternalData = () => {},
@@ -27,11 +29,14 @@ export default function OverviewPage({
   translateText = (value) => value,
 }) {
   const tx = (value) => translateText(value);
+  const local = (value) => entryText(language, value);
   const nextLesson = metrics.nextLesson;
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="ph-overview space-y-4 sm:space-y-5">
       <TodaySupportCard
+        checkOwner={checkOwner}
+        onEditPersonalization={onEditPersonalization}
         profile={profile}
         language={language}
         onSelectContext={onSelectTodayContext}
@@ -40,65 +45,34 @@ export default function OverviewPage({
         darkMode={darkMode}
         translateText={translateText}
       >
+        <section className="ph-entry ph-learning" data-entry-theme={darkMode ? "dark" : "light"} data-no-translate="true">
+          <h2>{local(learningHeadline(metrics))}</h2>
+          <div className="ph-lesson-row">
+            <span className="ph-book"><BookOpen size={23} aria-hidden="true" /></span>
+            {nextLesson.lessonId && (
+              <>
+                <div className="ph-lesson-details">
+                  <h3>{tx(nextLesson.lessonTitle)}</h3>
+                  {metrics.overallProgress > 0 && (
+                    <p>{local("Your progress")}: {metrics.overallProgress}%</p>
+                  )}
+                </div>
+                <button type="button" className="ph-primary" data-return-id="today-lesson"
+                  onClick={() => onOpenLesson(nextLesson.moduleId, nextLesson.lessonId)}>
+                  {local(nextLesson.started ? "Resume" : "Start")}<ArrowRight size={17} aria-hidden="true" />
+                </button>
+              </>
+            )}
+            <button type="button" className={nextLesson.lessonId ? "ph-text-action ph-view-training" : "ph-primary"}
+              data-return-id="today-training" onClick={onOpenTraining}>
+              {local(nextLesson.lessonId ? "View training" : "Review lessons")}
+            </button>
+          </div>
+        </section>
         <WeeklySupport key={progressScope} scope={progressScope} translateText={tx} />
       </TodaySupportCard>
 
       <HubWalkthroughs tx={tx} />
-
-      <section
-        className={`rounded-[1.6rem] border p-4 shadow-sm sm:p-5 ${
-          darkMode
-            ? "border-slate-800 bg-gradient-to-br from-slate-900 to-cyan-950/25 shadow-xl"
-            : "border-slate-200 bg-gradient-to-br from-white to-cyan-50/60"
-        }`}
-      >
-        <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-          <div className="min-w-0 flex-1 lg:basis-64">
-            <p className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
-              <GraduationCap className="h-4 w-4" aria-hidden="true" /> {tx("Continue learning")}
-            </p>
-            <h2 className={`mt-2 text-lg font-black leading-tight sm:text-xl ${darkMode ? "text-white" : "text-slate-950"}`}>
-              {tx(nextLesson.lessonTitle)}
-            </h2>
-            <p className={`mt-1 text-sm font-semibold ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-              {tx(nextLesson.moduleTitle)}
-            </p>
-            <div className="mt-3 flex items-center gap-3">
-              <ProgressBar
-                className="min-w-0 flex-1"
-                value={metrics.currentModule.completion}
-                trackClassName={darkMode ? "bg-slate-800" : ""}
-              />
-              <span className={`shrink-0 text-xs font-black tabular-nums ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
-                {metrics.currentModule.completion}%
-              </span>
-            </div>
-          </div>
-
-          <div className="grid max-w-full grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] lg:grid-cols-2">
-            {nextLesson.lessonId && (
-              <button
-                type="button"
-                onClick={() => onOpenLesson(nextLesson.moduleId, nextLesson.lessonId)}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 px-4 py-2 text-sm font-black text-white transition hover:from-cyan-800 hover:to-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
-              >
-                {tx("Resume")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenTraining}
-              className={`inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-sm font-black transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 ${
-                darkMode
-                  ? "border-slate-700 bg-slate-900 text-slate-100 hover:border-cyan-400/50 hover:text-cyan-200"
-                  : "border-slate-300 bg-white text-slate-800 hover:border-cyan-300 hover:text-cyan-800"
-              }`}
-            >
-              {tx("View Training")}
-            </button>
-          </div>
-        </div>
-      </section>
 
       <PartnerPlatformDiscovery
         checkOwner={checkOwner}

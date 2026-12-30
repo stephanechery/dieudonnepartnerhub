@@ -4,6 +4,7 @@ import AuthPanel from "./components/AuthPanel";
 import DashboardShell from "./components/DashboardShell";
 import DashboardVisits from "./components/DashboardVisits";
 import useVisitOwner from "./hooks/useVisitOwner";
+import useLessonContinuity from "./hooks/useLessonContinuity";
 import MobilePlatformNav from "./components/MobilePlatformNav";
 import OnboardingFlow from "./components/OnboardingFlow";
 import OverviewPage from "./pages/OverviewPage";
@@ -44,8 +45,8 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
     authLoading,
     profile,
     curriculum,
-    dashboardMetrics,
-    logout,
+    dashboardMetrics: metrics,
+    logout: endSession,
     saveScenarioReflection,
     submitQuiz,
     markLessonCompleted,
@@ -62,6 +63,16 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
   const [editingOnboarding, setEditingOnboarding] = useState(false);
   const showAdminDashboard = isConfiguredOwnerUser(authUser, profile);
   const { changed: sessionChanged, checkOwner } = useVisitOwner(authUser);
+  const { started, clearReading } = useLessonContinuity({ authUser, profile, metrics, curriculum, subPath, checkOwner, sessionChanged });
+  const dashboardMetrics = metrics && { ...metrics, nextLesson: { ...metrics.nextLesson, started } };
+  function logout() {
+    clearReading();
+    return endSession();
+  }
+
+  useEffect(() => {
+    if (!authUser || subPath !== "/") setEditingOnboarding(false);
+  }, [authUser, subPath]);
 
   useEffect(() => {
     if (!authUser || sessionChanged) return;
@@ -134,9 +145,7 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
 
   if (!authUser) {
     return (
-      <div className={embedded ? "w-full" : `min-h-screen px-4 py-8 md:px-8 ${darkMode ? "bg-slate-900" : "bg-slate-50"}`}>
-        <AuthPanel darkMode={darkMode} onToggleTheme={onToggleTheme} translateText={translateText} />
-      </div>
+      <AuthPanel {...{ darkMode, onToggleTheme, language, onLanguageChange }} />
     );
   }
 
@@ -146,12 +155,16 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
   if (subPath === "/" && (needsOnboarding || editingOnboarding)) {
     return (
       <OnboardingFlow
+        key={authUser.uid}
+        editing={!needsOnboarding}
+        checkOwner={checkOwner}
         profile={profile}
         darkMode={darkMode}
         onToggleTheme={onToggleTheme}
         onSave={saveOnboarding}
         onDone={() => setEditingOnboarding(false)}
-        translateText={translateText}
+        language={language}
+        onLanguageChange={onLanguageChange}
       />
     );
   }
@@ -215,6 +228,7 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
   if (subPath === "/") {
     page = (
         <OverviewPage
+          onEditPersonalization={() => setEditingOnboarding(true)}
           checkOwner={checkOwner}
           progressScope={authUser?.provider === "demo-org" ? "demo" : "learner"}
           metrics={dashboardMetrics}
@@ -236,6 +250,7 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
   } else if (subPath === "/training") {
     page = (
       <TrainingPage
+        language={language}
         metrics={dashboardMetrics}
         onOpenModule={openModule}
         onOpenLesson={openLesson}
@@ -408,6 +423,16 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
     );
   }
 
+  // Localize legacy pages at the page boundary. The entry form, setup and
+  // Today translate their own controls without remounting and losing drafts.
+  if (subPath !== "/") {
+    page = (
+      <LocalizedDomBoundary key={language} language={language} translateText={translateText}>
+        {page}
+      </LocalizedDomBoundary>
+    );
+  }
+
   const activePlatformItem = subPath.startsWith("/video-hub")
     ? "videos"
     : subPath.startsWith("/guides")
@@ -451,6 +476,8 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
   return (
     <>
     <DashboardShell
+      language={language}
+      onLanguageChange={onLanguageChange}
       activeItem={activePlatformItem}
       authUser={authUser}
       metrics={dashboardMetrics}
@@ -537,8 +564,7 @@ export default function PartnerDashboardApp({
 
   return (
     <PartnerDashboardProvider>
-      <LocalizedDomBoundary key={language} language={language} translateText={translateText}>
-        <DashboardRouter
+      <DashboardRouter
           pathname={resolvedPathname}
           visitKey={visitKey}
           navigate={resolvedNavigate}
@@ -549,8 +575,7 @@ export default function PartnerDashboardApp({
           language={language}
           onLanguageChange={onLanguageChange}
           translateText={translateText}
-        />
-      </LocalizedDomBoundary>
+      />
     </PartnerDashboardProvider>
   );
 }

@@ -4,9 +4,11 @@ import ModuleCard from "../components/ModuleCard";
 import ProgressBar from "../components/ProgressBar";
 import { guideHref, trainingChapters } from "../data/partnerConnections";
 import { selectTodaySupportPlan } from "../data/todaySupport";
+import { entryText } from "../data/entryCopy";
 
 export default function TrainingPage({
   metrics,
+  language = "en",
   onOpenModule,
   onOpenLesson,
   darkMode = false,
@@ -35,7 +37,7 @@ export default function TrainingPage({
           {tx("See every module, track your progress, and continue from your next lesson.")}
         </p>
         <div className={`mt-5 rounded-2xl border p-4 ${darkMode ? "border-white/10 bg-white/[0.045]" : "border-slate-200 bg-white/85"}`}>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className={`text-[11px] font-black uppercase tracking-[0.16em] ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
                 {tx("Overall Progress")}
@@ -50,7 +52,8 @@ export default function TrainingPage({
                 onClick={() => onOpenLesson(metrics.nextLesson.moduleId, metrics.nextLesson.lessonId)}
                 className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-black text-white transition ${darkMode ? "bg-cyan-700 hover:bg-cyan-800" : "bg-slate-900 hover:bg-slate-800"}`}
               >
-                {tx("Resume")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <span data-no-translate="true">{entryText(language, metrics.nextLesson.started ? "Resume" : "Start")}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>

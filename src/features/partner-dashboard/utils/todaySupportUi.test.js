@@ -21,13 +21,13 @@ test("Today replaces the overview hero with the approved Situation Helper", asyn
   assert.doesNotMatch(overview, /A clear place to start today/);
   assert.match(card, /What kind of support is needed today\?/);
   assert.match(card, /No private notes or symptom details are collected\./);
-  assert.match(card, /Change context/);
+  assert.match(card, /Change focus/);
   assert.match(card, /Mark done/);
-  assert.match(card, /completion\.planId === plan\.id/);
+  assert.match(card, /doneOnDay\(profile\?\.todaySupport, plan, today\)/);
   assert.match(card, /This guide does not replace emergency or medical care\./);
 });
 
-test("entering Today shows the chooser even with a previously saved urgent plan", async (t) => {
+test("Today always opens the same eight cards, even after setup or a previously saved urgent plan", async (t) => {
   const server = await createServer({
     root: path.resolve(dashboardRoot, "../../.."),
     configFile: false, envFile: false,
@@ -38,21 +38,25 @@ test("entering Today shows the chooser even with a previously saved urgent plan"
   t.after(() => server.close());
   const { default: Card } = await server.ssrLoadModule("/src/features/partner-dashboard/components/TodaySupportCard.jsx");
   for (const currentPlanId of [null, "urgent-warning-signs", "appointment-question-list"]) {
-    const html = renderToStaticMarkup(createElement(Card, { profile: { todaySupport: { currentPlanId } } }));
+    const profile = { todaySupport: { currentPlanId }, onboarding: { status: "completed", stage: "pregnant", priorities: ["labor-prep"] } };
+    const html = renderToStaticMarkup(createElement(Card, { profile }));
+    assert.match(html, /data-suggestion="labor-prep"/);
+    assert.match(html, /class="ph-urgent"/);
+    assert.doesNotMatch(html, /data-today-action=|data-suggestion="urgent"/);
     assert.match(html, /What kind of support is needed today\?/);
     assert.match(html, />Urgent concern</);
     assert.match(html, /<img[^>]+src="\/assets\/today-support-family\.webp"[^>]*alt=""/);
     assert.deepEqual([...html.matchAll(/data-support-topic="([^"]+)"/g)].map(match => match[1]), [
       "prenatal", "appointment", "labor-prep", "postpartum", "feeding", "mood", "home-setup", "urgent",
     ]);
-    assert.doesNotMatch(html, /Take the concern seriously|Change context/);
+    assert.doesNotMatch(html, /Take the concern seriously|Change focus/);
   }
 });
 
 test("Today is a compact action dashboard without duplicate tab content", async () => {
   const overview = await readDashboardFile("pages", "OverviewPage.jsx");
 
-  assert.match(overview, /tx\("Continue learning"\)/);
+  assert.match(overview, /learningHeadline\(metrics\)/);
   assert.match(overview, /onClick=\{onOpenTraining\}/);
   assert.match(overview, /onOpenLesson\(nextLesson\.moduleId, nextLesson\.lessonId\)/);
   assert.match(overview, /<PartnerPlatformDiscovery/);

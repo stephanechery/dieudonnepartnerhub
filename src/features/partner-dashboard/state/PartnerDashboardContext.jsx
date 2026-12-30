@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { partnerCurriculum } from "../data/curriculum";
 import { partnerInteractiveGuides } from "../data/interactiveGuides";
 import { buildLessonMissionRecord, getLessonMission } from "../data/lessonMission";
@@ -20,6 +20,7 @@ import {
   startOrganizationDemoSession,
   validateSupabaseSession,
 } from "../services/authService";
+import { createProfileSession, sameOwner } from "./profileSession";
 import { ensureUserProfile, saveProfile } from "../services/profileService";
 import {
   getModuleState,
@@ -125,52 +126,70 @@ const normalizeLessonResponses = (lesson, answersByQuestion = {}) =>
   }, {});
 
 export const PartnerDashboardProvider = ({ children }) => {
-  const [authUser, setAuthUser] = useState(null);
-  const [profile, setProfile] = useState(null);
+  const [account, setAccount] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const active = useRef(null);
+  const session = account?.session;
+  const authUser = session?.user || null;
+  const profile = account?.profile || null;
 
-  const bootstrapSession = useCallback(async () => {
-    setAuthLoading(true);
-    try {
-      await hydrateSessionFromUrl();
-      const session = shouldStartOrganizationDemoSession()
-        ? await startOrganizationDemoSession()
-        : (await validateSupabaseSession()) || getCurrentSession();
-      clearOrganizationDemoQuery();
-      if (!session) {
-        setAuthUser(null);
-        setProfile(null);
-        setAuthLoading(false);
-        return;
-      }
-
-      const currentProfile = await ensureUserProfile(session);
-      setAuthUser(session);
-      setProfile(currentProfile);
-      setAuthLoading(false);
-    } catch {
-      setAuthUser(null);
-      setProfile(null);
-      setAuthLoading(false);
+  const openAccount = useCallback((user, initialProfile) => {
+    if (!sameOwner(user, getCurrentSession()) || !sameOwner(user, initialProfile)) {
+      throw new Error("The signed-in account changed.");
     }
+    active.current?.end();
+    active.current = createProfileSession(user, getCurrentSession);
+    setAccount({ session: active.current, profile: initialProfile });
   }, []);
 
   useEffect(() => {
-    bootstrapSession();
-  }, [bootstrapSession]);
+    let cancelled = false;
+    async function bootstrap() {
+      try {
+        await hydrateSessionFromUrl();
+        if (cancelled) return;
+        const user = shouldStartOrganizationDemoSession()
+          ? await startOrganizationDemoSession()
+          : (await validateSupabaseSession()) || getCurrentSession();
+        if (cancelled) return;
+        clearOrganizationDemoQuery();
+        if (!user) return;
+        const currentProfile = await ensureUserProfile(user);
+        if (!cancelled) openAccount(user, currentProfile);
+      } catch {
+        if (!cancelled) setAccount(null);
+      } finally {
+        if (!cancelled) setAuthLoading(false);
+      }
+    }
+    bootstrap();
+    return () => {
+      cancelled = true;
+      active.current?.end();
+    };
+  }, [openAccount]);
 
-  const persistProfile = useCallback(async (nextProfile) => {
-    setProfile(nextProfile);
-    const saved = await saveProfile(nextProfile);
-    setProfile(saved);
-    return saved;
-  }, []);
+  const persistProfile = async (nextProfile, { optimistic = true } = {}) => {
+    const accept = session?.begin(nextProfile);
+    if (!accept) return null;
+    const update = (value) => setAccount(current =>
+      current?.session === session ? { session, profile: value } : current);
+    if (optimistic) update(nextProfile);
+    try {
+      const saved = await saveProfile(nextProfile, accept);
+      if (!accept(saved)) return null;
+      update(saved);
+      return saved;
+    } catch (error) {
+      if (optimistic && accept(profile)) update(profile);
+      throw error;
+    }
+  };
 
   const runAuthAction = async (action) => {
     const sessionUser = await action();
     const currentProfile = await ensureUserProfile(sessionUser);
-    setAuthUser(sessionUser);
-    setProfile(currentProfile);
+    openAccount(sessionUser, currentProfile);
     return sessionUser;
   };
 
@@ -179,9 +198,9 @@ export const PartnerDashboardProvider = ({ children }) => {
   const loginGoogle = (options) => runAuthAction(() => loginWithGoogle(options));
 
   const logout = async () => {
+    session?.end();
     await clearSession();
-    setAuthUser(null);
-    setProfile(null);
+    setAccount(null);
   };
 
   const requestReset = (email, redirectPath) => requestPasswordReset(email, redirectPath);
@@ -405,16 +424,8 @@ export const PartnerDashboardProvider = ({ children }) => {
     persistProfile(nextProfile);
   };
 
-  const saveOnboarding = (onboarding) => {
-    if (!profile) return Promise.resolve(null);
-
-    const nextProfile = {
-      ...profile,
-      onboarding,
-    };
-
-    return persistProfile(nextProfile);
-  };
+  const saveOnboarding = (onboarding) =>
+    persistProfile({ ...profile, onboarding }, { optimistic: false });
 
   const saveTodaySupportContext = (contextId) => {
     if (!profile) return Promise.resolve(null);
@@ -447,7 +458,7 @@ export const PartnerDashboardProvider = ({ children }) => {
       email: profile.email,
       category: todaySupport.selectedContext,
     });
-    return persistProfile(nextProfile);
+    return persistProfile(nextProfile, { optimistic: false });
   };
 
   const trackTodaySupportResourceClick = (plan) => {

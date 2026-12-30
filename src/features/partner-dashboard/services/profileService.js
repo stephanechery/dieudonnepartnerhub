@@ -281,7 +281,8 @@ export const ensureUserProfile = async (sessionUser) => {
   }
 };
 
-export const saveProfile = async (profile) => {
+export const saveProfile = async (profile, accept) => {
+  if (!accept(profile)) return null;
   const nextProfile = {
     ...profile,
     lastActiveAt: new Date().toISOString(),
@@ -311,6 +312,7 @@ export const saveProfile = async (profile) => {
 
     if (Array.isArray(rows) && rows[0]) {
       const persisted = rowToProfile(rows[0], nextProfile);
+      if (!accept(persisted)) return null;
       cacheProfile(persisted);
       return persisted;
     }

@@ -69,7 +69,8 @@ test("mobile Today keeps one compact learning route and removes hidden duplicate
   const overview = await readDashboardFile("pages", "OverviewPage.jsx");
 
   assert.doesNotMatch(overview, /Resume Training/);
-  assert.match(overview, /tx\("Continue learning"\)/);
+  assert.match(overview, /learningHeadline\(metrics\)/);
+  assert.match(overview, /nextLesson\.started \? "Resume" : "Start"/);
   assert.match(overview, /onClick=\{onOpenTraining\}/);
   assert.doesNotMatch(overview, /hidden rounded-\[1\.8rem\][\s\S]*?md:block/);
   assert.doesNotMatch(overview, /hidden grid-cols-1 gap-4 md:grid/);

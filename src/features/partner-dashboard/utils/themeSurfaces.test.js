@@ -99,13 +99,15 @@ test("dark mode uses the lighter shared slate canvas and elevated surfaces", asy
 });
 
 test("compact Today surfaces preserve explicit light and dark theme pairs", async () => {
-  const [overview, discovery] = await Promise.all([
+  const [overview, discovery, styles] = await Promise.all([
     readDashboardFile("pages", "OverviewPage.jsx"),
     readDashboardFile("components", "PartnerPlatformDiscovery.jsx"),
+    readDashboardFile("components", "partnerEntry.css"),
   ]);
 
-  assert.match(overview, /darkMode[\s\S]*?border-slate-800 bg-gradient-to-br from-slate-900 to-cyan-950\/25 shadow-xl/);
-  assert.match(overview, /border-slate-200 bg-gradient-to-br from-white to-cyan-50\/60/);
+  assert.match(overview, /ph-learning" data-entry-theme=\{darkMode \? "dark" : "light"\}/);
+  assert.match(styles, /\.ph-entry \{\s*--ph-paper: #fff;\s*--ph-ink: #101c34/);
+  assert.match(styles, /data-entry-theme="dark"\] \{\s*--ph-paper: #0f172a;\s*--ph-ink: #f8fafc/);
   assert.match(overview, /darkMode \? "text-white" : "text-slate-950"/);
   assert.match(overview, /darkMode \? "text-slate-400" : "text-slate-600"/);
   assert.match(discovery, /dark:border-slate-700 dark:bg-slate-800\/90/);
