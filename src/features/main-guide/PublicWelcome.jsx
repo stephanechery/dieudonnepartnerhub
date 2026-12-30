@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowDown, ArrowLeft, ArrowRight, BookOpen, Bookmark, ChevronDown,
+  ArrowDown, ArrowLeft, ArrowRight, BookOpen, Bookmark, ChevronDown, ClipboardList,
   ExternalLink, Globe, Menu, Moon, Sun, X,
 } from 'lucide-react';
 import dieudonneDarkLogo from '../../assets/Dieudonne_Dark_Logo.png';
 import { publicGuidePath, supportStages, welcomeCopy } from './publicGuide';
 import { stageConversations } from './stageConversations';
+import { useGuideActions } from './GuideActions';
+import { ConversationLanguage } from './GuideDialog';
 import './publicGuide.css';
 
 function HubLink({ text, className = '' }) {
@@ -110,6 +112,17 @@ function FamilyPhoto({ stage = 'home', copy }) {
 
 export function FamilyHome({ language, onNavigate, onResume }) {
   const copy = welcomeCopy[language];
+  const today = useGuideActions();
+  const secondary = useRef(null);
+  const openPlan = today?.resumeSavedPlan && (event => {
+    event.currentTarget.focus({ preventScroll: true });
+    if (today.resumeSavedPlan()) {
+      today.setChecklistDialog({ fallback: secondary, home: { until: today.until, revision: today.planRevision } });
+    } else {
+      // The opt-in expired while the tab was in the background.
+      requestAnimationFrame(() => secondary.current?.focus({ preventScroll: true }));
+    }
+  });
   return (
     <main id="public-main" tabIndex={-1} data-no-translate="true">
       <section className="welcome-frame family-intro" aria-labelledby="family-title">
@@ -118,12 +131,14 @@ export function FamilyHome({ language, onNavigate, onResume }) {
           <p>{copy.intro}</p>
           <div className="family-actions">
             <HubLink text={copy.enter} />
-            {onResume ? (
-              <button className="family-explore" type="button" id="explore-guide" onClick={onResume}>
-                <BookOpen aria-hidden="true" />{copy.continueGuide}
+            {openPlan || onResume ? (
+              <button ref={secondary} className="family-explore" type="button" id="explore-guide"
+                aria-haspopup={openPlan ? 'dialog' : undefined} onClick={openPlan || onResume}>
+                {openPlan ? <ClipboardList aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
+                {openPlan ? copy.continuePlan : copy.continueGuide}
               </button>
             ) : (
-              <a className="family-explore" id="explore-guide" href="#family-stage-title" onClick={onNavigate}>
+              <a ref={secondary} className="family-explore" id="explore-guide" href="#family-stage-title" onClick={onNavigate}>
                 <BookOpen aria-hidden="true" />{copy.explore}
               </a>
             )}
@@ -153,6 +168,16 @@ export function FamilyHome({ language, onNavigate, onResume }) {
   );
 }
 
+function PromptText({ prompt, language }) {
+  const [open, close] = language === 'fr' ? ['« ', ' »'] : ['“', '”'];
+  return (
+    <>
+      <blockquote>{open}{prompt.question}{close}</blockquote>
+      <p>{prompt.tip}</p>
+    </>
+  );
+}
+
 export function ConversationStarters({ stage, language, onStage, onExplore, index = 0, onPrompt }) {
   const copy = welcomeCopy[language];
   const { intro, prompts } = stageConversations[language][stage];
@@ -160,7 +185,9 @@ export function ConversationStarters({ stage, language, onStage, onExplore, inde
   const move = offset => onPrompt((index + offset + count) % count);
   const prompt = prompts[index];
   const position = [index + 1, copy.of, count].join(' ');
-  const [open, close] = language === 'fr' ? ['« ', ' »'] : ['“', '”'];
+  const guide = useGuideActions();
+  const second = guide?.second;
+  const translation = second !== language && stageConversations[second]?.[stage]?.prompts[index];
 
   return (
     <section data-no-translate="true" className="welcome-frame conversation" aria-labelledby="conversation-title">
@@ -182,13 +209,22 @@ export function ConversationStarters({ stage, language, onStage, onExplore, inde
           </div>
           <div aria-live="polite" aria-atomic="true" className="conversation-message">
             <span className="sr-only">{copy[stage][0]}, {position}. </span>
-            <blockquote>{open}{prompt.question}{close}</blockquote>
-            <p>{prompt.tip}</p>
+            <PromptText prompt={prompt} language={language} />
           </div>
           <button type="button" className="welcome-button" onClick={onExplore} aria-controls="guide-cards">
             {prompt.action}<ArrowDown aria-hidden="true" />
           </button>
+          {guide?.options && (
+            <div className="guide-conversation conversation-language">
+              <ConversationLanguage guide={guide} t={guide.translateText} />
+            </div>
+          )}
         </div>
+        {translation && (
+          <div className="conversation-message conversation-translation" lang={second} aria-live="polite" aria-atomic="true">
+            <PromptText prompt={translation} language={second} />
+          </div>
+        )}
       </div>
       <HubLink text={copy.enter} className="welcome-outline" />
     </section>

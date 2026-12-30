@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useId, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { Bookmark, BookmarkCheck, ClipboardList, MessageSquarePlus } from 'lucide-react';
 import { canChooseAction, preparation } from './guideDay';
 import { suggestedRequestId } from './helpRequests';
@@ -12,20 +12,27 @@ export const useGuideActions = () => useContext(ActionContext);
 export function GuideActions({ children, ...actions }) {
   const [request, setRequest] = useState(null);
   const [checklistDialog, setChecklistDialog] = useState(null);
+  const home = checklistDialog?.home;
+  const stale = home && (home.until !== actions.until || home.revision !== actions.planRevision ||
+    (!actions.remember && !actions.actions.length));
+  // Drop the old expanded panel immediately, without dismissing an unsent edit.
+  useEffect(() => {
+    if (stale) setChecklistDialog(null);
+  }, [stale]);
   return (
-    <ActionContext.Provider value={{ ...actions, openRequest: setRequest, checklistDialog, setChecklistDialog }}>
+    <ActionContext.Provider value={{ ...actions, openRequest: setRequest, checklistDialog: stale ? null : checklistDialog, setChecklistDialog }}>
       {children}
       {request && (
         <HelpRequest initialId={request} language={actions.language} options={actions.options}
-          translateText={actions.translateText} onClose={() => setRequest(null)} />
+          fallbackFocus={checklistDialog?.fallback} translateText={actions.translateText} onClose={() => setRequest(null)} />
       )}
     </ActionContext.Provider>
   );
 }
 
-export function AskForHelp({ title, taskId }) {
+export function AskForHelp({ title, taskId, next }) {
   const { actions = [], openRequest, translateText: t } = useGuideActions();
-  const focus = title ? actions.find(entry => entry.title === title) : actions[0];
+  const focus = title ? actions.find(entry => entry.title === title) : next;
   return (
     <button type="button" className="guide-request-link" aria-haspopup="dialog" onClick={event => {
       event.currentTarget.focus({ preventScroll: true });

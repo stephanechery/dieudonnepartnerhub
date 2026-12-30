@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { actionKey, prioritizeAction, selectAction } from './dailyFocus.js';
-import { dayKeys, emptyDay, guideChoices, midnight, readDay, writeDay } from './guideDay.js';
+import { dayKeys, emptyDay, guideChoices, hasSavedPlan, midnight, readDay, writeDay } from './guideDay.js';
 
 export function useGuideDay(guide) {
   // Guide source IDs are locale independent and fixed for the life of this page.
   const [choices] = useState(() => guideChoices(guide));
   const [day, setDay] = useState(() => readDay(choices) || emptyDay());
+  // A home dialog belongs to the plan that was opened, never another tab's
+  // replacement. This revision stays in memory and does not track local edits.
+  const [planRevision, invalidatePlan] = useReducer(value => value + 1, 0);
 
   useEffect(() => {
     let timer;
-    function sync() {
+    function sync(event) {
+      if (event?.type === 'storage' || event?.persisted) invalidatePlan();
       const until = midnight();
       const saved = readDay(choices, window, until);
       setDay(previous => {
@@ -22,7 +26,7 @@ export function useGuideDay(guide) {
       timer = setTimeout(sync, Math.max(1, until - Date.now()));
     }
     function changed(event) {
-      if (event.key === null || dayKeys.includes(event.key)) sync();
+      if (event.key === null || dayKeys.includes(event.key)) sync(event);
     }
     sync();
     window.addEventListener('storage', changed);
@@ -62,8 +66,20 @@ export function useGuideDay(guide) {
     }
     setDay(next);
   }
+  // Re-check on activation: midnight or an opt-out in another tab may have
+  // happened before this tab processed its timer or storage event.
+  function resumeSavedPlan() {
+    const until = midnight();
+    const saved = readDay(choices, window, until);
+    setDay(saved === undefined && day.until === until
+      ? { ...day, remember: false, problem: 'clear' }
+      : saved || emptyDay(until));
+    return hasSavedPlan(saved, until);
+  }
   return {
     ...day,
+    planRevision,
+    resumeSavedPlan: hasSavedPlan(day) ? resumeSavedPlan : null,
     setRemember: remember => update(() => ({ remember })),
     setStageOverride: stageOverride => update(() => ({ stageOverride })),
     setSelected: (entry, selected) => update(({ actions }) => ({

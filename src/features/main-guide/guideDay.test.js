@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  emptyDay, focusDayKey, guideChoices, guideDayKey, midnight, preparation, previousDayKey, readDay, sourceLesson, stageDayKey, writeDay
+  emptyDay, focusDayKey, guideChoices, guideDayKey, hasSavedPlan, midnight, preparation, previousDayKey, readDay, sourceLesson, stageDayKey, writeDay
 } from './guideDay.js';
 import { dailyTasks, earlierTasks, prioritizeAction, selectAction, suggestedStage } from './dailyFocus.js';
 import { readerLabels } from './readerLabels.js';
@@ -14,6 +14,18 @@ const choices = guideChoices({ prenatal: { subsections: [{ cards: [
 const until = midnight(new Date(2026, 11, 31, 23, 59, 59));
 const day = { ...emptyDay(until), remember: true, actions: [{ ...choices[1], done: true, priority: true }],
   checklist: { meal: true, laundry: true, listen: true } };
+
+test('home resumes only an unfinished selection with a valid current device opt-in', () => {
+  const open = { ...day, actions: [...day.actions, { taskId: 'prepareMeal' }] };
+  assert.equal(hasSavedPlan(open, until), true);
+  assert.equal(hasSavedPlan({ ...day, actions: [{ ...choices[1], done: false }] }, until), true);
+  for (const absent of [
+    undefined, null, day, { ...day, actions: [] }, { ...open, remember: false },
+    { ...open, problem: 'save' }, { ...open, problem: 'clear' },
+    { ...open, until: until - 1 }, { ...open, until: until + 1 },
+    { ...open, checklist: { prepareMeal: true } }
+  ]) assert.equal(hasSavedPlan(absent, until), false);
+});
 
 function fixture() {
   const store = new Map([['another-key', 'untouched']]);

@@ -7,7 +7,7 @@ const times = { today: 'Today', tomorrow: 'Tomorrow', week: 'This week' };
 
 // Do not put the draft in a page URL, storage, translation queue or analytics.
 // A recipient-free SMS handoff is available only after reviewing the message.
-export default function HelpRequest({ initialId, language, options, translateText: t, onClose }) {
+export default function HelpRequest({ initialId, language, options, translateText: t, onClose, fallbackFocus }) {
   const [messageLanguage, setMessageLanguage] = useState(language);
   const [request, setRequest] = useState(initialId);
   const [timing, setTiming] = useState('today');
@@ -79,7 +79,7 @@ export default function HelpRequest({ initialId, language, options, translateTex
 
   return (
     <GuideDialog className="guide-result" title={t(confirming ? 'Discard your edits?' : 'Ask someone for help')}
-      closeLabel={t(confirming ? 'Keep editing' : 'Close')} onClose={requestClose}>
+      closeLabel={t(confirming ? 'Keep editing' : 'Close')} onClose={requestClose} fallbackFocus={fallbackFocus}>
       <div className="guide-request" data-no-translate="true">
         {confirming ? (
           <>

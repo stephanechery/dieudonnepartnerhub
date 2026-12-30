@@ -65,7 +65,7 @@ export const stageConversations = {
       prompts: [
         { action: 'Trouver les mots pour l’encourager', question: 'Qu’est-ce qui t’aide à être à l’aise en ce moment ?', tip: 'Proposez des choix et suivez son souhait si elle change d’avis.' },
         { action: 'Créer un espace calme', question: 'Tu préfères que je reste près de toi ou que je te laisse de l’espace ?', tip: 'Demandez-lui doucement et respectez sa réponse.' },
-        { action: 'Voir les questions à poser à l’équipe', question: 'Veux-tu que je parle pour toi ?', tip: 'Demandez ce qu’elle veut dire et parlez seulement si elle le demande.' },
+        { action: 'Voir les questions à poser à l’équipe', question: 'Veux-tu que je parle pour toi ?', tip: 'Demandez-lui ce qu’elle veut que vous disiez et ne parlez que si elle vous le demande.' },
       ],
     },
     postpartum: {

@@ -4570,7 +4570,7 @@ ${cleanedResult}`,
 
   const today = useGuideDay(guideData);
   const checklistStage = today.stageOverride || suggestedStage(
-    activeStage, guideTerms[termStep]?.card.stage, bookmark?.stage
+    inGuide ? activeStage : bookmark?.stage, guideTerms[termStep]?.card.stage, bookmark?.stage
   );
   const suggestion = nextReading(guideData, activeStage, bookmark);
   const nextStep = suggestion && {
@@ -4690,51 +4690,51 @@ ${cleanedResult}`,
         inGuide={inGuide}
         onNavigate={openWelcomeLink}
       />
-      {!inGuide ? (
-        <>
-          <FamilyHome
-            language={language}
-            onNavigate={openWelcomeLink}
-            onResume={bookmark && (() => {
-              homeOrigin.current = 'explore-guide';
-              openPosition(bookmark);
-            })}
-          />
-          <WelcomeFooter language={language} matchUrl={DOULA_MATCH_URL} />
-        </>
-      ) : (
-        <main id="public-main" tabIndex={-1}>
-          {supportStages.includes(stage) && (
-            <ConversationStarters
-              key={stage}
-              stage={stage}
+      <GuideActions key={inGuide ? 'reader' : 'home'}
+        {...today}
+        second={second === language ? '' : second}
+        setSecond={setSecond}
+        language={language}
+        options={LANGUAGE_OPTIONS}
+        translator={guideTranslator}
+        translateText={translateText}
+      >
+        {!inGuide ? (
+          <>
+            <FamilyHome
               language={language}
-              onStage={nextStage => navigate(publicGuidePath(nextStage))}
-              index={promptIndex}
-              onPrompt={index => setPrompts(previous => ({ ...previous, [stage]: index }))}
-              onExplore={() => openPosition(promptPosition(guideData, stage, promptIndex))}
+              onNavigate={openWelcomeLink}
+              onResume={bookmark && (() => {
+                homeOrigin.current = 'explore-guide';
+                openPosition(bookmark);
+              })}
             />
-          )}
-          <ReaderBookmark
-            language={language}
-            position={bookmark}
-            onResume={() => openPosition(bookmark)}
-            onClear={clearBookmark}
-          />
-          <GuideActions
-            {...today}
-            second={second === language ? '' : second}
-            setSecond={setSecond}
-            language={language}
-            options={LANGUAGE_OPTIONS}
-            translator={guideTranslator}
-            translateText={translateText}
-          >
+            <WelcomeFooter language={language} matchUrl={DOULA_MATCH_URL} />
+          </>
+        ) : (
+          <main id="public-main" tabIndex={-1}>
+            {supportStages.includes(stage) && (
+              <ConversationStarters
+                key={stage}
+                stage={stage}
+                language={language}
+                onStage={nextStage => navigate(publicGuidePath(nextStage))}
+                index={promptIndex}
+                onPrompt={index => setPrompts(previous => ({ ...previous, [stage]: index }))}
+                onExplore={() => openPosition(promptPosition(guideData, stage, promptIndex))}
+              />
+            )}
+            <ReaderBookmark
+              language={language}
+              position={bookmark}
+              onResume={() => openPosition(bookmark)}
+              onClear={clearBookmark}
+            />
             {guideReader}
-            <GuideChecklistDialog {...paneProps} />
-          </GuideActions>
-        </main>
-      )}
+          </main>
+        )}
+        <GuideChecklistDialog {...paneProps} />
+      </GuideActions>
 
       {inGuide && (
         <footer className="guide-end welcome-frame">

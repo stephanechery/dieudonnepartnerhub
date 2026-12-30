@@ -1,4 +1,4 @@
-import { actionKey } from './dailyFocus.js';
+import { actionKey, checklistSummary } from './dailyFocus.js';
 import { cardsForStage } from './publicReader.js';
 
 // The wire order is independent of display order and language. Preserve the
@@ -56,6 +56,13 @@ export function midnight(now = new Date()) {
 
 export function emptyDay(until = midnight()) {
   return { until, actions: [], checklist: {}, stageOverride: null, remember: false };
+}
+
+// Only an explicitly remembered, unfinished selection can change the home link.
+// Suggestions and earlier checks are not a plan.
+export function hasSavedPlan(day, until = midnight()) {
+  return Boolean(day?.remember && !day.problem && day.until === until &&
+    checklistSummary([], day.checklist, day.actions).next);
 }
 
 function unpack(until, mask, stage, actions) {

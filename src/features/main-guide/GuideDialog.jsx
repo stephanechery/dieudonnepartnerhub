@@ -20,7 +20,12 @@ export default function GuideDialog({ title, closeLabel, onClose, children, clas
     return () => {
       dialog.close();
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
-      else if (fallbackFocus?.isConnected) fallbackFocus.focus();
+      // Expiry can replace the home button with a link in this same commit.
+      // Wait for its ref, and never steal focus from a still-open draft.
+      if (fallbackFocus) requestAnimationFrame(() => {
+        const fallback = fallbackFocus.current || fallbackFocus;
+        if (document.activeElement === document.body && fallback.isConnected) fallback.focus();
+      });
     };
   }, []);
 

@@ -77,6 +77,8 @@ test('home, guide opener and public links render in all four languages without a
   t.after(() => server.close());
   const { FamilyHome, WelcomeHeader, WelcomeFooter, ConversationStarters, ReaderBookmark } =
     await server.ssrLoadModule('/src/features/main-guide/PublicWelcome.jsx');
+  const { GuideActions } = await server.ssrLoadModule('/src/features/main-guide/GuideActions.jsx');
+  const options = locales.map(code => ({ code, label: code }));
   const render = (component, props) => renderToStaticMarkup(createElement(component, props));
   for (const language of locales) {
     const copy = welcomeCopy[language];
@@ -85,6 +87,17 @@ test('home, guide opener and public links render in all four languages without a
     assert.match(home, /id="explore-guide" href="#family-stage-title"/);
     const returning = render(FamilyHome, { language, onResume: () => {} });
     assert.ok(returning.includes(copy.continueGuide) && !returning.includes(copy.explore));
+    for (const onResume of [null, () => {}]) {
+      const saved = render(GuideActions, {
+        resumeSavedPlan: () => true, actions: [{ title: 'Private topic', action: 'Private action' }],
+        children: createElement(FamilyHome, { language, onResume })
+      });
+      assert.equal(saved.match(/id="explore-guide"/g).length, 1);
+      assert.match(saved, /aria-haspopup="dialog"/);
+      assert.ok(saved.includes(copy.continuePlan) && saved.includes(copy.enter));
+      assert.ok(!saved.includes(copy.continueGuide) && !saved.includes(copy.explore));
+      assert.doesNotMatch(saved, /Private topic|Private action|guide-checklist|<dialog/);
+    }
     assert.ok(!home.includes(copy.continueGuide));
     assert.equal(returning.match(/id="choose-/g).length, 3);
     assert.doesNotMatch(returning, /reader-bookmark|Visitor Boundaries|<dialog/);
@@ -116,6 +129,18 @@ test('home, guide opener and public links render in all four languages without a
       stageConversations[language][stage].prompts.forEach((prompt, index) => {
         const panel = render(ConversationStarters, { stage, language, index });
         assert.ok(panel.includes(prompt.question) && panel.includes(prompt.action));
+        for (const second of locales) {
+          const pair = render(GuideActions, {
+            language, options, second, translateText: value => value, setSecond: () => {},
+            children: createElement(ConversationStarters, { stage, language, index })
+          });
+          const other = stageConversations[second][stage].prompts[index];
+          assert.equal(pair.match(/<blockquote>/g).length, language === second ? 1 : 2);
+          assert.ok(pair.includes(prompt.question) && pair.includes(prompt.tip));
+          assert.ok(pair.includes(other.question) && pair.includes(other.tip));
+          assert.equal(pair.match(/aria-controls="guide-cards"/g).length, 1);
+          if (second !== language) assert.ok(pair.includes('conversation-translation" lang="' + second + '"'));
+        }
       });
       assert.ok(guide.includes(copy.previous) && guide.includes(copy.next));
       assert.ok(guide.includes('1 ' + copy.of + ' 3'));

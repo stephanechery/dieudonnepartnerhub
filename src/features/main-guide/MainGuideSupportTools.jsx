@@ -346,7 +346,7 @@ function PartnerFocus({ guideData, checklist, checklistStage, language, onToggle
           )}
         </>
       )}
-      {today && !urgent && !openSuggestion && !openChoice?.task && <AskForHelp />}
+      {today && !urgent && !openSuggestion && !openChoice?.task && <AskForHelp next={next?.entry} />}
     </section>
   );
 }
