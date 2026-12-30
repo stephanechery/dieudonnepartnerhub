@@ -1,60 +1,41 @@
 import React from "react";
-import { ArrowRight, Lock } from "lucide-react";
-import ProgressBar from "./ProgressBar";
+import { ArrowRight, CircleCheck, Lock } from "lucide-react";
+import { LessonCount, StagePhoto } from "./LearningPath";
+import { prerequisite, trainingText } from "../data/trainingCopy";
 
-export default function ModuleCard({ module, onOpen, darkMode = false, translateText = (value) => value }) {
-  const tx = (value) => translateText(value);
+export default function ModuleCard({ module, number, previous, current, onOpen, language, translateText }) {
+  const t = (key) => trainingText(language, key);
+  const title = translateText(module.title);
+  const finished = module.completedLessons === module.totalLessons;
+  const action = t(finished ? "Review module" : "Open module");
   return (
-    <article className={`relative overflow-hidden rounded-[1.5rem] border p-4 sm:p-5 transition duration-200 ${
-      module.unlocked
-        ? darkMode
-          ? "border-slate-700 bg-gradient-to-br from-slate-900 to-slate-950 shadow-xl hover:-translate-y-0.5 hover:border-cyan-700/50"
-          : "border-slate-200 bg-gradient-to-br from-white to-slate-50 shadow-sm hover:-translate-y-0.5 hover:shadow-md"
-        : darkMode
-          ? "border-slate-800 bg-slate-900/70 shadow-xl"
-          : "border-slate-200 bg-slate-100 shadow-sm"
-    }`}>
-      <div className={`absolute left-0 top-0 h-1 w-full ${module.unlocked ? "bg-gradient-to-r from-cyan-500 via-teal-400 to-emerald-400" : darkMode ? "bg-slate-800" : "bg-slate-200"}`} />
-      <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h3 className={`text-lg font-black leading-tight ${darkMode ? "text-slate-100" : "text-slate-900"}`}>{tx(module.title)}</h3>
-          <p className={`text-sm ${darkMode ? "text-slate-400" : "text-slate-600"}`}>{tx(module.subtitle)}</p>
-        </div>
-        {!module.unlocked && (
-          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-bold uppercase ${
-            darkMode ? "border-slate-700 bg-slate-800 text-slate-400" : "border-slate-300 bg-white text-slate-500"
-          }`}>
-            <Lock className="h-3 w-3" /> {tx("Locked")}
-          </span>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <div className={`flex items-center justify-between text-xs font-bold uppercase tracking-wide ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-          <span>{tx("Completion")}</span>
-          <span>{module.completion}%</span>
-        </div>
-        <ProgressBar value={module.completion} trackClassName={darkMode ? "bg-slate-800" : ""} />
-        <div className={`flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-          <span className="leading-relaxed">
-            {tx("Lessons")}: {module.completedLessons}/{module.totalLessons}
-          </span>
-          <span>{tx("Quiz Avg")}: {module.quizAverage}%</span>
+    <li className="lp-module" data-stage={module.id} aria-current={current ? "step" : undefined}>
+      <StagePhoto id={module.id} />
+      <div className="lp-body">
+        <p className="lp-kicker">
+          {t("Module")} {number}
+          {finished && <span className="lp-complete"><CircleCheck size={16} aria-hidden="true" />{t("Complete")}</span>}
+        </p>
+        <h4>{title}</h4>
+        <p className="lp-description">{translateText(module.subtitle)}</p>
+        <div className="lp-module-end">
+          {module.unlocked ? (
+            <>
+              <LessonCount language={language} title={title} done={module.completedLessons} total={module.totalLessons} />
+              {module.hasQuizResults && <p className="lp-score">{t("Quiz average")}: {module.quizAverage}%</p>}
+              <button type="button" className="ph-secondary" data-return-id={"training-" + module.id}
+                aria-label={action + ": " + title} onClick={onOpen}>
+                {action} <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            <p className="lp-lock">
+              <Lock size={17} aria-hidden="true" />
+              {prerequisite(language, translateText(previous.title))}
+            </p>
+          )}
         </div>
       </div>
-
-      <button
-        type="button"
-        className={`mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:w-auto sm:justify-start sm:px-3 sm:py-2 ${
-          darkMode
-            ? "bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800"
-            : "bg-gradient-to-r from-slate-900 to-slate-700 hover:from-slate-800 hover:to-slate-700"
-        }`}
-        disabled={!module.unlocked}
-        onClick={onOpen}
-      >
-        {tx("Open Module")} <ArrowRight className="h-4 w-4" />
-      </button>
-    </article>
+    </li>
   );
 }

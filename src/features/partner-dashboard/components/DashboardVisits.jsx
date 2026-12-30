@@ -38,6 +38,12 @@ export default function DashboardVisits({ visitKey, pathname, navigate, embedded
         if (details[index]) details[index].open = true;
       }
       frame = requestAnimationFrame(() => {
+        // On return a newly completed lesson may now live in the review disclosure.
+        if (visit.focus?.startsWith("lesson-")) {
+          const previous = [...node.querySelectorAll("details.lp-reviewed [data-return-id]")]
+            .find(item => controlKey(item) === visit.focus);
+          if (previous) previous.closest("details").open = true;
+        }
         const target = visit.focus ? [...node.querySelectorAll("[data-return-id], a[href], button[id], select[id]")]
           .find(item => controlKey(item) === visit.focus && item.getClientRects().length) : null;
         target?.focus({ preventScroll: true });

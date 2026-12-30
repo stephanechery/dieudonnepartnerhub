@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  LockKeyhole,
+  ChevronDown,
   MessageCircle,
   ShieldAlert,
   Sparkles,
@@ -31,6 +33,9 @@ export default function LessonMissionExperience({
   courseStep,
   experienceView,
   quizUnlocked,
+  learnChecked,
+  unfinishedStep,
+  reflectionComplete,
   completeStatus,
   missionChecks,
   missionSaved,
@@ -54,6 +59,10 @@ export default function LessonMissionExperience({
     missionChecks.length === lessonMission.checklist.length;
   const currentSection = courseSections[courseStep] || courseSections[0];
 
+  const lastStep = courseStep === courseSections.length - 1;
+  const reviewEarlier = lastStep && !quizUnlocked && unfinishedStep >= 0 && unfinishedStep < courseStep;
+  const blocked = lastStep && !quizUnlocked && !reviewEarlier;
+
   const surface = darkMode
     ? "border-slate-800 bg-slate-900 text-slate-100"
     : "border-slate-200 bg-white text-slate-950";
@@ -64,7 +73,7 @@ export default function LessonMissionExperience({
   const accentText = darkMode ? "text-cyan-300" : "text-cyan-700";
 
   return (
-    <div className="space-y-5 pb-6 sm:space-y-6">
+    <div className="ph-entry lp-reader space-y-5 pb-6 sm:space-y-6" data-entry-theme={darkMode ? "dark" : "light"} data-no-translate="true">
       <button
         type="button"
         onClick={onBackToModule}
@@ -107,11 +116,16 @@ export default function LessonMissionExperience({
 
       <nav
         aria-label={tx("Lesson progress")}
-        className={`grid grid-cols-4 gap-1 rounded-3xl border p-2 sm:gap-3 sm:p-4 ${surface}`}
+        className="lp-phases"
       >
         {phases.map((phase, index) => {
           const active = index === activePhaseIndex;
-          const completed = index < activePhaseIndex || (missionSaved && index === 3);
+          const completed = {
+            learn: learnChecked || quizUnlocked,
+            practice: quizUnlocked,
+            check: completeStatus,
+            mission: missionSaved,
+          }[phase.id];
           const locked =
             (phase.id === "check" && !quizUnlocked) ||
             (phase.id === "mission" && !completeStatus);
@@ -119,6 +133,7 @@ export default function LessonMissionExperience({
           return (
             <button
               key={phase.id}
+              data-phase={phase.id}
               type="button"
               disabled={locked}
               aria-current={active ? "step" : undefined}
@@ -146,17 +161,17 @@ export default function LessonMissionExperience({
                         : "bg-slate-100 text-slate-500"
                 }`}
               >
-                {completed ? <Check className="h-4 w-4" aria-hidden="true" /> : index + 1}
+                {locked ? <LockKeyhole size={15} aria-hidden="true" /> : completed ? <Check size={16} aria-hidden="true" /> : index + 1}
               </span>
-              <span>{tx(missionSaved && phase.id === "mission" ? "Done" : phase.label)}</span>
+              <span>{tx(phase.label)}{completed && <span className="sr-only">, {tx("Done")}</span>}</span>
             </button>
           );
         })}
       </nav>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
+      <div className="lp-reading-grid">
         <main className="min-w-0">
-          <h3 ref={phaseHeadingRef} tabIndex={-1} className="sr-only">
+          <h3 ref={phaseHeadingRef} tabIndex={-1} className="lp-position">
             {tx(phases[activePhaseIndex].label)}
           </h3>
 
@@ -231,7 +246,7 @@ export default function LessonMissionExperience({
                   })}
                 </div>
 
-                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <div className="lp-mission-controls mt-5 flex flex-wrap gap-3">
                   {!missionSaved && (
                     <button
                       type="button"
@@ -288,7 +303,16 @@ export default function LessonMissionExperience({
           ) : (
             <div>
               {renderCourseSection(currentSection, courseStep)}
-              <div className="mt-4 flex gap-3">
+              {lastStep && !quizUnlocked && (
+                <p className="lp-hint" role="status" id="training-remaining">
+                  {reviewEarlier
+                    ? tx("An earlier step still needs your attention.")
+                    : !reflectionComplete
+                      ? tx("Write at least 20 characters to unlock the quiz.")
+                      : tx("Answer the quick check correctly to continue.")}
+                </p>
+              )}
+              <div className="lp-actions mt-4 flex gap-3">
                 <button
                   type="button"
                   onClick={onGoBack}
@@ -300,9 +324,13 @@ export default function LessonMissionExperience({
                 <button
                   type="button"
                   onClick={onAdvance}
+                  disabled={blocked}
+                  aria-describedby={lastStep && !quizUnlocked ? "training-remaining" : undefined}
                   className={`inline-flex min-h-12 flex-[2] items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${darkMode ? "bg-cyan-500 text-slate-950 hover:bg-cyan-400" : "bg-slate-950 text-white hover:bg-slate-800"}`}
                 >
-                  {experienceView === "learn" ? tx("Continue to practice") : quizUnlocked ? tx("Continue to check") : tx("Continue practice")}
+                  {reviewEarlier ? tx("Review unfinished step") :
+                    lastStep ? tx("Continue to check") :
+                    experienceView === "learn" ? tx("Continue to practice") : tx("Continue practice")}
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
@@ -311,25 +339,14 @@ export default function LessonMissionExperience({
         </main>
 
         <aside className="space-y-4">
-          <section className={`rounded-3xl border p-5 ${darkMode ? "border-cyan-800 bg-slate-900" : "border-cyan-200 bg-white"}`}>
-            <p className={`text-xs font-black uppercase tracking-[0.18em] ${accentText}`}>
-              {tx("You'll be able to")}
-            </p>
-            <p className={`mt-3 text-base leading-relaxed ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
-              {tx(lessonMission.learningOutcome)}
-            </p>
-          </section>
+          {experienceView !== "mission" && (
+            <section className="lp-say">
+              <h4><MessageCircle size={18} aria-hidden="true" />{tx("Say this")}</h4>
+              <p>“{tx(lessonMission.sayThis)}”</p>
+            </section>
+          )}
 
-          <section className={`rounded-3xl border p-5 ${subtle}`}>
-            <p className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] ${accentText}`}>
-              <MessageCircle className="h-4 w-4" aria-hidden="true" /> {tx("Say this")}
-            </p>
-            <p className={`mt-3 text-base leading-relaxed ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
-              “{tx(lessonMission.sayThis)}”
-            </p>
-          </section>
-
-          <details className={`group rounded-3xl border p-5 ${darkMode ? "border-rose-800 bg-rose-950/35" : "border-rose-200 bg-rose-50"}`}>
+          <details className={`lp-alert group rounded-3xl border p-5 ${darkMode ? "border-rose-800 bg-rose-950/35" : "border-rose-200 bg-rose-50"}`}>
             <summary className="cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
               <p className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] ${darkMode ? "text-rose-300" : "text-rose-700"}`}>
                 <ShieldAlert className="h-4 w-4" aria-hidden="true" /> {tx("Safety access")}
@@ -338,10 +355,10 @@ export default function LessonMissionExperience({
                 {tx("Urgent warning signs")}
               </h4>
               <p className={`mt-2 text-xs leading-relaxed ${secondaryText}`}>
-                {tx("This platform does not diagnose. Contact the care team for concerning symptoms. Call emergency services for immediate danger.")}
+                {tx("This platform does not diagnose. Get medical care immediately for any urgent warning sign. In the U.S., call 911 for immediate danger.")}
               </p>
               <span className={`mt-4 inline-flex min-h-11 items-center rounded-xl border px-3 py-2 text-sm font-bold ${darkMode ? "border-slate-700 bg-slate-900 text-slate-200" : "border-rose-200 bg-white text-slate-700"}`}>
-                {tx("Review warning signs")}
+                {tx("Review warning signs")} <ChevronDown className="ml-2 shrink-0 group-open:rotate-180" size={16} aria-hidden="true" />
               </span>
             </summary>
             <ul className={`mt-4 space-y-2 border-t pt-4 text-sm leading-relaxed ${darkMode ? "border-rose-900 text-rose-100" : "border-rose-200 text-rose-900"}`}>
@@ -351,16 +368,15 @@ export default function LessonMissionExperience({
             </ul>
           </details>
 
-          {experienceView !== "mission" && (
+          {experienceView !== "mission" && completeStatus && (
             <button
               type="button"
-              disabled={!completeStatus}
               onClick={() => onPhaseChange("mission")}
               className={`flex min-h-20 w-full items-center justify-between rounded-3xl border p-5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 disabled:cursor-not-allowed disabled:opacity-45 ${darkMode ? "border-cyan-800 bg-slate-800 text-slate-100" : "border-cyan-200 bg-emerald-50 text-slate-900"}`}
             >
               <span>
                 <span className={`block text-xs font-black uppercase tracking-[0.18em] ${accentText}`}>
-                  {completeStatus ? tx("Up next") : tx("Complete the check to unlock")}
+                  {tx("Up next")}
                 </span>
                 <span className="mt-1 block text-sm font-black">{tx("Do This Today")}</span>
               </span>

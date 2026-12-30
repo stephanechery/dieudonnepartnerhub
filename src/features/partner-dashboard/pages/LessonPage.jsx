@@ -16,6 +16,12 @@ import { getModuleState, isLessonComplete } from "../utils/progress";
 const isMultiQuestion = (question) =>
   question.type === "multi" || Array.isArray(question.answerIndexes);
 
+// Responses store option positions, not the exact wording a learner saw.
+const updatedSafetyQuizzes = new Set([
+  "prenatal-foundations", "prenatal-advocacy", "postpartum-healing",
+  "postpartum-mental-health", "postpartum-warning-signs",
+]);
+
 const getCorrectAnswerIndexes = (question) =>
   isMultiQuestion(question)
     ? Array.isArray(question.answerIndexes)
@@ -50,9 +56,8 @@ const buildFallbackCourseSections = (lesson) => [
     title: "Concept Explanation",
     summary: lesson.summary,
     teachingPoints: lesson.clinicalContent || [],
-    appliedExamples: (lesson.definitions || []).map(
-      (entry) => `${entry.term}: ${entry.definition}`
-    ),
+    // Keep the two dictionary keys intact until render, including after a locale change.
+    appliedExamples: lesson.definitions || [],
     quickCheck: lesson.quiz?.[0]
       ? {
           question: lesson.quiz[0].question,
@@ -252,6 +257,8 @@ export default function LessonPage({
   const phaseHeadingRef = useRef(null);
   const lastQuizStepRef = useRef(quizStep);
   const lastLessonIdRef = useRef(lesson.id);
+  const quizEdited = useRef(false);
+  const missionEdited = useRef(false);
   const experienceFocusReadyRef = useRef(false);
   const [courseChecks, setCourseChecks] = useState(() =>
     buildCourseCheckState(courseSections)
@@ -283,6 +290,14 @@ export default function LessonPage({
     (courseCheckTotal === 0 || courseCheckCorrectCount === courseCheckTotal) &&
     reflectionComplete;
   const quizUnlocked = Boolean(savedQuizResponses || submitted || score !== null || courseComplete);
+  // A skipped step is still available to review. Navigation alone never earns a check.
+  const checkedSteps = courseSections.map((section) =>
+    (!section.quickCheck || isQuickCheckCorrect(section.quickCheck, courseChecks[section.id])) &&
+    (!section.reflectionPrompt || isReflectionResponseComplete(
+      reflectionResponses[getReflectionResponseKey(lesson.id, section.id)]
+    ))
+  );
+  const unfinishedStep = checkedSteps.indexOf(false);
   const courseProgressPercent = Math.round(
     ((courseCheckCorrectCount + reflectionCompleteCount) /
       Math.max(1, courseCheckTotal + reflectionTotal)) *
@@ -300,15 +315,24 @@ export default function LessonPage({
     const lessonChanged = lastLessonIdRef.current !== lesson.id;
     lastLessonIdRef.current = lesson.id;
 
-    setAnswers(normalizeSavedAnswers(savedQuizResponses || {}));
-    setSubmitted(Boolean(savedQuizResponses));
+    if (lessonChanged) {
+      quizEdited.current = false;
+      missionEdited.current = false;
+    }
+    // An unrelated reflection save also replaces moduleState. Keep unsent choices.
+    if (!quizEdited.current) {
+      setAnswers(normalizeSavedAnswers(savedQuizResponses || {}));
+      setSubmitted(Boolean(savedQuizResponses));
+    }
     setScore(moduleState.quizScores[lesson.id] ?? null);
     setCompleteStatus(isLessonComplete(moduleState, lesson.id));
     const nextMissionRecord = normalizeLessonMissionRecord(
       moduleState.lessonMissions?.[lesson.id],
       getLessonMission(lesson).checklist.length
     );
-    setMissionChecks(nextMissionRecord.completedItems);
+    if (!missionEdited.current || nextMissionRecord.completedAt) {
+      setMissionChecks(nextMissionRecord.completedItems);
+    }
     setMissionSaved(Boolean(nextMissionRecord.completedAt));
 
     if (lessonChanged) {
@@ -330,25 +354,28 @@ export default function LessonPage({
       return;
     }
 
-    window.requestAnimationFrame(() => {
+    const frame = window.requestAnimationFrame(() => {
       phaseHeadingRef.current?.focus({ preventScroll: true });
       phaseHeadingRef.current?.scrollIntoView({
-        behavior: "smooth",
+        behavior: "instant",
         block: "start",
       });
     });
+    return () => window.cancelAnimationFrame(frame);
   }, [courseStep, experienceView]);
 
   useEffect(() => {
     if (lastQuizStepRef.current === quizStep) return;
     lastQuizStepRef.current = quizStep;
 
-    window.requestAnimationFrame(() => {
+    const frame = window.requestAnimationFrame(() => {
+      quizStepHeaderRef.current?.focus({ preventScroll: true });
       quizStepHeaderRef.current?.scrollIntoView({
-        behavior: "smooth",
+        behavior: "instant",
         block: "start",
       });
     });
+    return () => window.cancelAnimationFrame(frame);
   }, [quizStep]);
 
   const answeredAll = lesson.quiz.every((question) => {
@@ -403,6 +430,8 @@ export default function LessonPage({
   }, [completeStatus, score]);
 
   const updateAnswer = (question, optionIndex, checked = true) => {
+    quizEdited.current = true;
+    setSubmitted(false);
     if (isMultiQuestion(question)) {
       setAnswers((prev) => {
         const current = Array.isArray(prev[question.id]) ? prev[question.id] : [];
@@ -424,6 +453,7 @@ export default function LessonPage({
     if (!quizUnlocked) return;
     if (!answeredAll) return;
     const nextScore = onSubmitQuiz(answers);
+    quizEdited.current = false;
     setScore(nextScore);
     setSubmitted(true);
     if (nextScore >= 70) {
@@ -668,14 +698,14 @@ export default function LessonPage({
     return (
       <article
         key={section.id}
-        className={`rounded-[1.6rem] border p-4 ${
+        className={`lp-exercise rounded-[1.6rem] border p-4 ${
           darkMode ? "border-slate-800 bg-slate-900/90" : "border-slate-200 bg-white"
         }`}
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <p className={`text-[11px] font-black uppercase tracking-[0.18em] ${darkMode ? "text-cyan-300" : "text-cyan-700"}`}>
-              {tx(section.phase || `Step ${index + 1}`)}
+              {tx(section.phase || "Practice")} · {index + 1}/{courseSections.length}
             </p>
             <h3 className={`mt-1 text-xl font-black ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
               {tx(section.title)}
@@ -726,13 +756,13 @@ export default function LessonPage({
             <div className="space-y-3">
               {(section.appliedExamples || []).map((example, exampleIndex) => (
                 <p
-                  key={example}
+                  key={example.term ?? example}
                   className={`text-sm leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-700"}`}
                 >
                   <span className={`mr-2 font-black ${darkMode ? "text-blue-300" : "text-blue-700"}`}>
                     {exampleIndex + 1}.
                   </span>
-                  {tx(example)}
+                  {typeof example === "string" ? tx(example) : <>{tx(example.term)}: {tx(example.definition)}</>}
                 </p>
               ))}
             </div>
@@ -748,6 +778,14 @@ export default function LessonPage({
               {tx(section.reflectionPrompt)}
             </p>
             <textarea
+              aria-label={tx(section.reflectionPrompt)}
+              onFocus={(event) => {
+                const field = event.currentTarget;
+                const bottom = document.querySelector("[data-platform-dock]")?.getBoundingClientRect().top || window.innerHeight;
+                if (field.getBoundingClientRect().bottom > bottom - 4) {
+                  field.scrollIntoView({ block: "center", behavior: "instant" });
+                }
+              }}
               className={`mt-3 min-h-28 w-full rounded-xl border px-4 py-3 text-base ${darkMode ? "border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-400" : "border-slate-300 bg-white text-slate-900"}`}
               placeholder={tx("Write your response plan...")}
               value={reflectionResponse}
@@ -778,13 +816,14 @@ export default function LessonPage({
             <p className={`mt-2 text-sm font-bold ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
               {tx(section.quickCheck.question)}
             </p>
-            <div className="mt-3 grid grid-cols-1 gap-2 lg:grid-cols-3">
+            <div className="lp-options mt-3 grid grid-cols-1 gap-2" role="group" aria-label={tx(section.quickCheck.question)}>
               {section.quickCheck.options.map((option, optionIndex) => {
                 const selected = selectedAnswer === optionIndex;
                 return (
                   <button
                     key={option}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() =>
                       setCourseChecks((prev) => ({
                         ...prev,
@@ -811,7 +850,7 @@ export default function LessonPage({
               })}
             </div>
             {selectedAnswer !== null && (
-              <p className={`mt-3 text-sm leading-relaxed ${quickCheckCorrect ? (darkMode ? "text-emerald-200" : "text-emerald-700") : (darkMode ? "text-amber-200" : "text-amber-800")}`}>
+              <p role="status" className={`mt-3 text-sm leading-relaxed ${quickCheckCorrect ? (darkMode ? "text-emerald-200" : "text-emerald-700") : (darkMode ? "text-amber-200" : "text-amber-800")}`}>
                 {quickCheckCorrect ? tx("Correct.") : tx("Review this section and try again.")}{" "}
                 {tx(section.quickCheck.rationale)}
               </p>
@@ -823,11 +862,19 @@ export default function LessonPage({
   };
 
   const renderPagedQuizPanel = () => (
-    <form ref={quizStepHeaderRef} className="space-y-3" onSubmit={handleQuizSubmit}>
-      {savedQuizResponses && (
+    <form ref={quizStepHeaderRef} tabIndex={-1} aria-label={tx("Question") + " " + (quizStep + 1) + "/" + lesson.quiz.length} className="space-y-3" onSubmit={handleQuizSubmit}>
+      {savedQuizResponses && submitted && (
         <p className={`rounded-xl border px-3 py-2 text-xs font-semibold ${darkMode ? "border-cyan-900/60 bg-cyan-950/30 text-cyan-200" : "border-cyan-200 bg-cyan-50 text-cyan-800"}`}>
           {tx("Saved responses loaded. You can review or edit before resubmitting.")}
+          {updatedSafetyQuizzes.has(lesson.id) && (
+            <span className="mt-1 block">
+              {tx("Safety wording has changed. Older answers are shown with today’s wording. Your previous credit is unchanged.")}
+            </span>
+          )}
         </p>
+      )}
+      {savedQuizResponses && !submitted && (
+        <p role="status" className="lp-hint">{tx("Changes not submitted. Submit the quiz to update your score.")}</p>
       )}
       <div className={`flex items-center justify-between rounded-2xl border px-3 py-2 ${darkMode ? "border-slate-800 bg-slate-900" : "border-slate-200 bg-slate-50"}`}>
         <div>
@@ -883,7 +930,7 @@ export default function LessonPage({
         >
           {tx("Submit Quiz")}
         </button>
-        {typeof score === "number" && (
+        {submitted && typeof score === "number" && (
           <p
             className={`rounded-full px-3 py-2 text-center text-xs font-bold ${
               score >= 70
@@ -1108,7 +1155,12 @@ export default function LessonPage({
       setCourseStep((current) => current + 1);
       return;
     }
-    if (quizUnlocked) setExperienceView("check");
+    if (quizUnlocked) {
+      setExperienceView("check");
+    } else if (unfinishedStep >= 0) {
+      setCourseStep(unfinishedStep);
+      setExperienceView(unfinishedStep === 0 ? "learn" : "practice");
+    }
   };
 
   const handleExperienceBack = () => {
@@ -1122,6 +1174,7 @@ export default function LessonPage({
 
   const handleMissionItemToggle = (index) => {
     if (missionSaved) return;
+    missionEdited.current = true;
     setMissionChecks((current) =>
       current.includes(index)
         ? current.filter((item) => item !== index)
@@ -1133,6 +1186,7 @@ export default function LessonPage({
     if (missionChecks.length !== lessonMission.checklist.length) return;
     const record = onSaveMission?.(missionChecks);
     if (!record) return;
+    missionEdited.current = false;
     setMissionChecks(record.completedItems);
     setMissionSaved(Boolean(record.completedAt));
   };
@@ -1147,6 +1201,9 @@ export default function LessonPage({
       courseStep={courseStep}
       experienceView={experienceView}
       quizUnlocked={quizUnlocked}
+      learnChecked={Boolean(checkedSteps[0])}
+      unfinishedStep={unfinishedStep}
+      reflectionComplete={reflectionComplete}
       completeStatus={completeStatus}
       missionChecks={missionChecks}
       missionSaved={missionSaved}

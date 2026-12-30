@@ -180,7 +180,7 @@ export default function DashboardShell({
         )}
 
         <div className={embedded ? "w-full" : "min-w-0 flex-1 [overflow-wrap:anywhere] md:px-8 md:py-7 lg:px-10"}>
-          {activeItem === "today" && !embedded ? (
+          {(activeItem === "today" || activeItem === "training") && !embedded ? (
             <div className="ph-entry ph-today-header" data-entry-theme={darkMode ? "dark" : "light"}>
               <h1 className="sr-only" data-no-translate="true">{currentPageLabel}</h1>
               <EntryHeader {...{ language, onLanguageChange, darkMode, onToggleTheme }}>

@@ -2,16 +2,16 @@ export const walkthroughs = [
   {
     id: "today",
     title: "What can I do for her today?",
-    transcript: "You ever look over at her and think, “What can I do to help?” Open the Partner Hub and start on Today. Pick what’s closest to what she needs right now. Let’s try Prenatal support. See that first suggestion? Take something off her plate before she asks. Maybe you take the laundry downstairs and get it started. If you’re looking for the words, try saying it your way. “I’ve got this. What’s been the hardest part of today?” Read the watch point, too. It tells you when to get help. Once you’ve helped out, choose Mark done. There’s your check for today. And if she needs something different later, just come back and choose Change context.",
-    seconds: 47,
-    keywords: "support prenatal change context mark done",
+    transcript: "You ever look over at her and think, “What can I do to help?” Open the Partner Hub and start on Today. Pick what’s closest to what she needs right now. Let’s try Prenatal support. See that first suggestion? Take something off her plate before she asks. Maybe you take the laundry downstairs and get it started. If you’re looking for the words, try saying it your way. “I’ve got this. What’s been the hardest part of today?” Read the watch point, too. It tells you when to get help. Choose Change focus to go back. See Continue? That’s where you left off today. Need a handout? Open Guides and printable sheet. Once you’ve helped, tap Mark done. Too soon? Choose Undo. For urgent concerns, use the shortcut up top. No checkmark needed.",
+    seconds: 59,
+    keywords: "support prenatal change focus continue urgent concern mark done undo printable sheet",
   },
   {
     id: "resume-lesson",
     title: "Resume a lesson",
-    transcript: "Got a few minutes? Let’s pick up a lesson right where you left off. Open Training. Right up top, you’ll see your progress. Resume takes you back in. Let me show you what’s below it first. You can see how far you’ve gotten in each module. And here are the lessons you’ve finished. Let’s go back up and choose Resume. We’re in Prenatal Foundations. Read through the example at your own pace. Try that first question. Then choose Continue to practice. Here’s where you put it in your own words. What would you say to her? Save your reflection and work through the practice questions. Then finish the knowledge check. Once you pass, look under Recently Completed.",
-    seconds: 51,
-    keywords: "training progress practice module",
+    transcript: "Got a few minutes? Open Training. Right up top, you’ll see your progress. Resume takes you back in. Let me show you what’s below it first. You can see how far you’ve gotten in each module. Let’s go back up and choose Resume. We’re in Prenatal Foundations. Read through the example at your own pace. Try that first question. Then choose Continue to practice. Here’s where you put it in your own words. What would you say to her? Save your reflection and work through the practice questions. Then finish the knowledge check. Once you pass, look under Recently Completed.",
+    seconds: 45,
+    keywords: "training progress module practice reflection recently completed quiz resume",
   },
   {
     id: "advocacy",

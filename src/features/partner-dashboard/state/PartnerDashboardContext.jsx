@@ -486,6 +486,7 @@ export const PartnerDashboardProvider = ({ children }) => {
         subtitle: module.subtitle,
         completion,
         unlocked: isModuleUnlocked(partnerCurriculum.modules, profile, module.id),
+        hasQuizResults: Object.values(moduleState.quizScores || {}).some(Number.isFinite),
         quizAverage: getQuizAverage(moduleState.quizScores),
         completedLessons,
         totalLessons: module.lessons.length,

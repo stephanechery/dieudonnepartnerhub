@@ -17,6 +17,7 @@ import ResourcesDashboardPage from "./pages/ResourcesDashboardPage";
 import TrainingPage from "./pages/TrainingPage";
 import VideoHubPage from "./pages/VideoHubPage";
 import LocalizedDomBoundary from "../language/LocalizedDomBoundary";
+import courseCopy from "./data/training-translations.json";
 import { PartnerDashboardProvider, usePartnerDashboard } from "./state/PartnerDashboardContext";
 import { isConfiguredOwnerUser, trackPartnerEvent } from "./services/analyticsService";
 import { getModuleState, isLessonUnlocked, isModuleUnlocked } from "./utils/progress";
@@ -65,6 +66,11 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
   const { changed: sessionChanged, checkOwner } = useVisitOwner(authUser);
   const { started, clearReading } = useLessonContinuity({ authUser, profile, metrics, curriculum, subPath, checkOwner, sessionChanged });
   const dashboardMetrics = metrics && { ...metrics, nextLesson: { ...metrics.nextLesson, started } };
+  // Keep exercise wording (including deliberately incorrect quiz options) scoped to Training.
+  const courseText = useCallback((value) => {
+    const index = { es: 0, fr: 1, ht: 2 }[language];
+    return courseCopy[value]?.[index] ?? translateText(value);
+  }, [language, translateText]);
   function logout() {
     clearReading();
     return endSession();
@@ -255,7 +261,7 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
         onOpenModule={openModule}
         onOpenLesson={openLesson}
         darkMode={darkMode}
-        translateText={translateText}
+        translateText={courseText}
       />
     );
   } else if (subPath === "/video-hub") {
@@ -343,10 +349,12 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
         <ModulePage
           module={module}
           profile={profile}
-          onBack={openOverview}
+          language={language}
+          nextLesson={dashboardMetrics.nextLesson}
+          onBack={openTraining}
           onOpenLesson={(lessonId) => openLesson(module.id, lessonId)}
           darkMode={darkMode}
-          translateText={translateText}
+          translateText={courseText}
         />
       );
     }
@@ -401,7 +409,7 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
               openModule(module.id);
             }}
             darkMode={darkMode}
-            translateText={translateText}
+            translateText={courseText}
           />
         );
       }
@@ -424,8 +432,9 @@ const DashboardRouter = ({ pathname, visitKey, navigate, embedded = false, onExi
   }
 
   // Localize legacy pages at the page boundary. The entry form, setup and
-  // Today translate their own controls without remounting and losing drafts.
-  if (subPath !== "/") {
+  // Today and Training translate their own controls. Do not remount a learner's
+  // in-progress answers or reflection when the user changes languages.
+  if (subPath !== "/" && subPath !== "/training" && !moduleMatch && !lessonMatch) {
     page = (
       <LocalizedDomBoundary key={language} language={language} translateText={translateText}>
         {page}

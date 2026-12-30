@@ -3,7 +3,7 @@ export const partnerCurriculum = {
     {
       id: "prenatal",
       title: "Prenatal",
-      subtitle: "Pregnancy physiology, advocacy, and daily support",
+      subtitle: "Body changes, prenatal visits and daily support",
       objective:
         "Understand trimester-level body changes, hormone effects, and practical support actions before labor begins.",
       lessons: [
@@ -67,7 +67,7 @@ export const partnerCurriculum = {
                 ],
                 appliedExamples: [
                   "For lower back pain: offer water, side-lying rest, warm compress, and ask whether pain is worsening or paired with other symptoms.",
-                  "For sudden severe headache or vision changes: do not monitor casually, escalate promptly."
+                  "Seek medical care immediately for a sudden, severe headache or changes in vision."
                 ],
                 reflectionPrompt:
                   "Write a two-sentence response that combines empathy with one practical action.",
@@ -403,7 +403,7 @@ export const partnerCurriculum = {
                   "Urgent warning signs should never be buried in a general list."
                 ],
                 appliedExamples: [
-                  "For headache with vision changes: document timing, severity, blood pressure if known, and call promptly."
+                  "A headache with vision changes needs immediate medical care. Share when it started, how severe it is and any known blood pressure reading without delaying care."
                 ],
                 reflectionPrompt:
                   "Create a visit prep note with three questions and one symptom threshold.",
@@ -481,7 +481,7 @@ export const partnerCurriculum = {
             },
             {
               id: "q3",
-              question: "Which finding warrants urgent call to provider?",
+              question: "Which sign needs immediate medical care?",
               options: [
                 "Mild heartburn after dinner",
                 "Severe headache with visual disturbance",
@@ -728,7 +728,7 @@ export const partnerCurriculum = {
                   "Partners should know emergency symptoms that bypass routine planning."
                 ],
                 appliedExamples: [
-                  "If she has heavy bleeding, severe headache, or decreased fetal movement, call the care team or seek urgent care based on guidance."
+                  "Get medical care immediately for heavy bleeding, a severe headache or less movement from the baby."
                 ],
                 reflectionPrompt:
                   "Write the first five actions you will take when she says labor may be starting.",
@@ -741,7 +741,7 @@ export const partnerCurriculum = {
                   ],
                   answerIndex: 1,
                   rationale:
-                    "Potential emergency symptoms require prompt clinical guidance."
+                    "These signs need immediate medical care. Do not wait for a callback."
                 }
               }
             ]
@@ -824,7 +824,7 @@ export const partnerCurriculum = {
     {
       id: "labor",
       title: "Labor and Delivery",
-      subtitle: "Physiology, communication, and bedside execution",
+      subtitle: "Comfort during labor and speaking with the care team",
       objective:
         "Support labor progression with tactical comfort measures and informed clinical communication.",
       lessons: [
@@ -1167,23 +1167,25 @@ export const partnerCurriculum = {
     {
       id: "postpartum",
       title: "Postpartum Recovery",
-      subtitle: "Healing, warning signs, and mental health protection",
+      subtitle: "Healing, warning signs and emotional support",
       objective:
         "Support physiologic recovery and recognize warning signs requiring immediate escalation.",
+      // CDC HEAR HER, urgent signs after pregnancy. The panel links to the full list.
       warningSigns: {
-        callProvider: [
-          "Fever above 100.4°F (38°C)",
-          "Persistent severe headache without relief",
-          "Foul-smelling lochia or worsening pelvic pain",
-          "Breast redness with flu-like symptoms",
-          "Mood symptoms persisting beyond two weeks"
-        ],
         emergency: [
-          "Soaking one pad per hour or passing large clots",
-          "Severe headache with visual changes",
-          "Chest pain or shortness of breath",
-          "Unilateral leg swelling, redness, or calf pain",
-          "Thoughts of self-harm or harming baby"
+          "Fever of 100.4°F (38°C) or higher",
+          "A headache that persists, worsens or starts suddenly with severe pain",
+          "Vision changes, with or without a headache",
+          "Chest pain or trouble breathing",
+          "Bleeding that soaks at least one pad in an hour, clots larger than an egg or passing tissue",
+          "Vaginal discharge with a bad smell",
+          "Severe or worsening belly or pelvic pain",
+          "Swelling, redness or pain in one leg, especially in the calf",
+          "Thoughts of hurting herself or her baby"
+        ],
+        callProvider: [
+          "Breast redness with flu-like symptoms",
+          "Worrying mood changes or anxiety, especially if severe or lasting more than two weeks"
         ]
       },
       lessons: [
@@ -1226,10 +1228,10 @@ export const partnerCurriculum = {
           quiz: [
             {
               id: "q1",
-              question: "Soaking one pad per hour postpartum is:",
+              question: "Soaking at least one pad in an hour after birth is:",
               options: ["Expected in week one", "A threshold for emergency escalation", "Only relevant after cesarean", "Not clinically meaningful"],
               answerIndex: 1,
-              rationale: "Heavy ongoing blood loss requires urgent evaluation."
+              rationale: "Get medical care immediately. Do not wait to see if the bleeding continues."
             },
             {
               id: "q2",
@@ -1350,10 +1352,10 @@ export const partnerCurriculum = {
             },
             {
               id: "q2",
-              question: "Fever above 100.4°F postpartum should prompt:",
-              options: ["No action", "Call provider", "Wait 72 hours", "Hydration only"],
+              question: "After birth, what should you do for a temperature of 100.4°F (38°C) or higher?",
+              options: ["No action", "Get medical care immediately", "Wait 72 hours", "Hydration only"],
               answerIndex: 1,
-              rationale: "Fever can indicate infection and requires same-day clinical guidance."
+              rationale: "A fever can signal infection. Seek care now, even at exactly 100.4°F (38°C)."
             },
             {
               id: "q3",
@@ -1542,12 +1544,12 @@ const moduleSupplementalQuizBank = {
     {
       id: "q5",
       type: "multi",
-      question: "Select all that apply: Which signs warrant same-day provider communication in late pregnancy?",
+      question: "Select all that apply: Which signs need immediate medical care in late pregnancy?",
       options: [
         "Severe headache",
         "Visual changes or sparkly vision",
         "Mild fatigue after work",
-        "Sudden swelling of face or hands"
+        "Sudden, severe swelling of the face or hands"
       ],
       answerIndexes: [0, 1, 3],
       rationale: "Neurologic symptoms and abrupt edema can indicate hypertensive complications."
@@ -1827,13 +1829,13 @@ const moduleSupplementalQuizBank = {
         "Single emotional moment on day 3"
       ],
       answerIndexes: [0, 1, 2],
-      rationale: "Persistent or safety-risk symptoms need prompt clinical screening/escalation."
+      rationale: "Contact the care team promptly for ongoing distress or inability to sleep. Thoughts of harming herself or her baby require immediate medical care."
     },
     {
       id: "q8",
       question: "Severe headache with visual changes postpartum should prompt:",
       options: [
-        "Emergency or same-day clinical guidance",
+        "Get medical care immediately",
         "Waiting until the next routine visit",
         "Only lowering screen brightness",
         "Ignoring it if feeding is going well"
