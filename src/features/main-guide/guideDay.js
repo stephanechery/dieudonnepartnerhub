@@ -26,6 +26,20 @@ const watchPoints = new Set([
 export const canChooseAction = (item, action) =>
   !item.term && !item.isEmergency && !watchPoints.has(action);
 
+// Resolve only the exact original card. Never infer a source from the words
+// alone: different cards can share an action, and preparation is anonymous.
+export function sourceLesson(guide, entry) {
+  if (!entry?.title || !guide) return null;
+  for (const stage of stages) {
+    const source = cardsForStage(guide, stage).find(({ card }) =>
+      card.title === entry.title && card.checklist?.includes(entry.action) &&
+      canChooseAction(card, entry.action) && card.clinicalInfo
+    );
+    if (source) return source.card;
+  }
+  return null;
+}
+
 // The generic preparation step doesn't identify which warning was viewed.
 export function guideChoices(guide) {
   return [{ title: null, action: preparation }, ...stages.flatMap(stage =>

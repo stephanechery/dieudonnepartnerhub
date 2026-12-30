@@ -6,7 +6,8 @@ import {
 } from 'lucide-react';
 import GuideDialog, { GuideSelect, openFromButton } from './GuideDialog';
 import DailyTask, { usePhraseCopy } from './DailyTask';
-import { actionKey, checklistSummary, dailyTasks, earlierTasks } from './dailyFocus';
+import { actionKey, checklistSummary, dailyTasks, earlierTasks, planPreview, planPreviewSize } from './dailyFocus';
+import { sourceLesson } from './guideDay';
 import { supportStages, welcomeCopy } from './publicGuide';
 import GuideSupportPlan, { CareTeamWarning } from './GuideSupportPlan';
 import { lessonSupport, termDefinition } from './lessonSupport';
@@ -176,9 +177,7 @@ export function GuideChecklistDialog(props) {
   );
 }
 
-const collapsedActions = 3;
-
-function PartnerFocus({ checklist, checklistStage, language, onToggleTask, supportTasks, translateText: t, focusRef, urgent, dialog, active = true }) {
+function PartnerFocus({ guideData, checklist, checklistStage, language, onToggleTask, supportTasks, translateText: t, focusRef, urgent, dialog, active = true }) {
   const headingId = useId();
   const today = useGuideActions();
   const actions = today?.actions || [];
@@ -187,16 +186,24 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
     stage !== checklistStage && dailyTasks[stage].some(task => checklist[task.id] && !actions.some(entry => entry.taskId === task.id))
   );
   const earlier = earlierTasks.filter(task => checklist[task.id]);
-  const { selected, remaining, completed, total } = checklistSummary(supportTasks, checklist, actions);
+  const { selected, remaining, completed, total, next } = checklistSummary(supportTasks, checklist, actions);
+  const count = t('{done} of {total} completed').replace('{done}', completed).replace('{total}', total);
+  const finished = total > 0 && completed === total;
   const panel = useRef(null);
   const listId = useId();
+  const suggestionsId = useId();
   const moved = useRef(null);
   const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? selected : selected.slice(0, collapsedActions);
+  const [exploring, setExploring] = useState(false);
+  const showSuggestions = !total || exploring;
+  const preview = planPreview(selected, next);
+  const visible = showAll ? selected : preview;
   const [expanded, setExpanded] = useState(() =>
-    active && (selected.length === 1 || actions[0]?.priority) ? selected[0]?.task?.id : null
+    active && (total === 1 || next?.entry.priority) ? next?.task?.id : null
   );
-  const openTask = [...remaining, ...visible.map(item => item.task)].some(task => task?.id === expanded) ? expanded : null;
+  const openSuggestion = showSuggestions && remaining.some(task => task.id === expanded);
+  const openChoice = visible.find(({ task, entry }) => (task?.id || actionKey(entry)) === expanded);
+  const openTask = openSuggestion || openChoice ? expanded : null;
 
   // Follow an explicitly moved item. After removal, focus a checkmark, never
   // the next remove button. Background tab updates must not steal focus.
@@ -210,13 +217,22 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
     target?.scrollIntoView({ block: 'nearest' });
   }, [actions, focusRef, showAll]);
 
-  function renderTask({ task, entry, checked }, index) {
-    const id = task?.id;
+  function renderTask(item, index) {
+    const { task, entry, checked } = item;
+    const id = task?.id || actionKey(entry);
     return (
-      <DailyTask key={entry ? actionKey(entry) : id} task={task} entry={entry} language={language} t={t} urgent={urgent}
-        checked={checked} expanded={Boolean(id && id === openTask)}
+      <DailyTask key={id} task={task} entry={entry} language={language} t={t} urgent={urgent}
+        lesson={sourceLesson(guideData, entry)} upNext={item === next}
+        checked={checked} expanded={id === openTask}
         onExpand={() => setExpanded(id === openTask ? null : id)}
-        onToggle={() => id ? onToggleTask(id) : today.setActionDone(entry, !checked)}
+        onToggle={() => {
+          // Do not unmount the focused row when its preview slot advances.
+          if (entry && !showAll && total > preview.length && index === preview.length - 1 && item === next) {
+            setShowAll(true);
+          }
+          if (task) onToggleTask(task.id);
+          else today.setActionDone(entry, !checked);
+        }}
         onPriority={() => {
           moved.current = { selector: '.guide-star', index: 0 };
           today.setPriority(entry, !entry.priority);
@@ -225,9 +241,11 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
           if (entry) {
             moved.current = { selector: '.guide-chosen .guide-task-check', index };
             if (openTask === id) setExpanded(null);
-            if (selected.length <= collapsedActions + 1) setShowAll(false);
+            if (total <= preview.length + 1) setShowAll(false);
+            if (total === 1) setExploring(false);
           } else {
-            if (selected.length >= collapsedActions) setShowAll(true);
+            if (total >= planPreviewSize) setShowAll(true);
+            setExploring(false);
             moved.current = { selector: '.guide-chosen .guide-how', index: selected.length };
           }
           today.setSelected(entry || { taskId: id }, !entry);
@@ -254,20 +272,21 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
       <h3 id={headingId} hidden={dialog} ref={dialog ? null : focusRef} tabIndex={-1}>
         <CalendarCheck aria-hidden="true" />{t(selected.length || dialog ? 'Today’s checklist' : "Today's Partner Focus")}
       </h3>
-      <div ref={dialog ? focusRef : null} tabIndex={dialog ? -1 : undefined}>
-        <progress aria-labelledby={headingId} value={completed} max={total} />
-        <span role="status">{completed} {labels.of} {total}</span>
+      <div className="guide-plan-progress" ref={dialog ? focusRef : null} tabIndex={dialog ? -1 : undefined}>
+        {total > 0 && <progress aria-labelledby={headingId} aria-valuetext={count} value={completed} max={total} />}
+        <span role="status">{!total ? t('Choose an action to start your plan.') :
+          finished ? t('You followed through on your plan today.') : count}</span>
       </div>
       {selected.length > 0 && (
         <section className="guide-chosen">
           <h4 tabIndex={-1}>{t('My actions today')} ({selected.length})</h4>
-          <p className="guide-hint">{t('Star one action to keep it first.')}</p>
+          {total > 1 && !actions[0]?.priority && !finished && <p className="guide-hint">{t('Star one action to keep it first.')}</p>}
           <ul id={listId} className="guide-day-tasks">{visible.map(renderTask)}</ul>
-          {selected.length > collapsedActions && (
+          {total > preview.length && (
             <button type="button" className="guide-show-actions" aria-expanded={showAll} aria-controls={listId}
               onClick={() => {
                 moved.current = showAll ? { selector: '.guide-show-actions', index: 0 }
-                  : { selector: '.guide-chosen .guide-task-check', index: collapsedActions };
+                  : { selector: '.guide-chosen .guide-task-check', index: selected.findIndex(item => !preview.includes(item)) };
                 setShowAll(value => !value);
               }}>
               {showAll ? t('Show fewer') : t('Show all ({count})').replace('{count}', selected.length)}
@@ -276,23 +295,36 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
           )}
         </section>
       )}
-      {checklistStage && (
-        <label className="guide-task-stage">
-          {t(selected.length ? 'Suggested actions' : 'Suggestions for')}
-          <GuideSelect display={labels[checklistStage][0]} value={checklistStage}
-            onChange={event => {
-              setExpanded(null);
-              today.setStageOverride(event.target.value || null);
-            }}>
-            {supportStages.map(stage => <option key={stage} value={stage}>{labels[stage][0]}</option>)}
-            {today.stageOverride && <option value="">{t('Follow the guide')}</option>}
-          </GuideSelect>
-        </label>
+      {total > 0 && (
+        <button type="button" className="guide-explore" aria-expanded={showSuggestions} aria-controls={suggestionsId}
+          onClick={() => {
+            setExploring(!exploring);
+            if (openSuggestion) setExpanded(null);
+          }}>
+          {remaining.length ? t('Explore more actions ({count})').replace('{count}', remaining.length) : t('Suggested actions')}
+          <ChevronDown size={18} aria-hidden="true" />
+        </button>
       )}
-      {hasOtherChecks && <p className="guide-task-note">{t('Checks stay with each stage.')}</p>}
-      <ul className="guide-day-tasks">
-        {remaining.map((task, index) => renderTask({ task, checked: Boolean(checklist[task.id]) }, index))}
-      </ul>
+      <div id={suggestionsId} hidden={!showSuggestions}>
+        {checklistStage && (
+          <label className="guide-task-stage">
+            {t(selected.length ? 'Suggested actions' : 'Suggestions for')}
+            <GuideSelect display={labels[checklistStage][0]} value={checklistStage}
+              onChange={event => {
+                setExpanded(null);
+                today.setStageOverride(event.target.value || null);
+              }}>
+              {supportStages.map(stage => <option key={stage} value={stage}>{labels[stage][0]}</option>)}
+              {today.stageOverride && <option value="">{t('Follow the guide')}</option>}
+            </GuideSelect>
+          </label>
+        )}
+        {hasOtherChecks && <p className="guide-task-note">{t('Checks stay with each stage.')}</p>}
+        <ul className="guide-day-tasks">
+          {remaining.map((task, index) => renderTask({ task, checked: Boolean(checklist[task.id]) }, index))}
+        </ul>
+        {!remaining.length && <p className="guide-task-note">{t('All suggestions for this stage are in your plan.')}</p>}
+      </div>
       {earlier.length > 0 && (
         <details className="guide-earlier">
           <summary>{t('Earlier today')} ({earlier.length})</summary>
@@ -314,7 +346,7 @@ function PartnerFocus({ checklist, checklistStage, language, onToggleTask, suppo
           )}
         </>
       )}
-      {today && !urgent && !openTask && <AskForHelp />}
+      {today && !urgent && !openSuggestion && !openChoice?.task && <AskForHelp />}
     </section>
   );
 }
@@ -402,7 +434,7 @@ function QuickTools(props) {
           <button type="button" aria-expanded={showChecklist} aria-controls={checklistId} onClick={() => setShowChecklist(!showChecklist)}>
             <span className="guide-quick-count">
               <ClipboardList aria-hidden="true" />
-              <span>{completed} {welcomeCopy[props.language].of} {total}</span>
+              {total > 0 && <span>{completed} {welcomeCopy[props.language].of} {total}</span>}
             </span>
             {t('Today’s checklist')}
           </button>

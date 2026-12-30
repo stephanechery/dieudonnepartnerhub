@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { Bookmark, Check, ChevronDown, Copy, Star, X } from 'lucide-react';
 import { AskForHelp, useGuideActions } from './GuideActions';
 import { ConversationLanguage } from './GuideDialog';
+import { CareTeamWarning } from './GuideSupportPlan';
 import { dailyGuidance } from './dailyGuidance';
 
 // Both the lesson phrase and an individual suggestion need an honest fallback
@@ -84,30 +85,51 @@ function TaskGuidance({ guidance, language, taskId, urgent, t }) {
   );
 }
 
-function TaskCheck({ checked, onToggle, label, t, showLabel }) {
+function LessonGuidance({ lesson, t }) {
+  const explanation = t(lesson.clinicalInfo);
+  return (
+    <div className="guide-source">
+      <strong>{t(lesson.title)}</strong>
+      <p lang={explanation === lesson.clinicalInfo ? 'en' : undefined}>{explanation}</p>
+      <CareTeamWarning item={lesson} translateText={t} />
+    </div>
+  );
+}
+
+function TaskCheck({ checked, onToggle, label, t, nextId, children }) {
   return (
     <button type="button" className="guide-task-check" onClick={onToggle} aria-pressed={checked}
-      aria-label={t('Completed') + ': ' + label}>
-      <span><Check size={16} strokeWidth={3} aria-hidden="true" /></span>
-      {showLabel && label}
+      aria-label={t('Completed') + ': ' + label} aria-describedby={nextId}>
+      <span className="guide-check-icon"><Check size={16} strokeWidth={3} aria-hidden="true" /></span>
+      {children}
     </button>
   );
 }
 
-export default function DailyTask({ task, entry, language, checked, expanded, onExpand, onToggle, onSelect, onPriority, urgent, t }) {
+export default function DailyTask({ task, entry, lesson, upNext, language, checked, expanded, onExpand, onToggle, onSelect, onPriority, urgent, t }) {
   const today = useGuideActions();
   const guidance = task && dailyGuidance[language]?.[task.id];
   const label = t(task?.label || entry.action);
   const detailId = useId();
+  const nextId = upNext ? detailId + '-next' : undefined;
+  const disclosure = lesson ? t('View guide explanation') : guidance && t('Show me how');
+  const name = (
+    <span className="guide-task-name">
+      {upNext && <small id={nextId}>{t('Up next')}</small>}
+      {label}
+    </span>
+  );
 
   return (
     <li className="guide-day-task">
       <div className="guide-day-row">
-        <TaskCheck checked={checked} onToggle={onToggle} label={label} t={t} showLabel={!guidance} />
-        {guidance && (
+        <TaskCheck checked={checked} onToggle={onToggle} label={label} t={t} nextId={nextId}>
+          {!disclosure && name}
+        </TaskCheck>
+        {disclosure && (
           <button type="button" className="guide-how" aria-expanded={expanded}
-            aria-controls={detailId} aria-label={t('Show me how') + ': ' + label} title={t('Show me how')} onClick={onExpand}>
-            {label}
+            aria-controls={detailId} aria-label={disclosure + ': ' + label} aria-describedby={nextId} title={disclosure} onClick={onExpand}>
+            {name}
             <ChevronDown aria-hidden="true" size={19} />
           </button>
         )}
@@ -124,9 +146,10 @@ export default function DailyTask({ task, entry, language, checked, expanded, on
           </div>
         )}
       </div>
-      {guidance && (
+      {disclosure && (
         <div className="guide-day-detail" id={detailId} hidden={!expanded}>
-          {expanded && <TaskGuidance key={language} language={language} guidance={guidance} taskId={task.id} urgent={urgent || !today} t={t} />}
+          {expanded && (lesson ? <LessonGuidance lesson={lesson} t={t} /> :
+            <TaskGuidance key={language} language={language} guidance={guidance} taskId={task.id} urgent={urgent || !today} t={t} />)}
         </div>
       )}
       {today && !entry && expanded && (

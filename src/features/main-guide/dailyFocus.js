@@ -61,8 +61,8 @@ export function prioritizeAction(actions, entry, enabled) {
   return [enabled ? { ...plain, priority: true } : plain, ...others];
 }
 
-// Suggestions always use their stage's checkmark, even if selected in a
-// different stage. Count the full list, including collapsed actions, once.
+// Only explicit choices are part of the plan. A suggested task keeps its
+// original checkmark when it moves in or out, even across stages.
 export function checklistSummary(tasks, checklist, actions = []) {
   const selected = actions.map(entry => {
     const task = suggestions.find(task => task.id === entry.taskId);
@@ -70,12 +70,24 @@ export function checklistSummary(tasks, checklist, actions = []) {
   });
   const chosenIds = new Set(actions.map(entry => entry.taskId));
   const remaining = tasks.filter(task => !chosenIds.has(task.id));
+  // A star stays first in the saved order, even after it has been checked.
+  const next = selected.find(item => !item.checked);
   return {
     selected,
     remaining,
-    total: remaining.length + selected.length,
-    completed: remaining.filter(task => checklist[task.id]).length + selected.filter(item => item.checked).length
+    next,
+    total: selected.length,
+    completed: selected.filter(item => item.checked).length
   };
+}
+
+// Keep the first two places stable. If the next open action falls outside
+// the compact list, give it the last slot without changing the saved order.
+export const planPreviewSize = 3;
+export function planPreview(selected, next) {
+  const preview = selected.slice(0, planPreviewSize);
+  if (next && !preview.includes(next)) preview[planPreviewSize - 1] = next;
+  return preview;
 }
 
 // Only use a term's scope when it points to a single stage. For a term

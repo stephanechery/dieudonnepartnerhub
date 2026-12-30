@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  emptyDay, focusDayKey, guideChoices, guideDayKey, midnight, preparation, previousDayKey, readDay, stageDayKey, writeDay
+  emptyDay, focusDayKey, guideChoices, guideDayKey, midnight, preparation, previousDayKey, readDay, sourceLesson, stageDayKey, writeDay
 } from './guideDay.js';
 import { dailyTasks, earlierTasks, prioritizeAction, selectAction, suggestedStage } from './dailyFocus.js';
 import { readerLabels } from './readerLabels.js';
@@ -23,6 +23,20 @@ function fixture() {
   } };
   return { browser, store };
 }
+
+test('explanations match the exact source, excluding generic preparation, watch points and urgent actions', () => {
+  const first = { title: 'A', checklist: ['Shared', 'Only here', 'Monitor for large clots'], clinicalInfo: 'A text' };
+  const second = { title: 'B', checklist: ['Shared'], clinicalInfo: 'B text' };
+  const urgent = { title: 'C', checklist: ['Shared'], isEmergency: true, clinicalInfo: 'C text' };
+  const guide = { prenatal: { subsections: [{ cards: [first, urgent] }] }, homeSetup: { subsections: [{ cards: [second] }] } };
+  assert.equal(sourceLesson(guide, { title: 'B', action: 'Shared' }), second);
+  assert.equal(sourceLesson(guide, { title: 'A', action: 'Shared' }), first);
+  for (const entry of [{ title: 'B', action: 'Only here' }, { title: 'C', action: 'Shared' },
+    { title: 'A', action: 'Monitor for large clots' }, { title: null, action: preparation },
+    { title: null, action: 'Shared' }, { taskId: 'voice' }, undefined]) {
+    assert.equal(sourceLesson(guide, entry), null);
+  }
+});
 
 test('the current stage drives suggestions, with recovery for home and a fallback for mixed terms', () => {
   for (const stage of supportStages) assert.equal(suggestedStage(stage), stage);

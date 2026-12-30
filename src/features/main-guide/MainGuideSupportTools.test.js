@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { readerLabels } from './readerLabels.js';
 import { dailyGuidance } from './dailyGuidance.js';
-import { checklistSummary, dailyTasks } from './dailyFocus.js';
+import { checklistSummary, dailyTasks, planPreview } from './dailyFocus.js';
 import { supportStages, welcomeCopy } from './publicGuide.js';
 
 let server, tools, reader, SupportPack, GuideActions, GuideSupportPlan, HelpRequest, DailyTask;
@@ -51,16 +51,16 @@ test('the selected desktop tab owns a visible pane and the current step is named
   }
 });
 
-test('checklist progress is independent of reading position and matches checked items', () => {
+test('suggestions alone keep their checks without implying any plan or a completion goal', () => {
   for (const [checklist, n] of [[{}, 0], [{ b: true }, 1], [{ a: true, b: true }, 2]]) {
     const html = render(tools.MainGuideDesktopPane, { ...props, mode: 'support', checklist });
     assert.equal((html.match(/aria-pressed="true"/g) || []).length, n);
-    assert.ok(html.includes('value="' + n + '" max="2"'));
-    assert.ok(html.includes('role="status">' + n + ' of 2'));
+    assert.doesNotMatch(html, /<progress|guide-explore|followed through|Up next/);
+    assert.ok(html.includes('role="status">Choose an action to start your plan.'));
     for (const label of ['Partner Tips', 'Copy a phrase', 'Today’s checklist']) assert.ok(html.includes(label));
     assert.doesNotMatch(html, /Reminders|My Notes/);
     assert.match(html, /aria-expanded="false" aria-controls="[^"]+"><span class="guide-quick-count"><svg[^>]+lucide-clipboard-list/);
-    assert.ok(html.includes('<span>' + n + ' of 2</span>'));
+    assert.doesNotMatch(html, /\d+ of \d+/);
   }
 });
 
@@ -73,7 +73,10 @@ test('search is inside the outline, and a selected action counts independently f
     });
     assert.match(html, /role="search"[\s\S]*type="search"[^>]*aria-label="Find a topic"/);
     assert.equal(html.match(/class="guide-chosen"/g).length, 1);
-    assert.ok(html.includes('value="' + (done ? 2 : 1) + '" max="3"'));
+    assert.ok(html.includes('value="' + (done ? 1 : 0) + '" max="1"'));
+    assert.ok(html.includes(done ? 'You followed through on your plan today.' : '0 of 1 completed'));
+    assert.equal(html.includes('Up next'), !done);
+    assert.match(html, /class="guide-explore" aria-expanded="false"/);
     assert.match(html, /Remove from my actions/);
     assert.match(html, /Ask someone for help/);
     assert.doesNotMatch(html, /sms:|<textarea/);
@@ -92,8 +95,9 @@ test('each localized checklist shows only active tasks and the personal actions,
           supportTasks: dailyTasks[stage], checklist
         })
       });
-      assert.ok(html.includes('value="2" max="6"'));
-      assert.ok(html.includes('role="status">2 ' + welcomeCopy[language].of + ' 6'));
+      assert.ok(html.includes('value="1" max="1"'));
+      assert.ok(html.includes('role="status">' + t('You followed through on your plan today.')));
+      assert.ok(html.includes(t('Explore more actions ({count})').replace('{count}', 5)));
       assert.ok(html.includes(t('Suggested actions')));
       assert.ok(html.includes(t('Follow the guide')));
       assert.ok(html.includes(t('Earlier today') + ' (1)'));
@@ -115,11 +119,11 @@ test('moving a checked suggestion between lists never duplicates it or changes i
       for (const shown of supportStages) {
         const summary = checklistSummary(dailyTasks[shown], checklist, [focus]);
         assert.equal(summary.completed, 1);
-        assert.equal(summary.total, shown === stage ? 5 : 6);
+        assert.equal(summary.total, 1);
         assert.equal(summary.selected[0].task.id, task.id);
         assert.ok(!summary.remaining.some(other => other.id === task.id));
         assert.equal(checklistSummary(dailyTasks[shown], {}, [focus]).completed, 0);
-        assert.equal(checklistSummary(dailyTasks[shown], checklist, []).completed, shown === stage ? 1 : 0);
+        assert.equal(checklistSummary(dailyTasks[shown], checklist, []).completed, 0);
       }
     }
   }
@@ -141,8 +145,9 @@ test('daily suggestions keep a single localized row with optional guidance and a
       assert.equal(html.match(/class="guide-chosen"/g)?.length, 1);
       assert.equal(html.match(/class="guide-how"/g)?.length, 5);
       assert.equal(html.match(/aria-pressed="true"/g)?.length, 1);
-      assert.ok(html.includes('value="1" max="5"'));
-      assert.equal(html.split('1 ' + welcomeCopy[language].of + ' 5').length - 1, 2);
+      assert.ok(html.includes('value="1" max="1"'));
+      assert.ok(html.includes('<span>1 ' + welcomeCopy[language].of + ' 1</span>'));
+      assert.ok(html.includes(t('Explore more actions ({count})').replace('{count}', 4)));
       for (const { id, label } of tasks) {
         assert.ok(html.includes(t('Show me how') + ': ' + t(label)));
         for (const field of ['how', 'say']) {
@@ -179,9 +184,11 @@ test('multiple card choices share one shortcut, and collapsed actions still coun
       children: createElement(tools.MainGuideDesktopPane, { ...props, mode: 'support', language, translateText: t,
         checklistStage: 'labor', supportTasks: dailyTasks.labor, checklist: { touch: true } })
     });
-    assert.ok(html.includes('value="3" max="8"'));
+    assert.ok(html.includes('value="3" max="4"'));
+    assert.ok(html.includes(t('{done} of {total} completed').replace('{done}', 3).replace('{total}', 4)));
+    assert.equal(html.split('>' + t('Up next') + '<').length - 1, 1);
     assert.ok(html.includes(t('My actions today') + ' (4)'));
-    assert.ok(html.includes(t('Star one action to keep it first.')));
+    assert.ok(!html.includes(t('Star one action to keep it first.')));
     assert.equal(html.match(/class="guide-star"/g)?.length, 3);
     assert.equal(html.match(/class="guide-star"[^>]*aria-pressed="true"/g)?.length, 1);
     assert.equal(html.match(/class="guide-remove"/g)?.length, 3);
@@ -190,12 +197,41 @@ test('multiple card choices share one shortcut, and collapsed actions still coun
     if (language !== 'en') {
       for (const label of ['My actions today', 'Suggested actions', 'Add to my actions', 'Remove from my actions',
         'Priority', 'Star one action to keep it first.', 'Show all ({count})', 'Show fewer',
+        'Choose an action to start your plan.', 'Up next', 'Explore more actions ({count})',
+        'You followed through on your plan today.', 'All suggestions for this stage are in your plan.',
+        'View guide explanation', '{done} of {total} completed',
         'Choose actions for today’s checklist. Select again to remove.', 'On your checklist: {count}']) {
         assert.notEqual(t(label), label);
-        assert.deepEqual(t(label).match(/{count}/g), label.match(/{count}/g));
+        assert.deepEqual(t(label).match(/{\w+}/g), label.match(/{\w+}/g));
       }
     }
   }
+});
+
+test('the next unfinished choice is visible even when the priority and first rows are complete', () => {
+  const actions = ['One', 'Two', 'Three', 'Four', 'Five'].map((action, i) =>
+    ({ title: 'Example', action, priority: i === 0, done: i < 3 }));
+  for (const shown of supportStages) {
+    const { completed, total, selected, next } = checklistSummary(dailyTasks[shown], { coping: true }, actions);
+    assert.equal(completed, 3);
+    assert.equal(total, 5);
+    assert.equal(next.entry, actions[3]);
+    assert.deepEqual(planPreview(selected, next).map(row => row.entry.action), ['One', 'Two', 'Four']);
+    assert.deepEqual(selected.map(row => row.entry), actions);
+    const undone = actions.map(action => ({ ...action, done: false }));
+    assert.equal(checklistSummary(dailyTasks[shown], {}, undone).next.entry, undone[0]);
+    assert.equal(checklistSummary(dailyTasks[shown], {}, []).next, undefined);
+  }
+});
+
+test('guide explanations use their original language map and warning without changing the task', () => {
+  const lesson = { title: 'Example', clinicalInfo: 'Original explanation' };
+  const entry = { title: lesson.title, action: 'Bring dinner' };
+  const html = render(DailyTask, { lesson, entry, t: text => 'FR ' + text, expanded: true, checked: false, upNext: true });
+  assert.match(html, /aria-label="FR View guide explanation: FR Bring dinner"/);
+  assert.match(html, /FR Original explanation/);
+  assert.match(html, /FR When to contact the care team/);
+  assert.doesNotMatch(html, /aria-pressed="true"|<a |<dialog/);
 });
 
 test('a quick answer keeps the warning, without rendering the other answers until requested', () => {

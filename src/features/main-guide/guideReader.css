@@ -373,18 +373,21 @@
 }
 .guide-earlier ul { list-style: disc; padding-inline-start: 1.375rem; }
 .guide-earlier li { margin-block-end: .5rem; }
-.guide-focus > div {
+.guide-plan-progress {
   display: flex;
-  gap: .9rem;
+  flex-wrap: wrap;
+  gap: .45rem .9rem;
   align-items: center;
   color: var(--copy);
   font-size: .9rem;
   font-weight: 700;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
   margin-block: .75rem .4rem;
 }
+.guide-plan-progress [role="status"] { text-wrap: balance; }
 .guide-focus progress {
-  flex: 1 1 0;
+  flex: 1 1 6rem;
   min-width: 0;
   height: .45rem;
   appearance: none;
@@ -397,7 +400,7 @@
 .guide-focus progress::-webkit-progress-bar { background: var(--guide-marker); }
 .guide-focus progress::-webkit-progress-value { background: var(--button); }
 .guide-focus progress::-moz-progress-bar { background: var(--button); }
-.guide-focus .guide-task-check span {
+.guide-focus .guide-check-icon {
   display: grid;
   place-items: center;
   flex: none;
@@ -407,7 +410,7 @@
   border-radius: 50%;
   color: var(--on-button);
 }
-.guide-focus .guide-task-check[aria-pressed="true"] span { border-color: var(--button); background: var(--button); }
+.guide-focus .guide-task-check[aria-pressed="true"] .guide-check-icon { border-color: var(--button); background: var(--button); }
 .guide-focus .guide-day-row .guide-task-check[aria-pressed="true"] { color: var(--ink); }
 .guide-focus .guide-task-check[aria-pressed="false"] svg { opacity: 0; }
 .guide-day-tasks { margin: 0; padding: 0; list-style: none; }
@@ -434,6 +437,12 @@
 }
 .guide-day-row .guide-how svg { flex: none; color: var(--accent); }
 .guide-day-row .guide-how[aria-expanded="true"] svg { transform: rotate(180deg); }
+.guide-task-name { min-width: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.guide-task-name small {
+  display: block;
+  color: var(--accent);
+  font: 700 .875rem/1.4 var(--display);
+}
 .guide-day-detail {
   padding: .625rem .75rem .125rem;
   background: var(--wash);
@@ -443,6 +452,11 @@
   color: var(--copy);
 }
 .guide-chosen .guide-day-detail { background: var(--paper); }
+.guide-source > p { margin-block: .25rem .75rem; }
+.guide-source .guide-warning { margin-block: .5rem; padding: .65rem; gap: .5rem; align-items: start; }
+.guide-source .guide-warning > svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.guide-source .guide-warning > div { border: 0; padding: 0; }
+.guide-source .guide-warning h4 { color: var(--guide-alert); margin: 0 0 .25rem; font-size: 1rem; }
 .guide-day-detail strong, .guide-day-detail [role="status"] {
   font: 650 .9375rem/1.5 var(--display);
   color: var(--accent);
@@ -521,7 +535,7 @@
 }
 .guide-checklist .guide-focus { border: 0; padding-block: 0; }
 .guide-checklist .guide-focus h3[hidden] { display: none; }
-.guide-checklist .guide-focus > div:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
+.guide-checklist .guide-plan-progress:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
 .guide-remember {
   display: flex;
   align-items: baseline;
@@ -593,7 +607,7 @@
   padding: .5rem 0;
   color: var(--ink);
 }
-.guide-chosen .guide-task-check span { justify-self: center; }
+.guide-chosen .guide-task-check .guide-check-icon { justify-self: center; }
 .guide-action-controls { display: flex; gap: .25rem; justify-self: end; }
 .guide-action-controls button:not(.guide-primary) {
   width: 44px;
@@ -607,8 +621,15 @@
   font-weight: 750;
 }
 .guide-tools .guide-show-actions:not(.guide-primary) { justify-content: center; gap: .375rem; }
-.guide-show-actions[aria-expanded="true"] svg { transform: rotate(180deg); }
-.guide-chosen + .guide-task-stage { color: var(--ink); margin-block-start: 1rem; }
+.guide-tools .guide-explore:not(.guide-primary) {
+  min-height: 44px;
+  justify-content: space-between;
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 1.45;
+}
+.guide-explore svg { flex: none; }
+:is(.guide-show-actions,.guide-explore)[aria-expanded="true"] svg { transform: rotate(180deg); }
 @container chosen (max-width: 18rem) {
   .guide-chosen .guide-day-row { grid-template-columns: 44px minmax(0, 1fr); }
   .guide-action-controls { grid-column: 1 / -1; }
@@ -884,7 +905,7 @@ html:has(.guide-dialog[open]) { overflow: hidden; }
     gap: .3rem;
     padding-inline: .125rem;
   }
-  .guide-focus .guide-task-check span { width: 1rem; height: 1rem; }
+  .guide-focus .guide-check-icon { width: 1rem; height: 1rem; }
   .guide-tools .guide-chosen, .guide-day-detail { padding-inline: .25rem; }
   .guide-day-task .guide-day-row { column-gap: 0; }
   .guide-day-detail .guide-request-link:not(.guide-primary), .guide-tools .guide-task-pin:not(.guide-primary) { gap: .25rem; }
