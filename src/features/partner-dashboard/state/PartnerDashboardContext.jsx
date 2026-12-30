@@ -5,6 +5,8 @@ import { buildLessonMissionRecord, getLessonMission } from "../data/lessonMissio
 import {
   buildTodaySupportCompletion,
   buildTodaySupportSelection,
+  doneOnDay,
+  getTodaySupportPlan,
 } from "../data/todaySupport";
 import { videoHubVideos } from "../data/videoHub";
 import { trackPartnerEvent } from "../services/analyticsService";
@@ -169,14 +171,14 @@ export const PartnerDashboardProvider = ({ children }) => {
     };
   }, [openAccount]);
 
-  const persistProfile = async (nextProfile, { optimistic = true } = {}) => {
+  const persistProfile = async (nextProfile, { optimistic = true, confirmToday = false } = {}) => {
     const accept = session?.begin(nextProfile);
     if (!accept) return null;
     const update = (value) => setAccount(current =>
       current?.session === session ? { session, profile: value } : current);
     if (optimistic) update(nextProfile);
     try {
-      const saved = await saveProfile(nextProfile, accept);
+      const saved = await saveProfile(nextProfile, accept, { confirmToday });
       if (!accept(saved)) return null;
       update(saved);
       return saved;
@@ -427,38 +429,32 @@ export const PartnerDashboardProvider = ({ children }) => {
   const saveOnboarding = (onboarding) =>
     persistProfile({ ...profile, onboarding }, { optimistic: false });
 
-  const saveTodaySupportContext = (contextId) => {
-    if (!profile) return Promise.resolve(null);
-
-    const todaySupport = buildTodaySupportSelection({ contextId, profile });
-    const nextProfile = {
-      ...profile,
-      todaySupport,
-    };
-
-    trackPartnerEvent("today_support_selected", {
-      uid: profile.uid,
-      email: profile.email,
-      category: todaySupport.selectedContext,
-    });
-    return persistProfile(nextProfile);
+  const recordTodayEvent = (name, category) => {
+    if (active.current !== session || !sameOwner(authUser, getCurrentSession())) return;
+    trackPartnerEvent(name, { uid: profile.uid, email: profile.email, category });
   };
 
-  const markTodaySupportDone = () => {
-    if (!profile) return Promise.resolve(null);
+  const saveTodaySupportContext = async (contextId) => {
+    if (!profile) return null;
+    const todaySupport = buildTodaySupportSelection({ contextId, profile });
+    if (todaySupport.selectedContext !== contextId) return null;
+    // Opening safety guidance must never require a save or replace a routine in progress.
+    const saved = contextId === "urgent" ? profile :
+      await persistProfile({ ...profile, todaySupport }, { optimistic: false, confirmToday: true });
+    if (saved) recordTodayEvent("today_support_selected", contextId);
+    return saved;
+  };
 
-    const todaySupport = buildTodaySupportCompletion({ profile });
-    const nextProfile = {
-      ...profile,
-      todaySupport,
-    };
-
-    trackPartnerEvent("today_support_completed", {
-      uid: profile.uid,
-      email: profile.email,
-      category: todaySupport.selectedContext,
-    });
-    return persistProfile(nextProfile, { optimistic: false });
+  const markTodaySupportDone = async (planId, undo, day) => {
+    const plan = getTodaySupportPlan(planId);
+    const now = new Date();
+    if (!profile || !plan || plan.urgent || day !== now.toDateString() ||
+        profile.todaySupport?.currentPlanId !== plan.id || profile.todaySupport.selectedContext !== plan.context) return null;
+    if (doneOnDay(profile.todaySupport, plan, now) !== undo) return profile;
+    const todaySupport = buildTodaySupportCompletion({ profile, undo, completedAt: now.toISOString() });
+    const saved = await persistProfile({ ...profile, todaySupport }, { optimistic: false, confirmToday: true });
+    if (saved && !undo) recordTodayEvent("today_support_completed", plan.context);
+    return saved;
   };
 
   const trackTodaySupportResourceClick = (plan) => {

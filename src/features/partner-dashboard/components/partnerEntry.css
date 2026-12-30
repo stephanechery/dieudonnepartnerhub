@@ -212,6 +212,12 @@
   text-transform: uppercase; display: flex; align-items: center; gap: .55rem;
 }
 .ph-action-panel[data-urgent] .ph-eyebrow, .ph-action-error { color: var(--ph-danger); }
+.ph-save-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.ph-today .ph-today-save { max-inline-size: 100%; padding: .75rem 1.25rem; font-size: 1rem; }
+.ph-today-save svg { flex-shrink: 0; }
+.ph-today .ph-today-save[aria-disabled="true"] { cursor: wait; }
+.ph-action-error { flex: 1 1 15rem; font-size: .9375rem; line-height: 1.5; }
+.ph-prep :is(a,button,summary) { max-inline-size: 100%; text-align: start; }
 .ph-today h2 { margin-top: .7rem; font: 800 clamp(1.55rem,4cqi,2.25rem)/1.15 var(--ph-title); letter-spacing: -.035em; scroll-margin-top: 7rem; }
 .ph-today .ph-description { color: var(--ph-muted); font-size: 1rem; }
 .ph-plan-title { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.2rem; }
@@ -236,6 +242,7 @@
   .ph-topics button { padding: .8rem; }
 }
 @container today-card (max-width: 34rem) {
+  .ph-today .ph-today-save { inline-size: 100%; }
   .ph-topics button { padding: .65rem; }
   .ph-topics .ph-topic-icon { width: 2.1rem; height: 2.1rem; }
   .ph-topic-status { margin-right: .8rem; font-size: .75rem; }

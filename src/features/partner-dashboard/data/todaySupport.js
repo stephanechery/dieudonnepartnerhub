@@ -276,16 +276,33 @@ export const buildTodaySupportSelection = ({
   };
 };
 
+const matchesDay = (item, plan, now) => item?.planId === plan.id &&
+  item.context === plan.context && new Date(item.completedAt).toDateString() === now.toDateString();
+
+export const doneOnDay = (support, plan, now) => Boolean(plan && !plan.urgent &&
+  support?.recentCompletions?.some(item => matchesDay(item, plan, now)));
+
 export const buildTodaySupportCompletion = ({
   profile = {},
   completedAt = new Date().toISOString(),
+  undo = false,
 }) => {
   const current = normalizeTodaySupport(profile.todaySupport);
-  const plan = selectTodaySupportPlan(current.selectedContext, {
-    ...profile,
-    todaySupport: current,
-  });
+  const plan = getTodaySupportPlan(current.currentPlanId);
   const completionTime = normalizeTimestamp(completedAt);
+  if (!plan || plan.urgent || plan.context !== current.selectedContext || !completionTime) return current;
+  const day = new Date(completionTime);
+  if (undo) {
+    // Also remove legacy duplicates for this exact day, never other actions or days.
+    const remaining = current.recentCompletions.filter(item => !matchesDay(item, plan, day));
+    if (remaining.length === current.recentCompletions.length) return current;
+    return {
+      ...current,
+      lastCompletedAt: remaining[0]?.completedAt || "",
+      recentCompletions: remaining,
+    };
+  }
+  if (doneOnDay(current, plan, day)) return current;
   const nextCompletion = {
     planId: plan.id,
     context: plan.context,

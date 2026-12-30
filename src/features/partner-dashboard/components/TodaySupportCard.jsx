@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { doneOnDay, getTodayFocus, nextIdea } from "../data/todayFocus";
 import { entryText } from "../data/entryCopy";
 import { useReturningVisit, useVisitState } from "./DashboardVisits";
@@ -57,12 +57,13 @@ export default function TodaySupportCard({
   const [planId, setPlanId] = useVisitState("today.plan", "");
   const [forSelf, setForSelf] = useVisitState("today.forSelf", false);
   const [pendingAction, setPendingAction] = useState("");
-  const [error, setError] = useState("");
+  const [failedSave, setFailedSave] = useVisitState("today.retry", null);
+  const activeRequest = useRef(null);
   const heading = useRef(null);
   const returning = useReturningVisit();
   const moveFocus = useRef(false);
   const storedPlan = getTodaySupportPlan(profile?.todaySupport?.currentPlanId);
-  const { topics, focus: recommended } = getTodayFocus(profile, today);
+  const { topics, focus: recommended, resumeId } = getTodayFocus(profile, today);
   const plan = getTodaySupportPlan(planId);
   const supportingSelf = plan?.context === "mood" && forSelf;
   const guidance = supportingSelf ? supporterCheckIn : plan;
@@ -70,6 +71,16 @@ export default function TodaySupportCard({
   const preparation = !supportingSelf && plan && preparationForContext(plan.context);
   const completedToday = doneOnDay(profile?.todaySupport, plan, today);
   const another = !supportingSelf && nextIdea(topics, plan, profile?.todaySupport, today);
+  const day = today.toDateString();
+  // A history visit can restore an action that isn't the currently saved one.
+  const needsSelection = storedPlan?.id !== plan?.id || profile?.todaySupport?.selectedContext !== plan?.context;
+  const saveKind = needsSelection ? "select" : completedToday ? "undo" : "done";
+  // Never let a stale completion retry do the opposite after a newer save.
+  const retry = failedSave?.planId === plan?.id && failedSave?.day === day &&
+    (failedSave.kind === "select" || failedSave.kind === saveKind) ? failedSave.kind : null;
+
+  // A late response from this visit must not check or interrupt a new session.
+  useLayoutEffect(() => () => { activeRequest.current = null; }, []);
 
   useEffect(() => {
     if (returning || !heading.current) return;
@@ -99,40 +110,50 @@ export default function TodaySupportCard({
 
   function changeFocus() {
     moveFocus.current = true;
+    activeRequest.current = null;
+    setToday(new Date());
     setForSelf(false);
     setPlanId("");
-    setError("");
+    setFailedSave(null);
   }
 
-  async function chooseContext(contextId) {
+  function chooseContext(contextId) {
     if (contextId !== "urgent" && (pendingAction || !checkOwner())) return;
     const nextPlan = selectTodaySupportPlan(contextId, profile);
-    setError("");
+    setFailedSave(null);
     // Show urgent guidance immediately, even during a pending or failed save.
     moveFocus.current = true;
     setForSelf(false);
     setPlanId(nextPlan.id);
-    if (pendingAction || (nextPlan.urgent && !checkOwner())) return;
-    setPendingAction(contextId);
-    try {
-      await onSelectContext(contextId);
-    } catch {
-      setError("We could not save that choice. Please try again.");
-    } finally {
-      setPendingAction("");
+    if (nextPlan.urgent) {
+      activeRequest.current = null;
+      if (!pendingAction && checkOwner()) onSelectContext(contextId);
+      return;
     }
+    saveAction(nextPlan, "select");
   }
 
-  async function markDone() {
-    if (!checkOwner() || pendingAction || !plan || storedPlan?.id !== plan.id || completedToday) return;
-    setPendingAction("done");
-    setError("");
+  async function saveAction(target, kind) {
+    if (!target || target.urgent || activeRequest.current || pendingAction || !checkOwner()) return;
+    const now = new Date();
+    setToday(now);
+    if (kind !== "select" && now.toDateString() !== day) return;
+    // Remember only the intended operation, never a snapshot of an account.
+    const request = { kind, planId: target.id, day: now.toDateString() };
+    activeRequest.current = request;
+    setPendingAction(kind);
     try {
-      await onMarkDone();
+      const saved = kind === "select" ? await onSelectContext(target.context)
+        : await onMarkDone(target.id, kind === "undo", request.day);
+      if (activeRequest.current === request && checkOwner()) {
+        setFailedSave(saved ? null : request);
+      }
     } catch {
-      setError("We could not save that update. Please try again.");
+      if (activeRequest.current === request && checkOwner()) setFailedSave(request);
     } finally {
+      if (activeRequest.current === request) activeRequest.current = null;
       setPendingAction("");
+      setToday(new Date());
     }
   }
 
@@ -166,7 +187,8 @@ export default function TodaySupportCard({
               <div className="today-topic-grid ph-topics">
                 {todaySupportContexts.map((context) => {
                   const Icon = contextIcons[context.icon] || Heart;
-                  const suggested = recommended?.id === context.id;
+                  const resume = resumeId === context.id;
+                  const suggested = (resumeId || recommended?.id) === context.id;
                   const done = context.id !== "urgent" && doneOnDay(profile?.todaySupport, selectTodaySupportPlan(context.id, profile), today);
                   return (
                     <button key={context.id} data-support-topic={context.id} type="button"
@@ -177,7 +199,7 @@ export default function TodaySupportCard({
                       {(done || suggested) && (
                         <span className="ph-topic-status">
                           {done ? <CheckCircle2 size={14} aria-hidden="true" /> : null}
-                          {local(done ? "Done today" : "Suggested")}
+                          {local(done ? "Done today" : resume ? "Continue" : "Suggested")}
                         </span>
                       )}
                       <strong>{tx(context.label)}</strong>
@@ -260,34 +282,48 @@ export default function TodaySupportCard({
                     </div>
                   </div>
                 ) : <>
-                  <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
-                    <button
-                      type="button" data-return-id="today-guide"
-                      onClick={() => onOpenResource(plan)}
-                      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-800 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-cyan-900 dark:bg-cyan-300 dark:text-slate-950 dark:hover:bg-cyan-200 ${focus}`}
-                    >
+                  {plan.urgent ? (
+                    <button type="button" data-return-id="today-guide" className="ph-primary ph-today-save"
+                      onClick={() => onOpenResource(plan)}>
                       {tx(plan.resource.label)} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </button>
-                    {preparation && <PreparationSheetButton className="justify-center" pathId={preparation.id} language={language} translateText={tx} />}
-                    <button
-                      type="button"
-                      data-return-id="today-complete"
-                      disabled={Boolean(pendingAction) || storedPlan?.id !== plan.id || completedToday}
-                      onClick={markDone}
-                      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold enabled:hover:bg-slate-50 disabled:cursor-default sm:ml-auto dark:border-slate-600 dark:bg-slate-800 dark:enabled:hover:bg-slate-700 ${focus}`}
-                    >
-                      <CheckCircle2 aria-hidden="true" className={`h-4 w-4 shrink-0 ${completedToday ? "text-emerald-700 dark:text-emerald-300" : ""}`} />
-                      {completedToday ? local("Done today") : pendingAction === "done" ? local("Saving…") : tx("Mark done")}
-                    </button>
-                  </div>
+                  ) : (
+                    <div className="ph-save-row">
+                      <button type="button" data-return-id={retry ? "today-retry" : "today-complete"}
+                        aria-disabled={Boolean(pendingAction)} aria-busy={Boolean(pendingAction)}
+                        aria-describedby={retry ? "today-save-error" : undefined}
+                        onClick={() => saveAction(plan, retry || saveKind)}
+                        className={`ph-today-save ${completedToday || retry ? "ph-secondary" : "ph-primary"}`}>
+                        {retry ? <RefreshCcw size={18} aria-hidden="true" /> : <CheckCircle2 size={18} aria-hidden="true" />}
+                        {pendingAction ? local("Saving…") : retry ? local("Try again") :
+                          needsSelection ? local("Save this choice") :
+                          completedToday ? local("Done today · Undo") : tx("Mark done")}
+                      </button>
+                      <span role="status" className="sr-only">
+                        {pendingAction ? local("Saving…") : completedToday ? local("Done today") : ""}
+                      </span>
+                      {retry && (
+                        <p className="ph-action-error" role="alert" id="today-save-error">
+                          {local(retry === "select" ? "We couldn’t confirm your choice was saved." :
+                            retry === "undo" ? "We couldn’t confirm this action was undone." :
+                            "We couldn’t confirm this action was marked done.")}
+                        </p>
+                      )}
+                    </div>
+                  )}
                   <p className={`text-sm leading-relaxed ${plan.urgent ? "font-semibold text-rose-800 dark:text-rose-200" : "text-slate-600 dark:text-slate-300"}`}>
                     {local(plan.urgent ? "This guide does not replace emergency or medical care." : "Use this as a practical starting point and contact the care team when you are unsure.")}
                   </p>
                 </>}
                 {preparation && (
-                  <details className="border-t border-slate-200 pt-1 text-sm font-bold text-cyan-800 dark:border-slate-700 dark:text-cyan-200">
-                    <summary className={`min-h-11 w-fit cursor-pointer rounded-lg py-3 ${focus}`}>{tx("Prepare for what comes next")}</summary>
-                    <div className="flex flex-wrap gap-x-6">
+                  <details key={plan.id} className="ph-prep border-t border-slate-200 pt-1 text-sm font-bold text-cyan-800 dark:border-slate-700 dark:text-cyan-200">
+                    <summary className={`min-h-11 w-fit cursor-pointer rounded-lg py-3 ${focus}`}>{local("Guides and printable sheet")}</summary>
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                      <button type="button" data-return-id="today-guide" onClick={() => onOpenResource(plan)}
+                        className={`inline-flex min-h-12 items-center gap-2 rounded-lg py-2 text-start underline underline-offset-4 ${focus}`}>
+                        {tx(plan.resource.label)} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </button>
+                      <PreparationSheetButton className="underline underline-offset-4" pathId={preparation.id} language={language} translateText={tx} />
                       <a href={`/partner-dashboard/resources/path-${preparation.id}`} className={`inline-flex min-h-12 items-center gap-3 rounded-lg underline underline-offset-4 ${focus}`}>
                         {tx(preparation.title)}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                       </a>
@@ -308,7 +344,6 @@ export default function TodaySupportCard({
               </button>
             </div>
           )}
-          {error && <p className="ph-action-error" role="alert">{local(error)}</p>}
         </div>
         {onEditPersonalization && (
           <button type="button" className="ph-text-action ph-preferences" disabled={Boolean(pendingAction)}

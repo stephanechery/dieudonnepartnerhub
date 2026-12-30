@@ -40,6 +40,42 @@ test("use priority order before stage, then restore an explicit choice only for 
   }
 });
 
+test("Continue needs an explicit, current, unfinished routine, even if setup was skipped", () => {
+  const prenatal = setup({ stage: "pregnant" });
+  const mood = chosen("mood");
+  for (const onboarding of [undefined, buildSkippedOnboarding({}, before), prenatal]) {
+    const profile = { onboarding, todaySupport: mood };
+    assert.equal(getTodayFocus(profile, now).resumeId, "mood");
+    assert.equal(getTodayFocus(profile, tomorrow).resumeId, null);
+    const done = buildTodaySupportCompletion({ profile, completedAt: now.toISOString() });
+    for (const todaySupport of [undefined, done, chosen("urgent"), chosen("feeding", later),
+      { ...mood, selectedContext: "appointment" }, { ...mood, lastViewedAt: "invalid" }]) {
+      assert.equal(getTodayFocus({ onboarding, todaySupport }, now).resumeId, null);
+    }
+  }
+  assert.equal(getTodayFocus({ onboarding: { ...prenatal, updatedAt: later }, todaySupport: mood }, now).resumeId, null);
+});
+
+test("undo removes only the selected routine's marks for this day, including legacy duplicates", () => {
+  const day = now.toISOString();
+  const prior = new Date(2026, 11, 29, 23, 59).toISOString();
+  const complete = (support, completedAt = day, undo = false) =>
+    buildTodaySupportCompletion({ profile: { todaySupport: support }, completedAt, undo });
+  const previous = complete(chosen("mood", prior), prior);
+  const other = complete({ ...previous, ...chosen("feeding"), recentCompletions: previous.recentCompletions }, before);
+  const mood = buildTodaySupportSelection({ contextId: "mood", profile: { todaySupport: other }, viewedAt: day });
+  const done = complete(mood);
+  assert.deepEqual(complete(done), done);
+  const duplicate = { ...done, recentCompletions: [...done.recentCompletions, done.recentCompletions[0]] };
+  const undone = complete(duplicate, day, true);
+  assert.deepEqual(undone, mood);
+  assert.deepEqual(complete(undone, day, true), undone);
+  assert.equal(getTodayFocus({ todaySupport: undone }, now).resumeId, "mood");
+  assert.equal(complete(complete(chosen("mood")), day, true).lastCompletedAt, "");
+  assert.deepEqual(complete(chosen("urgent")), chosen("urgent"));
+  assert.deepEqual(complete(mood, "invalid"), mood);
+});
+
 test("completion is local-day and plan specific and offers only optional routine guidance", () => {
   const profile = { onboarding: setup({ stage: "pregnant" }), todaySupport: chosen("prenatal") };
   const support = buildTodaySupportCompletion({ profile, completedAt: now.toISOString() });
@@ -80,6 +116,9 @@ test("all four entry dictionaries include recovery, Google and progress labels a
     }
   }
   for (const text of ["Continue with Google", "Reset password", "Suggested", "Start your next lesson", "Training complete",
+    "Continue", "Done today · Undo", "Save this choice", "Guides and printable sheet", "Try again",
+    "We couldn’t confirm your choice was saved.", "We couldn’t confirm this action was marked done.",
+    "We couldn’t confirm this action was undone.",
     "This guide does not replace emergency or medical care.",
     "Use this as a practical starting point and contact the care team when you are unsure.",
     "We could not save that choice. Please try again.", "We could not save that update. Please try again.", "Saving…"]) {

@@ -111,7 +111,13 @@ export const trackPartnerEvent = (eventName, payload = {}) => {
     category: payload.category || null,
   };
 
-  writeEvents([...readEvents(), event]);
+  try {
+    writeEvents([...readEvents(), event]);
+  } catch {
+    // An unavailable event cache must not block opening a guide, including
+    // urgent guidance. As before, do not forward an event that wasn't cached.
+    return;
+  }
   syncEventToSupabase(event);
   return event;
 };

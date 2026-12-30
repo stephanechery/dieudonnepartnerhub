@@ -132,10 +132,11 @@ const encodeFilterValue = (value) =>
 
 const supabaseRestRequest = async (
   path,
-  { method = "GET", body, prefer, accessToken } = {}
+  { method = "GET", body, prefer, accessToken, signal } = {}
 ) => {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     method,
+    signal,
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${accessToken}`,
@@ -281,21 +282,21 @@ export const ensureUserProfile = async (sessionUser) => {
   }
 };
 
-export const saveProfile = async (profile, accept) => {
+export const saveProfile = async (profile, accept, { confirmToday = false } = {}) => {
   if (!accept(profile)) return null;
   const nextProfile = {
     ...profile,
     lastActiveAt: new Date().toISOString(),
   };
 
-  cacheProfile(nextProfile);
-
-  if (!shouldUseSupabaseProfiles(nextProfile)) {
-    return nextProfile;
-  }
+  if (!shouldUseSupabaseProfiles(nextProfile)) return cacheProfile(nextProfile);
+  // Today shows an explicit retry. Don't publish unconfirmed changes to the
+  // account cache, even if a reload happens before the network responds.
+  if (!confirmToday) cacheProfile(nextProfile);
 
   const accessToken = getCurrentAccessToken();
   if (!accessToken) {
+    if (confirmToday) throw new Error("Save not confirmed");
     return nextProfile;
   }
 
@@ -307,16 +308,27 @@ export const saveProfile = async (profile, accept) => {
         body: [profileToRow(nextProfile)],
         prefer: "resolution=merge-duplicates,return=representation",
         accessToken,
+        signal: confirmToday ? globalThis.AbortSignal?.timeout?.(15000) : undefined,
       }
     );
 
+    if (!accept(nextProfile)) return null;
+    if (confirmToday) {
+      const returned = rows?.[0]?.profile_data;
+      if (!Array.isArray(rows) || rows.length !== 1 || rows[0]?.uid !== nextProfile.uid ||
+          !returned?.todaySupport || returned.uid !== nextProfile.uid || returned.provider !== nextProfile.provider ||
+          JSON.stringify(normalizeTodaySupport(returned.todaySupport)) !== JSON.stringify(normalizeTodaySupport(nextProfile.todaySupport))) {
+        throw new Error("Save not confirmed");
+      }
+    }
     if (Array.isArray(rows) && rows[0]) {
       const persisted = rowToProfile(rows[0], nextProfile);
       if (!accept(persisted)) return null;
       cacheProfile(persisted);
       return persisted;
     }
-  } catch {
+  } catch (error) {
+    if (confirmToday) throw error;
     // Keep optimistic local cache if remote update fails.
   }
 

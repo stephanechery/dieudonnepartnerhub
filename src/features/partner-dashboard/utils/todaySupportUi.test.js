@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
+import { buildTodaySupportSelection } from "../data/todaySupport.js";
 
 const dashboardRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readDashboardFile = (...parts) => readFile(path.join(dashboardRoot, ...parts), "utf8");
@@ -37,6 +38,12 @@ test("Today always opens the same eight cards, even after setup or a previously 
   });
   t.after(() => server.close());
   const { default: Card } = await server.ssrLoadModule("/src/features/partner-dashboard/components/TodaySupportCard.jsx");
+  const explicit = { todaySupport: buildTodaySupportSelection({ contextId: "appointment" }) };
+  const resumed = renderToStaticMarkup(createElement(Card, { profile: explicit }));
+  assert.match(resumed, /data-suggestion="appointment"/);
+  assert.equal((resumed.match(/class="ph-topic-status">Continue</g) || []).length, 1);
+  assert.equal((resumed.match(/data-support-topic=/g) || []).length, 8);
+  assert.doesNotMatch(resumed, /data-today-action=|>Suggested</);
   for (const currentPlanId of [null, "urgent-warning-signs", "appointment-question-list"]) {
     const profile = { todaySupport: { currentPlanId }, onboarding: { status: "completed", stage: "pregnant", priorities: ["labor-prep"] } };
     const html = renderToStaticMarkup(createElement(Card, { profile }));
@@ -96,8 +103,11 @@ test("Today persistence and analytics stay allowlisted and coarse", async () => 
 
   assert.match(profileService, /todaySupport: normalizeTodaySupport\(profile\.todaySupport\)/);
   assert.match(context, /buildTodaySupportSelection\(\{ contextId, profile \}\)/);
-  assert.match(context, /buildTodaySupportCompletion\(\{ profile \}\)/);
-  assert.match(context, /eventName|today_support_selected/);
+  assert.match(context, /buildTodaySupportCompletion\(\{ profile, undo, completedAt: now\.toISOString\(\) \}\)/);
+  assert.equal((context.match(/optimistic: false, confirmToday: true/g) || []).length, 2);
+  assert.match(context, /trackPartnerEvent\(name, \{ uid: profile\.uid, email: profile\.email, category \}\)/);
+  assert.match(context, /if \(saved && !undo\) recordTodayEvent\("today_support_completed", plan\.context\)/);
+  assert.match(context, /if \(saved\) recordTodayEvent\("today_support_selected", contextId\)/);
   assert.doesNotMatch(context, /today_support_(?:selected|completed)[\s\S]{0,250}(?:notes|symptoms|phrase|action):/);
   assert.match(router, /onSelectTodayContext=\{saveTodaySupportContext\}/);
   assert.match(router, /onMarkTodayDone=\{markTodaySupportDone\}/);
